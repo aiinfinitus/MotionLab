@@ -11,6 +11,7 @@ from __future__ import annotations
 import ipaddress
 import os
 import socket
+import sys
 import threading
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -83,6 +84,75 @@ def _split_address(address: Any) -> tuple[str, int | None]:
     return _host_text(address), None
 
 
+_audit_hook_installed = False
+_audit_lock = threading.RLock()
+_guard_stack: list["NetworkGuard"] = []
+
+
+def _active_guard() -> "NetworkGuard | None":
+    with _audit_lock:
+        return _guard_stack[-1] if _guard_stack else None
+
+
+def _socket_audit_hook(event: str, args: tuple[Any, ...]) -> None:
+    """Audit hook de cobertura residual para sockets preexistentes/aliases.
+
+    Hooks de auditoria nao podem ser removidos do CPython; por isso ele fica
+    inerte quando nao ha guarda ativa na pilha. Ele complementa monkeypatches,
+    cobrindo sockets criados antes da instalacao ou referencias diretas ja
+    capturadas pelo codigo sob teste.
+    """
+    guard = _active_guard()
+    if guard is None:
+        return
+    if event == "socket.connect":
+        sock, address = args
+        host, port = _split_address(address)
+        operation = "udp-connect" if getattr(sock, "type", None) == socket.SOCK_DGRAM else "tcp-connect"
+        guard._check(operation, host, port)
+    elif event == "socket.getaddrinfo":
+        host = args[0] if args else None
+        port = args[1] if len(args) > 1 and isinstance(args[1], int) else None
+        if host is not None:
+            guard._check("dns-resolve", host, port)
+    elif event == "socket.gethostbyname":
+        if args:
+            guard._check("dns-resolve", args[0])
+    elif event == "socket.gethostbyaddr":
+        if args:
+            guard._check("dns-reverse-resolve", args[0])
+    elif event == "socket.getnameinfo":
+        if args:
+            host, port = _split_address(args[0])
+            guard._check("dns-reverse-resolve", host, port)
+    elif event in {"socket.sendto", "socket.sendmsg"}:
+        if len(args) >= 2:
+            sock, address = args[0], args[1]
+            if getattr(sock, "family", None) in (socket.AF_INET, socket.AF_INET6):
+                host, port = _split_address(address)
+                guard._check("udp-sendto", host, port)
+
+
+def _ensure_audit_hook() -> None:
+    global _audit_hook_installed
+    with _audit_lock:
+        if not _audit_hook_installed:
+            sys.addaudithook(_socket_audit_hook)
+            _audit_hook_installed = True
+
+
+def _push_guard(guard: "NetworkGuard") -> None:
+    with _audit_lock:
+        if guard not in _guard_stack:
+            _guard_stack.append(guard)
+
+
+def _remove_guard(guard: "NetworkGuard") -> None:
+    with _audit_lock:
+        if guard in _guard_stack:
+            _guard_stack.remove(guard)
+
+
 class NetworkGuard:
     """Bloqueia rede externa em Python, preservando loopback explicito."""
 
@@ -120,32 +190,59 @@ class NetworkGuard:
         """Instala o guarda no processo atual."""
         if self._installed:
             return self
+        _ensure_audit_hook()
         guard = self
         original_create_connection = socket.create_connection
         original_getaddrinfo = socket.getaddrinfo
+        original_gethostbyname = socket.gethostbyname
+        original_gethostbyname_ex = socket.gethostbyname_ex
+        original_gethostbyaddr = socket.gethostbyaddr
+        original_getnameinfo = socket.getnameinfo
 
         class GuardedSocket(socket.socket):  # type: ignore[misc]
+            def _connect_operation(self) -> str:
+                return "udp-connect" if self.type == socket.SOCK_DGRAM else "tcp-connect"
+
             def connect(self, address: Any) -> None:  # noqa: N805 - classe interna
                 host, port = _split_address(address)
-                guard._check("tcp-connect", host, port)
+                operation = self._connect_operation()
+                guard._check(operation, host, port)
                 result = super().connect(address)
-                guard._record("tcp-connect", host, port, "success")
+                guard._record(operation, host, port, "success")
                 return result
 
             def connect_ex(self, address: Any) -> int:
                 host, port = _split_address(address)
-                guard._check("tcp-connect-ex", host, port)
+                operation = "udp-connect-ex" if self.type == socket.SOCK_DGRAM else "tcp-connect-ex"
+                guard._check(operation, host, port)
                 result = super().connect_ex(address)
                 outcome = "success" if result == 0 else f"error-{result}"
-                guard._record("tcp-connect-ex", host, port, outcome)
+                guard._record(operation, host, port, outcome)
                 return result
 
             def sendto(self, data: Any, *args: Any) -> int:
                 address = args[-1] if args else None
-                if self.family in (socket.AF_INET, socket.AF_INET6) and address is not None:
+                if (
+                    self.type == socket.SOCK_DGRAM
+                    and self.family in (socket.AF_INET, socket.AF_INET6)
+                    and address is not None
+                ):
                     host, port = _split_address(address)
                     guard._check("udp-sendto", host, port)
                 return super().sendto(data, *args)
+
+            if hasattr(socket.socket, "sendmsg"):
+                def sendmsg(self, buffers: Any, ancdata: Any = (), flags: int = 0, address: Any = None) -> int:
+                    if (
+                        self.type == socket.SOCK_DGRAM
+                        and self.family in (socket.AF_INET, socket.AF_INET6)
+                        and address is not None
+                    ):
+                        host, port = _split_address(address)
+                        guard._check("udp-sendmsg", host, port)
+                    if address is None:
+                        return super().sendmsg(buffers, ancdata, flags)
+                    return super().sendmsg(buffers, ancdata, flags, address)
 
         def guarded_create_connection(
             address: Any,
@@ -170,9 +267,31 @@ class NetworkGuard:
                 guard._check("dns-resolve", host, port_number)
             return original_getaddrinfo(*args, **kwargs)
 
+        def guarded_gethostbyname(host: Any) -> str:
+            guard._check("dns-resolve", host)
+            return original_gethostbyname(host)
+
+        def guarded_gethostbyname_ex(host: Any) -> Any:
+            guard._check("dns-resolve", host)
+            return original_gethostbyname_ex(host)
+
+        def guarded_gethostbyaddr(host: Any) -> Any:
+            guard._check("dns-reverse-resolve", host)
+            return original_gethostbyaddr(host)
+
+        def guarded_getnameinfo(sockaddr: Any, flags: int) -> Any:
+            host, port = _split_address(sockaddr)
+            guard._check("dns-reverse-resolve", host, port)
+            return original_getnameinfo(sockaddr, flags)
+
         self._install_attr(socket, "socket", GuardedSocket)
         self._install_attr(socket, "create_connection", guarded_create_connection)
         self._install_attr(socket, "getaddrinfo", guarded_getaddrinfo)
+        self._install_attr(socket, "gethostbyname", guarded_gethostbyname)
+        self._install_attr(socket, "gethostbyname_ex", guarded_gethostbyname_ex)
+        self._install_attr(socket, "gethostbyaddr", guarded_gethostbyaddr)
+        self._install_attr(socket, "getnameinfo", guarded_getnameinfo)
+        _push_guard(self)
         self._installed = True
         return self
 
@@ -180,6 +299,7 @@ class NetworkGuard:
         """Remove o guarda. Usado pelo harness; testes nao devem remover cedo."""
         if not self._installed:
             return
+        _remove_guard(self)
         for (owner, name), original in reversed(list(self._originals.items())):
             setattr(owner, name, original)
         self._originals.clear()
@@ -209,6 +329,14 @@ class NetworkGuard:
         return {
             "mode": "processual-python",
             "os_isolation_complete": False,
+            "audit_hook_installed": _audit_hook_installed,
+            "audit_hook_scope": "permanece inerte sem guarda ativa; nao pode ser removido pelo CPython",
+            "uncontrolled_limitations": [
+                "binarios nativos e bibliotecas ctypes/c-extension que nao usam socket.cpython",
+                "subprocessos que nao recebem o ambiente offline instrumentado",
+                "sockets ou canais IPC criados fora da maquina de processos monitorada",
+                "resolucao loopback/Reverse DNS depende do resolver do sistema e pode exigir isolamento operacional",
+            ],
             "allow_external": self.allow_external,
             "attempt_count": len(self.attempts),
             "blocked_count": len(self.blocked_attempts),
