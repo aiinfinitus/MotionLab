@@ -76,6 +76,19 @@ jobs:
           $ErrorActionPreference = 'Stop'
           .\.venv\Scripts\python.exe -m pytest tests -q --junitxml=artifacts\motionlab-tests-junit.xml
 
+      - name: Validate test report integrity
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          [xml]$report = Get-Content artifacts\motionlab-tests-junit.xml -Raw
+          $suite = $report.testsuites.testsuite
+          if ($null -eq $suite) { throw 'testsuite ausente no relatorio JUnit' }
+          if ([int]$suite.tests -lt 1) { throw 'relatorio JUnit sem testes' }
+          if ([int]$suite.failures -ne 0 -or [int]$suite.errors -ne 0) {
+            throw "relatorio JUnit registra failures=$($suite.failures), errors=$($suite.errors)"
+          }
+          "JUnit integro: tests=$($suite.tests), skipped=$($suite.skipped), failures=0, errors=0"
+
       - name: Verify generated artifacts are not tracked
         shell: pwsh
         run: |
