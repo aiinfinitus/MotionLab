@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "register": "MotionLab known defects — F0.2 core characterization",
+  "policy": "xfail estrito individual; XPASS inesperado e evento de revisao; nenhum xfail representa homologacao da funcionalidade afetada",
+  "source_audits": [
+    "F0.0 baseline audit",
+    "F0.1 controlled baseline artifacts",
+    "F0.2 core test implementation"
+  ],
+  "defects": [
+    {
+      "id": "DEFECT-CORE-001",
+      "title": "reveal target invalido aceito",
+      "expected_behavior": "validate_brief rejeita reveal.target que nao aponta para blocks[].id, steps[].id, objects[].id ou stat",
+      "observed_behavior": "validate_brief aceita alvo ausente; compilacao e renderizacao podem produzir animacao sem elemento correspondente",
+      "impact": "falha de integridade contratual e reveal silenciosamente inoperante",
+      "justification": "exige endurecimento semantico do validador/contrato, nao correcao local trivial",
+      "responsible_phase": "F0.3",
+      "xfail_test": "tests/test_known_defects.py::test_defect_core_001_reveal_target_must_exist",
+      "status": "xfail-strict"
+    },
+    {
+      "id": "DEFECT-CORE-002",
+      "title": "keyword invalida aceita",
+      "expected_behavior": "validate_brief rejeita reveals[].keyword sem ocorrencia literal em narration",
+      "observed_behavior": "keyword inexistente e aceita; score penaliza, mas nao fecha o caminho inseguro",
+      "impact": "reveal pode nunca receber tempo medido e cair em comportamento temporal incorreto",
+      "justification": "depende de validacao semantica cruzada dentro do contrato",
+      "responsible_phase": "F0.3",
+      "xfail_test": "tests/test_known_defects.py::test_defect_core_002_reveal_keyword_must_occur_in_narration",
+      "status": "xfail-strict"
+    },
+    {
+      "id": "DEFECT-CORE-003",
+      "title": "descarte silencioso de blocos pelo diretor de regras",
+      "expected_behavior": "todo conteudo textual relevante e preservado, ou a rejeicao/truncamento e explicita e diagnosticada",
+      "observed_behavior": "_blocks_from aplica parts[:limit], descartando elementos apos o quarto bloco sem diagnostico",
+      "impact": "conteudo do roteiro pode desaparecer sem aviso",
+      "justification": "requer decisao de qualidade/comportamento do diretor de regras",
+      "responsible_phase": "F2",
+      "xfail_test": "tests/test_known_defects.py::test_defect_core_003_rules_must_not_silently_discard_blocks",
+      "status": "xfail-strict"
+    },
+    {
+      "id": "DEFECT-CORE-004",
+      "title": "fallback silencioso para objeto desconhecido",
+      "expected_behavior": "objeto desconhecido falha fechado no boundary procedural",
+      "observed_behavior": "render_object devolve um circulo placeholder sem erro quando kind nao existe",
+      "impact": "saida visual invalida pode ser confundida com render valido",
+      "justification": "requer endurecimento do renderer/alinhamento com fail-closed",
+      "responsible_phase": "F1",
+      "xfail_test": "tests/test_known_defects.py::test_defect_core_004_unknown_object_must_fail_closed",
+      "status": "xfail-strict"
+    },
+    {
+      "id": "DEFECT-CORE-005",
+      "title": "variantes arbitrarias aceitas e ignoradas",
+      "expected_behavior": "variant e vocabulario fechado com efeito visual definido, ou variantes desconhecidas sao rejeitadas",
+      "observed_behavior": "schema aceita qualquer string curta e os geradores nao recebem/usam variant",
+      "impact": "a decisao do diretor pode ser perdida silenciosamente",
+      "justification": "requer gramatica visual de variantes",
+      "responsible_phase": "F1",
+      "xfail_test": "tests/test_known_defects.py::test_defect_core_005_unsupported_variant_must_not_be_accepted_and_ignored",
+      "status": "xfail-strict"
+    },
+    {
+      "id": "DEFECT-CORE-006",
+      "title": "ids ausentes em alvos revelaveis renderizados",
+      "expected_behavior": "todo elemento passivel de reveal emite data-id igual ao id do contrato",
+      "observed_behavior": "steps em process e paineis em comparison nao carregam data-id; parte dos objetos e ignorada por alguns layouts",
+      "impact": "reveals validos nao encontram elemento DOM/SVG",
+      "justification": "requer revisao da gramatica visual e dos layouts",
+      "responsible_phase": "F1",
+      "xfail_test": "tests/test_known_defects.py::test_defect_core_006_every_revealable_target_must_emit_data_id",
+      "status": "xfail-strict"
+    },
+    {
+      "id": "DEFECT-CORE-007",
+      "title": "reveal sem medicao permanece em at_ms zero",
+      "expected_behavior": "reveal sem tempo medido e omitido ou rejeitado; zero so representa medicao real com proveniencia",
+      "observed_behavior": "apply_sync_to_plan preserva at_ms=0 quando SyncPlan nao contem medicao para o target",
+      "impact": "animacao pode disparar no inicio por fallback temporal nao medido",
+      "justification": "depende da integracao de sincronia medida e proveniencia temporal",
+      "responsible_phase": "F3",
+      "xfail_test": "tests/test_known_defects.py::test_defect_core_007_unmeasured_reveal_must_not_fall_back_to_zero",
+      "status": "xfail-strict"
+    },
+    {
+      "id": "DEFECT-CORE-008",
+      "title": "preview/animacao nao e deterministicamente seekable",
+      "expected_behavior": "existe render temporal deterministico por t, sem depender de CSS wall-clock",
+      "observed_behavior": "render_html usa animation delay em wall-clock e nao existe render_scene_at",
+      "impact": "captura frame-a-frame e sincronia medida nao podem ser homologadas como produto",
+      "justification": "depende de arquitetura temporal da F3 e escolha tecnica de renderer",
+      "responsible_phase": "F3",
+      "xfail_test": "tests/test_known_defects.py::test_defect_core_008_scene_rendering_must_be_time_seekable",
+      "status": "xfail-strict"
+    },
+    {
+      "id": "DEFECT-CORE-009",
+      "title": "duracao provisoria estimada sem proveniencia explicita",
+      "expected_behavior": "duration_ms estimado para layout carrega proveniencia explicita ou e separado da duracao medida",
+      "observed_behavior": "compile_scene grava estimate_duration_ms diretamente em duration_ms sem marcacao estrutural",
+      "impact": "duracao estimada pode vazar como se fosse medida em consumidores posteriores",
+      "justification": "requer evolucao de contrato/pipeline temporal; schemas v1 nao foram alterados na F0.2",
+      "responsible_phase": "F3",
+      "xfail_test": "tests/test_known_defects.py::test_defect_core_009_estimated_duration_must_carry_explicit_provenance",
+      "status": "xfail-strict"
+    },
+    {
+      "id": "DEFECT-CORE-010",
+      "title": "blocks[].object fora do vocabulario aceito",
+      "expected_behavior": "blocks[].object usa o mesmo vocabulario fechado de objects[].kind ou e rejeitado",
+      "observed_behavior": "schema trata blocks[].object como string livre e validate_brief aceita valor inexistente",
+      "impact": "renderer pode cair no placeholder silencioso de objeto desconhecido",
+      "justification": "exige endurecimento de schema/validador; schemas v1 permanecem congelados",
+      "responsible_phase": "F0.3",
+      "xfail_test": "tests/test_known_defects.py::test_defect_core_010_block_object_must_use_closed_vocabulary",
+      "status": "xfail-strict"
+    },
+    {
+      "id": "DEFECT-CORE-011",
+      "title": "ids duplicados de blocos aceitos",
+      "expected_behavior": "ids de elementos revelaveis sao unicos por cena",
+      "observed_behavior": "a verificacao de duplicidade em validate_brief e inerte e sempre continua sem erro",
+      "impact": "selector por data-id fica ambiguo e reveal pode atingir elemento errado",
+      "justification": "correcao semantica simples, mas pertence ao endurecimento contratual da F0.3",
+      "responsible_phase": "F0.3",
+      "xfail_test": "tests/test_known_defects.py::test_defect_core_011_duplicate_block_ids_must_be_rejected",
+      "status": "xfail-strict"
+    },
+    {
+      "id": "DEFECT-CORE-012",
+      "title": "id alfanumerico valido quebra cards_row",
+      "expected_behavior": "qualquer id aceito pelo schema renderiza sem excecao",
+      "observed_behavior": "_card executa int(block['id'][-1]) e levanta ValueError quando o ultimo caractere nao e digito",
+      "impact": "contrato valido pode quebrar renderizacao",
+      "justification": "requer separar selecao deterministica de superficie da forma do id",
+      "responsible_phase": "F1",
+      "xfail_test": "tests/test_known_defects.py::test_defect_core_012_valid_alphanumeric_block_id_must_render",
+      "status": "xfail-strict"
+    },
+    {
+      "id": "DEFECT-CORE-013",
+      "title": "layout desconhecido cai em summary silenciosamente",
+      "expected_behavior": "layout desconhecido falha fechado no boundary interno",
+      "observed_behavior": "render_layout usa summary como fallback para qualquer layout desconhecido",
+      "impact": "erro de contrato/integracao pode produzir visual valido aparente, mascarando defeito",
+      "justification": "requer endurecimento do renderer e revisao de limites internos",
+      "responsible_phase": "F1",
+      "xfail_test": "tests/test_known_defects.py::test_defect_core_013_unknown_layout_must_fail_closed",
+      "status": "xfail-strict"
+    },
+    {
+      "id": "DEFECT-CORE-014",
+      "title": "reveal.at_ms fora da duracao aceito",
+      "expected_behavior": "validate_sync_plan rejeita at_ms maior que duration_ms conforme docs/CONTRACTS.md",
+      "observed_behavior": "validador verifica ordem/sobreposicao de palavras, mas nao o limite temporal dos reveals",
+      "impact": "evento pode ser posicionado fora da cena e nunca ocorrer",
+      "justification": "exige endurecimento semantico do SyncPlan; schema v1 permanece congelado",
+      "responsible_phase": "F0.3",
+      "xfail_test": "tests/test_known_defects.py::test_defect_core_014_sync_reveal_must_be_within_scene_duration",
+      "status": "xfail-strict"
+    }
+  ]
+}
