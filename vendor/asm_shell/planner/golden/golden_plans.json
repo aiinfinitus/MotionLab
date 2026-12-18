@@ -1,0 +1,1346 @@
+[
+ {
+  "_id": "gp-title",
+  "_covers": "title",
+  "format": "ASMStoryboardPlan",
+  "version": 1,
+  "language": "pt-BR",
+  "title": "O Coração",
+  "theme": "educational_cartoon_white",
+  "summary": "Como o coração bombeia sangue.",
+  "scenes": [
+   {
+    "purpose": "Abertura",
+    "title": "O Coração",
+    "subtitle": "A bomba do corpo",
+    "visual_type": "title",
+    "visual_elements": [
+     {
+      "id": "badge-001",
+      "kind": "icon_ref",
+      "icon": "heart"
+     }
+    ],
+    "narration_beats": [
+     {
+      "beat_id": "beat-001",
+      "text": "O coração é a bomba que move o sangue.",
+      "targets": [
+       {
+        "element_id": "badge-001",
+        "intent": "reveal"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "purpose": "Processo",
+    "title": "O ciclo",
+    "visual_type": "process",
+    "visual_elements": [
+     {
+      "id": "step-001",
+      "kind": "step",
+      "text": "Sangue entra",
+      "icon": "droplet"
+     },
+     {
+      "id": "step-002",
+      "kind": "step",
+      "text": "Coração contrai",
+      "icon": "heart"
+     },
+     {
+      "id": "step-003",
+      "kind": "step",
+      "text": "Sangue sai",
+      "icon": "arrow-right"
+     }
+    ],
+    "relationships": [
+     {
+      "from": "step-001",
+      "to": "step-002",
+      "kind": "sequence"
+     },
+     {
+      "from": "step-002",
+      "to": "step-003",
+      "kind": "sequence"
+     }
+    ],
+    "narration_beats": [
+     {
+      "beat_id": "beat-001",
+      "text": "O sangue entra.",
+      "targets": [
+       {
+        "element_id": "step-001",
+        "intent": "reveal"
+       }
+      ]
+     },
+     {
+      "beat_id": "beat-002",
+      "text": "O músculo contrai.",
+      "targets": [
+       {
+        "element_id": "step-002",
+        "intent": "reveal"
+       }
+      ]
+     },
+     {
+      "beat_id": "beat-003",
+      "text": "E o sangue sai para o corpo.",
+      "targets": [
+       {
+        "element_id": "step-003",
+        "intent": "reveal"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "purpose": "Fecho",
+    "title": "Em resumo",
+    "visual_type": "summary",
+    "visual_elements": [
+     {
+      "id": "point-001",
+      "kind": "concept",
+      "text": "Bomba muscular",
+      "icon": "heart"
+     },
+     {
+      "id": "point-002",
+      "kind": "concept",
+      "text": "Sangue circula",
+      "icon": "droplet"
+     },
+     {
+      "id": "point-003",
+      "kind": "concept",
+      "text": "Ritmo constante",
+      "icon": "clock"
+     }
+    ],
+    "narration_beats": [
+     {
+      "beat_id": "beat-001",
+      "text": "Resumindo: uma bomba incansável.",
+      "targets": [
+       {
+        "element_id": "point-001",
+        "intent": "highlight"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "_id": "gp-key-points",
+  "_covers": "key_points",
+  "format": "ASMStoryboardPlan",
+  "version": 1,
+  "language": "pt-BR",
+  "title": "Sono Saudável",
+  "theme": "educational_cartoon_white",
+  "summary": "Três pilares do sono.",
+  "scenes": [
+   {
+    "purpose": "Abertura",
+    "title": "Sono Saudável",
+    "visual_type": "title",
+    "visual_elements": [
+     {
+      "id": "badge-001",
+      "kind": "icon_ref",
+      "icon": "clock"
+     }
+    ],
+    "narration_beats": [
+     {
+      "beat_id": "beat-001",
+      "text": "Vamos ver os três pilares do sono."
+     }
+    ]
+   },
+   {
+    "purpose": "Três pilares",
+    "title": "Pilares",
+    "visual_type": "key_points",
+    "visual_elements": [
+     {
+      "id": "pt-001",
+      "kind": "concept",
+      "text": "Horário regular",
+      "icon": "clock"
+     },
+     {
+      "id": "pt-002",
+      "kind": "concept",
+      "text": "Quarto escuro",
+      "icon": "home"
+     },
+     {
+      "id": "pt-003",
+      "kind": "concept",
+      "text": "Sem telas à noite",
+      "icon": "cross"
+     }
+    ],
+    "narration_beats": [
+     {
+      "beat_id": "beat-001",
+      "text": "Primeiro: horário regular.",
+      "targets": [
+       {
+        "element_id": "pt-001",
+        "intent": "reveal"
+       }
+      ]
+     },
+     {
+      "beat_id": "beat-002",
+      "text": "Segundo: quarto escuro.",
+      "targets": [
+       {
+        "element_id": "pt-002",
+        "intent": "reveal"
+       }
+      ]
+     },
+     {
+      "beat_id": "beat-003",
+      "text": "Terceiro: nada de telas.",
+      "targets": [
+       {
+        "element_id": "pt-003",
+        "intent": "reveal"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "purpose": "Fecho",
+    "title": "Em resumo",
+    "visual_type": "summary",
+    "visual_elements": [
+     {
+      "id": "r-001",
+      "kind": "concept",
+      "text": "Rotina",
+      "icon": "calendar"
+     },
+     {
+      "id": "r-002",
+      "kind": "concept",
+      "text": "Escuridão",
+      "icon": "eye"
+     },
+     {
+      "id": "r-003",
+      "kind": "concept",
+      "text": "Descanso",
+      "icon": "check"
+     }
+    ],
+    "narration_beats": [
+     {
+      "beat_id": "beat-001",
+      "text": "Rotina, escuridão e descanso.",
+      "targets": [
+       {
+        "element_id": "r-001",
+        "intent": "highlight"
+       },
+       {
+        "element_id": "r-002",
+        "intent": "highlight"
+       },
+       {
+        "element_id": "r-003",
+        "intent": "highlight"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "_id": "gp-process",
+  "_covers": "process",
+  "format": "ASMStoryboardPlan",
+  "version": 1,
+  "language": "pt-BR",
+  "title": "Fretamento por App",
+  "theme": "professional_light",
+  "summary": "Do pedido ao pagamento.",
+  "scenes": [
+   {
+    "purpose": "Abertura",
+    "title": "Fretamento por App",
+    "visual_type": "title",
+    "visual_elements": [],
+    "narration_beats": [
+     {
+      "beat_id": "beat-001",
+      "text": "Do pedido ao pagamento em etapas."
+     }
+    ]
+   },
+   {
+    "purpose": "Fluxo",
+    "title": "O fluxo",
+    "visual_type": "process",
+    "visual_elements": [
+     {
+      "id": "step-001",
+      "kind": "step",
+      "text": "Passageiro pede",
+      "icon": "person"
+     },
+     {
+      "id": "step-002",
+      "kind": "step",
+      "text": "Motorista aceita",
+      "icon": "check"
+     },
+     {
+      "id": "step-003",
+      "kind": "step",
+      "text": "Viagem acontece",
+      "icon": "location"
+     },
+     {
+      "id": "step-004",
+      "kind": "step",
+      "text": "Pagamento cai",
+      "icon": "bolt"
+     }
+    ],
+    "relationships": [
+     {
+      "from": "step-001",
+      "to": "step-002",
+      "kind": "sequence"
+     },
+     {
+      "from": "step-002",
+      "to": "step-003",
+      "kind": "sequence"
+     },
+     {
+      "from": "step-003",
+      "to": "step-004",
+      "kind": "sequence"
+     }
+    ],
+    "narration_beats": [
+     {
+      "beat_id": "beat-001",
+      "text": "O passageiro pede a corrida.",
+      "targets": [
+       {
+        "element_id": "step-001",
+        "intent": "reveal"
+       }
+      ]
+     },
+     {
+      "beat_id": "beat-002",
+      "text": "Um motorista aceita.",
+      "targets": [
+       {
+        "element_id": "step-002",
+        "intent": "reveal"
+       }
+      ]
+     },
+     {
+      "beat_id": "beat-003",
+      "text": "A viagem acontece e o pagamento cai.",
+      "targets": [
+       {
+        "element_id": "step-003",
+        "intent": "reveal"
+       },
+       {
+        "element_id": "step-004",
+        "intent": "reveal"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "purpose": "Fecho",
+    "title": "Em resumo",
+    "visual_type": "summary",
+    "visual_elements": [
+     {
+      "id": "r-001",
+      "kind": "concept",
+      "text": "Pedido",
+      "icon": "document"
+     },
+     {
+      "id": "r-002",
+      "kind": "concept",
+      "text": "Viagem",
+      "icon": "location"
+     },
+     {
+      "id": "r-003",
+      "kind": "concept",
+      "text": "Pagamento",
+      "icon": "check"
+     }
+    ],
+    "narration_beats": [
+     {
+      "beat_id": "beat-001",
+      "text": "Quatro passos, um app.",
+      "targets": [
+       {
+        "element_id": "r-001",
+        "intent": "highlight"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "_id": "gp-timeline",
+  "_covers": "timeline",
+  "format": "ASMStoryboardPlan",
+  "version": 1,
+  "language": "pt-BR",
+  "title": "Comunicação",
+  "theme": "educational_cartoon_white",
+  "summary": "Marcos da comunicação.",
+  "scenes": [
+   {
+    "purpose": "Abertura",
+    "title": "Comunicação",
+    "visual_type": "title",
+    "visual_elements": [],
+    "narration_beats": [
+     {
+      "beat_id": "beat-001",
+      "text": "Uma linha do tempo da comunicação."
+     }
+    ]
+   },
+   {
+    "purpose": "Cronologia",
+    "title": "Marcos",
+    "visual_type": "timeline",
+    "visual_elements": [
+     {
+      "id": "step-001",
+      "kind": "step",
+      "text": "1450 Imprensa",
+      "icon": "book"
+     },
+     {
+      "id": "step-002",
+      "kind": "step",
+      "text": "1844 Telégrafo",
+      "icon": "bolt"
+     },
+     {
+      "id": "step-003",
+      "kind": "step",
+      "text": "1876 Telefone",
+      "icon": "wave"
+     }
+    ],
+    "relationships": [
+     {
+      "from": "step-001",
+      "to": "step-002",
+      "kind": "sequence"
+     },
+     {
+      "from": "step-002",
+      "to": "step-003",
+      "kind": "sequence"
+     }
+    ],
+    "narration_beats": [
+     {
+      "beat_id": "beat-001",
+      "text": "Em 1450, a imprensa.",
+      "targets": [
+       {
+        "element_id": "step-001",
+        "intent": "reveal"
+       }
+      ]
+     },
+     {
+      "beat_id": "beat-002",
+      "text": "Depois o telégrafo.",
+      "targets": [
+       {
+        "element_id": "step-002",
+        "intent": "reveal"
+       }
+      ]
+     },
+     {
+      "beat_id": "beat-003",
+      "text": "E então o telefone.",
+      "targets": [
+       {
+        "element_id": "step-003",
+        "intent": "reveal"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "purpose": "Fecho",
+    "title": "Em resumo",
+    "visual_type": "summary",
+    "visual_elements": [
+     {
+      "id": "r-001",
+      "kind": "concept",
+      "text": "Imprensa",
+      "icon": "book"
+     },
+     {
+      "id": "r-002",
+      "kind": "concept",
+      "text": "Telégrafo",
+      "icon": "bolt"
+     },
+     {
+      "id": "r-003",
+      "kind": "concept",
+      "text": "Telefone",
+      "icon": "wave"
+     }
+    ],
+    "narration_beats": [
+     {
+      "beat_id": "beat-001",
+      "text": "Cada invenção aproximou as pessoas.",
+      "targets": [
+       {
+        "element_id": "r-001",
+        "intent": "highlight"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "_id": "gp-comparison",
+  "_covers": "comparison",
+  "format": "ASMStoryboardPlan",
+  "version": 1,
+  "language": "pt-BR",
+  "title": "Solar x Eólica",
+  "theme": "educational_cartoon_white",
+  "summary": "Duas fontes limpas comparadas.",
+  "scenes": [
+   {
+    "purpose": "Abertura",
+    "title": "Solar x Eólica",
+    "visual_type": "title",
+    "visual_elements": [
+     {
+      "id": "badge-001",
+      "kind": "icon_ref",
+      "icon": "sun"
+     }
+    ],
+    "narration_beats": [
+     {
+      "beat_id": "beat-001",
+      "text": "Comparando duas energias limpas."
+     }
+    ]
+   },
+   {
+    "purpose": "Comparar",
+    "title": "Lado a lado",
+    "visual_type": "comparison",
+    "visual_elements": [
+     {
+      "id": "col-001",
+      "kind": "concept",
+      "text": "Solar: painéis captam luz",
+      "icon": "sun"
+     },
+     {
+      "id": "col-002",
+      "kind": "concept",
+      "text": "Eólica: turbinas usam vento",
+      "icon": "gear"
+     }
+    ],
+    "relationships": [
+     {
+      "from": "col-001",
+      "to": "col-002",
+      "kind": "contrast"
+     }
+    ],
+    "narration_beats": [
+     {
+      "beat_id": "beat-001",
+      "text": "Solar usa a luz do sol.",
+      "targets": [
+       {
+        "element_id": "col-001",
+        "intent": "reveal"
+       }
+      ]
+     },
+     {
+      "beat_id": "beat-002",
+      "text": "Eólica aproveita o vento.",
+      "targets": [
+       {
+        "element_id": "col-002",
+        "intent": "reveal"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "purpose": "Fecho",
+    "title": "Em resumo",
+    "visual_type": "summary",
+    "visual_elements": [
+     {
+      "id": "r-001",
+      "kind": "concept",
+      "text": "Renováveis",
+      "icon": "sun"
+     },
+     {
+      "id": "r-002",
+      "kind": "concept",
+      "text": "Sem emissão",
+      "icon": "leaf"
+     },
+     {
+      "id": "r-003",
+      "kind": "concept",
+      "text": "Complementares",
+      "icon": "plus"
+     }
+    ],
+    "narration_beats": [
+     {
+      "beat_id": "beat-001",
+      "text": "As duas são renováveis e complementares.",
+      "targets": [
+       {
+        "element_id": "r-001",
+        "intent": "highlight"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "_id": "gp-statistic",
+  "_covers": "statistic",
+  "format": "ASMStoryboardPlan",
+  "version": 1,
+  "language": "pt-BR",
+  "title": "O Coração em Números",
+  "theme": "dark_tech",
+  "summary": "Números do coração.",
+  "scenes": [
+   {
+    "purpose": "Abertura",
+    "title": "O Coração em Números",
+    "visual_type": "title",
+    "visual_elements": [],
+    "narration_beats": [
+     {
+      "beat_id": "beat-001",
+      "text": "O coração em números surpreendentes."
+     }
+    ]
+   },
+   {
+    "purpose": "Dado",
+    "title": "Cem mil batimentos",
+    "visual_type": "statistic",
+    "visual_elements": [
+     {
+      "id": "stat-001",
+      "kind": "statistic",
+      "text": "100 mil batimentos por dia",
+      "icon": "heart"
+     },
+     {
+      "id": "ctx-001",
+      "kind": "label",
+      "text": "Todos os dias",
+      "icon": "clock"
+     }
+    ],
+    "narration_beats": [
+     {
+      "beat_id": "beat-001",
+      "text": "Seu coração bate cem mil vezes por dia.",
+      "targets": [
+       {
+        "element_id": "stat-001",
+        "intent": "count"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "purpose": "Fecho",
+    "title": "Em resumo",
+    "visual_type": "summary",
+    "visual_elements": [
+     {
+      "id": "r-001",
+      "kind": "concept",
+      "text": "Bomba incansável",
+      "icon": "heart"
+     },
+     {
+      "id": "r-002",
+      "kind": "concept",
+      "text": "Ritmo vital",
+      "icon": "wave"
+     },
+     {
+      "id": "r-003",
+      "kind": "concept",
+      "text": "Cem mil por dia",
+      "icon": "clock"
+     }
+    ],
+    "narration_beats": [
+     {
+      "beat_id": "beat-001",
+      "text": "Uma máquina incansável.",
+      "targets": [
+       {
+        "element_id": "r-001",
+        "intent": "highlight"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "_id": "gp-quote",
+  "_covers": "quote",
+  "format": "ASMStoryboardPlan",
+  "version": 1,
+  "language": "pt-BR",
+  "title": "Curiosidade",
+  "theme": "educational_cartoon_white",
+  "summary": "Uma ideia que resume.",
+  "scenes": [
+   {
+    "purpose": "Abertura",
+    "title": "Curiosidade",
+    "visual_type": "title",
+    "visual_elements": [],
+    "narration_beats": [
+     {
+      "beat_id": "beat-001",
+      "text": "Uma frase para começar."
+     }
+    ]
+   },
+   {
+    "purpose": "Citação",
+    "title": "A ideia",
+    "visual_type": "quote",
+    "visual_elements": [
+     {
+      "id": "quote-001",
+      "kind": "callout",
+      "text": "A imaginação é mais importante que o conhecimento.",
+      "icon": "lightbulb"
+     }
+    ],
+    "narration_beats": [
+     {
+      "beat_id": "beat-001",
+      "text": "A imaginação é mais importante que o conhecimento.",
+      "targets": [
+       {
+        "element_id": "quote-001",
+        "intent": "reveal"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "purpose": "Fecho",
+    "title": "Em resumo",
+    "visual_type": "summary",
+    "visual_elements": [
+     {
+      "id": "r-001",
+      "kind": "concept",
+      "text": "Imagine",
+      "icon": "lightbulb"
+     },
+     {
+      "id": "r-002",
+      "kind": "concept",
+      "text": "Crie",
+      "icon": "star"
+     },
+     {
+      "id": "r-003",
+      "kind": "concept",
+      "text": "Aprenda",
+      "icon": "book"
+     }
+    ],
+    "narration_beats": [
+     {
+      "beat_id": "beat-001",
+      "text": "Imagine primeiro.",
+      "targets": [
+       {
+        "element_id": "r-001",
+        "intent": "highlight"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "_id": "gp-split",
+  "_covers": "split",
+  "format": "ASMStoryboardPlan",
+  "version": 1,
+  "language": "pt-BR",
+  "title": "Chuva e Colheita",
+  "theme": "educational_cartoon_white",
+  "summary": "O papel da chuva.",
+  "scenes": [
+   {
+    "purpose": "Abertura",
+    "title": "Chuva e Colheita",
+    "visual_type": "title",
+    "visual_elements": [],
+    "narration_beats": [
+     {
+      "beat_id": "beat-001",
+      "text": "Como a chuva ajuda a colheita."
+     }
+    ]
+   },
+   {
+    "purpose": "Duas metades",
+    "title": "Na prática",
+    "visual_type": "split",
+    "visual_elements": [
+     {
+      "id": "a-001",
+      "kind": "concept",
+      "text": "Chuva regular",
+      "icon": "cloud"
+     },
+     {
+      "id": "a-002",
+      "kind": "concept",
+      "text": "Solo irrigado",
+      "icon": "droplet"
+     },
+     {
+      "id": "b-001",
+      "kind": "concept",
+      "text": "Plantas crescem",
+      "icon": "leaf"
+     },
+     {
+      "id": "b-002",
+      "kind": "concept",
+      "text": "Colheita farta",
+      "icon": "check"
+     }
+    ],
+    "narration_beats": [
+     {
+      "beat_id": "beat-001",
+      "text": "A chuva mantém o solo irrigado.",
+      "targets": [
+       {
+        "element_id": "a-001",
+        "intent": "reveal"
+       },
+       {
+        "element_id": "a-002",
+        "intent": "reveal"
+       }
+      ]
+     },
+     {
+      "beat_id": "beat-002",
+      "text": "E a colheita fica farta.",
+      "targets": [
+       {
+        "element_id": "b-001",
+        "intent": "reveal"
+       },
+       {
+        "element_id": "b-002",
+        "intent": "reveal"
+       }
+      ]
+     }
+    ],
+    "relationships": [
+     {
+      "from": "a-002",
+      "to": "b-001",
+      "kind": "cause"
+     }
+    ]
+   },
+   {
+    "purpose": "Fecho",
+    "title": "Em resumo",
+    "visual_type": "summary",
+    "visual_elements": [
+     {
+      "id": "r-001",
+      "kind": "concept",
+      "text": "Água",
+      "icon": "droplet"
+     },
+     {
+      "id": "r-002",
+      "kind": "concept",
+      "text": "Solo",
+      "icon": "leaf"
+     },
+     {
+      "id": "r-003",
+      "kind": "concept",
+      "text": "Colheita",
+      "icon": "star"
+     }
+    ],
+    "narration_beats": [
+     {
+      "beat_id": "beat-001",
+      "text": "Água, solo, colheita.",
+      "targets": [
+       {
+        "element_id": "r-001",
+        "intent": "highlight"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "_id": "gp-cause-effect",
+  "_covers": "cause_effect",
+  "format": "ASMStoryboardPlan",
+  "version": 1,
+  "language": "pt-BR",
+  "title": "Geleiras e Mar",
+  "theme": "educational_cartoon_white",
+  "summary": "Por que o mar sobe.",
+  "scenes": [
+   {
+    "purpose": "Abertura",
+    "title": "Geleiras e Mar",
+    "visual_type": "title",
+    "visual_elements": [
+     {
+      "id": "badge-001",
+      "kind": "icon_ref",
+      "icon": "droplet"
+     }
+    ],
+    "narration_beats": [
+     {
+      "beat_id": "beat-001",
+      "text": "Por que o nível do mar sobe?"
+     }
+    ]
+   },
+   {
+    "purpose": "Causa e efeito",
+    "title": "A cadeia",
+    "visual_type": "cause_effect",
+    "visual_elements": [
+     {
+      "id": "c-001",
+      "kind": "concept",
+      "text": "Aquecimento global",
+      "icon": "flame"
+     },
+     {
+      "id": "c-002",
+      "kind": "concept",
+      "text": "Geleiras derretem",
+      "icon": "snowflake"
+     },
+     {
+      "id": "e-001",
+      "kind": "concept",
+      "text": "Mar sobe",
+      "icon": "wave"
+     }
+    ],
+    "relationships": [
+     {
+      "from": "c-001",
+      "to": "e-001",
+      "kind": "cause"
+     },
+     {
+      "from": "c-002",
+      "to": "e-001",
+      "kind": "cause"
+     }
+    ],
+    "narration_beats": [
+     {
+      "beat_id": "beat-001",
+      "text": "O planeta aquece e as geleiras derretem.",
+      "targets": [
+       {
+        "element_id": "c-001",
+        "intent": "reveal"
+       },
+       {
+        "element_id": "c-002",
+        "intent": "reveal"
+       }
+      ]
+     },
+     {
+      "beat_id": "beat-002",
+      "text": "E a água eleva o mar.",
+      "targets": [
+       {
+        "element_id": "e-001",
+        "intent": "emphasize"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "purpose": "Fecho",
+    "title": "Em resumo",
+    "visual_type": "summary",
+    "visual_elements": [
+     {
+      "id": "r-001",
+      "kind": "concept",
+      "text": "Calor",
+      "icon": "flame"
+     },
+     {
+      "id": "r-002",
+      "kind": "concept",
+      "text": "Degelo",
+      "icon": "snowflake"
+     },
+     {
+      "id": "r-003",
+      "kind": "concept",
+      "text": "Mar alto",
+      "icon": "wave"
+     }
+    ],
+    "narration_beats": [
+     {
+      "beat_id": "beat-001",
+      "text": "Causa gera efeito.",
+      "targets": [
+       {
+        "element_id": "r-001",
+        "intent": "highlight"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "_id": "gp-diagram",
+  "_covers": "diagram",
+  "format": "ASMStoryboardPlan",
+  "version": 1,
+  "language": "pt-BR",
+  "title": "Fotossíntese",
+  "theme": "educational_cartoon_white",
+  "summary": "Conceito central e apoios.",
+  "scenes": [
+   {
+    "purpose": "Abertura",
+    "title": "Fotossíntese",
+    "visual_type": "title",
+    "visual_elements": [
+     {
+      "id": "badge-001",
+      "kind": "icon_ref",
+      "icon": "leaf"
+     }
+    ],
+    "narration_beats": [
+     {
+      "beat_id": "beat-001",
+      "text": "Hoje entendemos a fotossíntese."
+     }
+    ]
+   },
+   {
+    "purpose": "Conceito",
+    "title": "O que é",
+    "visual_type": "diagram",
+    "visual_elements": [
+     {
+      "id": "concept-001",
+      "kind": "concept",
+      "text": "Luz vira alimento",
+      "icon": "leaf"
+     },
+     {
+      "id": "icon-001",
+      "kind": "icon_ref",
+      "icon": "sun"
+     },
+     {
+      "id": "lbl-001",
+      "kind": "label",
+      "text": "Nos cloroplastos",
+      "icon": "molecule"
+     }
+    ],
+    "relationships": [
+     {
+      "from": "lbl-001",
+      "to": "concept-001",
+      "kind": "part_of"
+     }
+    ],
+    "narration_beats": [
+     {
+      "beat_id": "beat-001",
+      "text": "As plantas transformam luz em energia.",
+      "targets": [
+       {
+        "element_id": "concept-001",
+        "intent": "reveal"
+       }
+      ]
+     },
+     {
+      "beat_id": "beat-002",
+      "text": "Isso acontece nos cloroplastos.",
+      "targets": [
+       {
+        "element_id": "lbl-001",
+        "intent": "highlight"
+       },
+       {
+        "element_id": "icon-001",
+        "intent": "reveal"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "purpose": "Fecho",
+    "title": "Em resumo",
+    "visual_type": "summary",
+    "visual_elements": [
+     {
+      "id": "r-001",
+      "kind": "concept",
+      "text": "Luz",
+      "icon": "sun"
+     },
+     {
+      "id": "r-002",
+      "kind": "concept",
+      "text": "Cloroplasto",
+      "icon": "molecule"
+     },
+     {
+      "id": "r-003",
+      "kind": "concept",
+      "text": "Glicose",
+      "icon": "leaf"
+     }
+    ],
+    "narration_beats": [
+     {
+      "beat_id": "beat-001",
+      "text": "Luz vira comida para a planta.",
+      "targets": [
+       {
+        "element_id": "r-001",
+        "intent": "highlight"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "_id": "gp-summary",
+  "_covers": "summary",
+  "format": "ASMStoryboardPlan",
+  "version": 1,
+  "language": "pt-BR",
+  "title": "Três Investimentos",
+  "theme": "professional_light",
+  "summary": "Três opções lado a lado.",
+  "scenes": [
+   {
+    "purpose": "Abertura",
+    "title": "Três Investimentos",
+    "visual_type": "title",
+    "visual_elements": [],
+    "narration_beats": [
+     {
+      "beat_id": "beat-001",
+      "text": "Três formas de investir."
+     }
+    ]
+   },
+   {
+    "purpose": "Resumo visual",
+    "title": "Opções",
+    "visual_type": "summary",
+    "visual_elements": [
+     {
+      "id": "col-001",
+      "kind": "concept",
+      "text": "Renda fixa: juros previsíveis",
+      "icon": "shield"
+     },
+     {
+      "id": "col-002",
+      "kind": "concept",
+      "text": "Ações: participação nos lucros",
+      "icon": "chart"
+     },
+     {
+      "id": "col-003",
+      "kind": "concept",
+      "text": "FIIs: renda de aluguéis",
+      "icon": "home"
+     }
+    ],
+    "narration_beats": [
+     {
+      "beat_id": "beat-001",
+      "text": "Renda fixa paga juros previsíveis.",
+      "targets": [
+       {
+        "element_id": "col-001",
+        "intent": "reveal"
+       }
+      ]
+     },
+     {
+      "beat_id": "beat-002",
+      "text": "Ações dão participação nos lucros.",
+      "targets": [
+       {
+        "element_id": "col-002",
+        "intent": "reveal"
+       }
+      ]
+     },
+     {
+      "beat_id": "beat-003",
+      "text": "Fundos imobiliários geram renda mensal.",
+      "targets": [
+       {
+        "element_id": "col-003",
+        "intent": "reveal"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "purpose": "Fecho",
+    "title": "Em resumo",
+    "visual_type": "summary",
+    "visual_elements": [
+     {
+      "id": "r-001",
+      "kind": "concept",
+      "text": "Diversifique",
+      "icon": "chart"
+     },
+     {
+      "id": "r-002",
+      "kind": "concept",
+      "text": "Conheça o risco",
+      "icon": "warning"
+     },
+     {
+      "id": "r-003",
+      "kind": "concept",
+      "text": "Prazo importa",
+      "icon": "clock"
+     }
+    ],
+    "narration_beats": [
+     {
+      "beat_id": "beat-001",
+      "text": "Diversificar reduz o risco.",
+      "targets": [
+       {
+        "element_id": "r-001",
+        "intent": "highlight"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+]

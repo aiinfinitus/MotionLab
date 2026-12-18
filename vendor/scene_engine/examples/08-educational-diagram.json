@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "scene_id": "scene_008_diagram",
+  "canvas": { "width": 1920, "height": 1080 },
+  "fps": 30,
+  "duration_sec": 8.0,
+  "theme": "educational_cartoon_white",
+  "background": { "type": "solid", "value": "#FFFFFF" },
+  "layout": {
+    "type": "diagram",
+    "slots": { "main": ["cell", "nucleus_lbl", "membrane_lbl", "c_nuc", "c_mem"] }
+  },
+  "elements": [
+    {
+      "id": "cell",
+      "type": "svg",
+      "viewBox": "0 0 400 400",
+      "paths": [
+        { "d": "M 200 40 C 300 40 360 120 360 200 C 360 280 300 360 200 360 C 100 360 40 280 40 200 C 40 120 100 40 200 40 Z", "fill": "#F2F2F2", "stroke": "#111111", "stroke_width": 5 },
+        { "d": "M 200 160 C 240 160 260 180 260 200 C 260 220 240 240 200 240 C 160 240 140 220 140 200 C 140 180 160 160 200 160 Z", "fill": "#F2C94C", "stroke": "#111111", "stroke_width": 4 }
+      ]
+    },
+    { "id": "nucleus_lbl", "type": "text", "role": "label", "content": "Nucleus", "align": "center" },
+    { "id": "membrane_lbl", "type": "text", "role": "label", "content": "Cell membrane", "align": "center" },
+    {
+      "id": "c_nuc", "type": "connector",
+      "from": { "element": "nucleus_lbl", "anchor": "top" },
+      "to": { "element": "cell", "anchor": "center" },
+      "kind": "elbow", "marker": "dot", "stroke_width": 3
+    },
+    {
+      "id": "c_mem", "type": "connector",
+      "from": { "element": "membrane_lbl", "anchor": "bottom" },
+      "to": { "element": "cell", "anchor": "top" },
+      "kind": "straight", "marker": "arrow", "stroke_width": 3
+    }
+  ],
+  "animations": [
+    { "id": "a1", "target": "cell", "effect": "fade_in", "start_sec": 0.0, "duration_sec": 0.6 },
+    { "id": "a2", "target": "c_nuc", "effect": "draw", "start_sec": 0.8, "duration_sec": 0.5, "params": { "direction": "forward" } },
+    { "id": "a3", "target": "nucleus_lbl", "effect": "fade_in", "start_sec": 1.3, "duration_sec": 0.4 },
+    { "id": "a4", "target": "c_mem", "effect": "draw", "start_sec": 1.7, "duration_sec": 0.5, "params": { "direction": "forward" } },
+    { "id": "a5", "target": "membrane_lbl", "effect": "fade_in", "start_sec": 2.2, "duration_sec": 0.4 }
+  ],
+  "assets": [],
+  "metadata": { "title": "Educational cell diagram", "tags": ["biology", "educational"] }
+}

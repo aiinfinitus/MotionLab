@@ -1,0 +1,301 @@
+{
+  "schema_version": 1,
+  "scene_id": "c10_comparison_1080x1080",
+  "canvas": {
+    "width": 1080,
+    "height": 1080
+  },
+  "fps": 30,
+  "duration_sec": 7,
+  "theme": "dark_tech",
+  "background": {
+    "type": "solid",
+    "value": "#0B1220"
+  },
+  "layout": {
+    "type": "title_visual",
+    "slots": {
+      "title": [
+        "title"
+      ],
+      "visual": [
+        "cmp"
+      ]
+    }
+  },
+  "elements": [
+    {
+      "id": "title",
+      "type": "text",
+      "role": "title",
+      "content": "Two Approaches",
+      "align": "center"
+    },
+    {
+      "id": "cmp_left",
+      "type": "svg",
+      "viewBox": "0 0 408 408",
+      "paths": [
+        {
+          "d": "M 3 204 A 201 201 0 1 0 405 204 A 201 201 0 1 0 3 204 Z",
+          "fill": "#818CF8",
+          "stroke": "#33506B",
+          "stroke_width": 3
+        }
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 107,
+        "y": 172
+      }
+    },
+    {
+      "id": "cmp_right",
+      "type": "svg",
+      "viewBox": "0 0 408 408",
+      "paths": [
+        {
+          "d": "M 3 204 A 201 201 0 1 0 405 204 A 201 201 0 1 0 3 204 Z",
+          "fill": "#22D3EE",
+          "stroke": "#33506B",
+          "stroke_width": 3
+        }
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 458,
+        "y": 172
+      }
+    },
+    {
+      "id": "cmp_lt",
+      "type": "text",
+      "role": "subtitle",
+      "content": "Method A",
+      "font_size": 44,
+      "font_weight": 700,
+      "align": "center",
+      "color": "#E8F0F2",
+      "position": {
+        "mode": "absolute",
+        "x": 212,
+        "y": 97
+      }
+    },
+    {
+      "id": "cmp_rt",
+      "type": "text",
+      "role": "subtitle",
+      "content": "Method B",
+      "font_size": 44,
+      "font_weight": 700,
+      "align": "center",
+      "color": "#E8F0F2",
+      "position": {
+        "mode": "absolute",
+        "x": 563,
+        "y": 97
+      }
+    },
+    {
+      "id": "cmp_ct",
+      "type": "text",
+      "role": "subtitle",
+      "content": "Both",
+      "font_size": 44,
+      "font_weight": 700,
+      "align": "center",
+      "color": "#E8F0F2",
+      "position": {
+        "mode": "absolute",
+        "x": 437,
+        "y": 97
+      }
+    },
+    {
+      "id": "cmp_li0",
+      "type": "text",
+      "role": "label",
+      "content": "fast setup",
+      "font_size": 28,
+      "font_weight": 600,
+      "align": "center",
+      "color": "#0B1220",
+      "max_lines": 1,
+      "position": {
+        "mode": "absolute",
+        "x": 232,
+        "y": 301
+      }
+    },
+    {
+      "id": "cmp_li1",
+      "type": "text",
+      "role": "label",
+      "content": "rigid",
+      "font_size": 28,
+      "font_weight": 600,
+      "align": "center",
+      "color": "#0B1220",
+      "max_lines": 1,
+      "position": {
+        "mode": "absolute",
+        "x": 271,
+        "y": 351
+      }
+    },
+    {
+      "id": "cmp_li2",
+      "type": "text",
+      "role": "label",
+      "content": "low cost",
+      "font_size": 28,
+      "font_weight": 600,
+      "align": "center",
+      "color": "#0B1220",
+      "max_lines": 1,
+      "position": {
+        "mode": "absolute",
+        "x": 248,
+        "y": 401
+      }
+    },
+    {
+      "id": "cmp_ri0",
+      "type": "text",
+      "role": "label",
+      "content": "flexible",
+      "font_size": 28,
+      "font_weight": 600,
+      "align": "center",
+      "color": "#0B1220",
+      "max_lines": 1,
+      "position": {
+        "mode": "absolute",
+        "x": 599,
+        "y": 301
+      }
+    },
+    {
+      "id": "cmp_ri1",
+      "type": "text",
+      "role": "label",
+      "content": "scalable",
+      "font_size": 28,
+      "font_weight": 600,
+      "align": "center",
+      "color": "#0B1220",
+      "max_lines": 1,
+      "position": {
+        "mode": "absolute",
+        "x": 599,
+        "y": 351
+      }
+    },
+    {
+      "id": "cmp_ri2",
+      "type": "text",
+      "role": "label",
+      "content": "slower start",
+      "font_size": 28,
+      "font_weight": 600,
+      "align": "center",
+      "color": "#0B1220",
+      "max_lines": 1,
+      "position": {
+        "mode": "absolute",
+        "x": 567,
+        "y": 401
+      }
+    },
+    {
+      "id": "cmp_ci0",
+      "type": "text",
+      "role": "label",
+      "content": "reliable",
+      "font_size": 28,
+      "font_weight": 600,
+      "align": "center",
+      "color": "#E8F0F2",
+      "max_lines": 1,
+      "position": {
+        "mode": "absolute",
+        "x": 423,
+        "y": 326
+      }
+    },
+    {
+      "id": "cmp_ci1",
+      "type": "text",
+      "role": "label",
+      "content": "tested",
+      "font_size": 28,
+      "font_weight": 600,
+      "align": "center",
+      "color": "#E8F0F2",
+      "max_lines": 1,
+      "position": {
+        "mode": "absolute",
+        "x": 439,
+        "y": 376
+      }
+    },
+    {
+      "id": "cmp",
+      "type": "group",
+      "layout": "free",
+      "children": [
+        "cmp_left",
+        "cmp_right",
+        "cmp_lt",
+        "cmp_rt",
+        "cmp_ct",
+        "cmp_li0",
+        "cmp_li1",
+        "cmp_li2",
+        "cmp_ri0",
+        "cmp_ri1",
+        "cmp_ri2",
+        "cmp_ci0",
+        "cmp_ci1"
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 54,
+        "y": 275
+      },
+      "z_index": 0
+    }
+  ],
+  "animations": [
+    {
+      "id": "an_title",
+      "target": "title",
+      "effect": "fade_in",
+      "start_sec": 0,
+      "duration_sec": 0.6,
+      "easing": "ease_out"
+    },
+    {
+      "id": "an_cmp",
+      "target": "cmp",
+      "effect": "fade_up",
+      "start_sec": 0.35,
+      "duration_sec": 0.6,
+      "easing": "ease_out",
+      "params": {
+        "distance_px": 24
+      }
+    }
+  ],
+  "assets": [],
+  "metadata": {
+    "title": "Two Approaches",
+    "tags": [
+      "diagram",
+      "phase-7c",
+      "matrix",
+      "1080x1080"
+    ]
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "format": "ASMNarrationSyncPlan",
+  "version": 1,
+  "scene_id": "c01_cycle_4",
+  "narration_sha256": "b33dd183845c78427b26dbe68501aa3b770a9ca2984f516d2e5f40bfaf90d8e5",
+  "tail_hold_ms": 400,
+  "bindings": [
+    {
+      "segment_id": "beat-001",
+      "actions": [
+        {
+          "target": "title",
+          "effect": "fade_in",
+          "mode": "intro"
+        },
+        {
+          "target": "cyc__flow",
+          "effect": "draw",
+          "mode": "full_segment"
+        }
+      ]
+    },
+    {
+      "segment_id": "beat-002",
+      "actions": [
+        {
+          "target": "cyc_n0",
+          "effect": "fade_up",
+          "mode": "intro",
+          "params": {
+            "distance_px": 24
+          }
+        }
+      ]
+    },
+    {
+      "segment_id": "beat-003",
+      "actions": [
+        {
+          "target": "cyc_n1",
+          "effect": "fade_up",
+          "mode": "intro",
+          "params": {
+            "distance_px": 24
+          }
+        }
+      ]
+    },
+    {
+      "segment_id": "beat-004",
+      "actions": [
+        {
+          "target": "cyc_n2",
+          "effect": "fade_up",
+          "mode": "intro",
+          "params": {
+            "distance_px": 24
+          }
+        }
+      ]
+    },
+    {
+      "segment_id": "beat-005",
+      "actions": [
+        {
+          "target": "cyc_n3",
+          "effect": "fade_up",
+          "mode": "intro",
+          "params": {
+            "distance_px": 24
+          }
+        }
+      ]
+    }
+  ]
+}

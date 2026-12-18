@@ -1,0 +1,87 @@
+# AnimatedSlidesMaker Desktop — RELEASE DEPENDENCY LOCK (Phase 11)
+#
+# Pins exatos do ambiente validado (venv de build usado nos E2E
+# empacotados 10D/10D-R). Cobre o fechamento transitivo de
+# requirements.txt — NÃO inclui ferramentas dev (pytest/playwright/
+# PyInstaller) nem deps removidas do runtime (PyMuPDF, av).
+#
+# Uso:
+#   python -m venv .venv-release
+#   .venv-release\Scripts\python -m pip install -r requirements-lock.txt
+#   (+ ferramentas de build: ver docs/RELEASE_TOOLCHAIN.md)
+#
+# Regeneração: instalar requirements.txt no ambiente de build
+# conhecido-bom e gravar `pip freeze` restrito ao fechamento de
+# requirements.txt (ver tools/build_release.py --write-lock).
+aiohappyeyeballs==2.6.1
+aiohttp==3.13.5
+aiosignal==1.4.0
+attrs==26.1.0
+babel==2.18.0
+blinker==1.9.0
+certifi==2026.2.25
+cffi==2.0.0
+charset-normalizer==3.4.7
+click==8.3.2
+cloudpickle==3.1.2
+colorama==0.4.6
+colorlog==6.10.1
+cryptography==46.0.6
+csvw==3.7.0
+decorator==5.2.1
+dlinfo==2.0.0
+ecdsa==0.19.2
+edge-tts==7.2.8
+espeakng-loader==0.2.4
+flask==3.1.3
+flatbuffers==25.12.19
+frozenlist==1.8.0
+idna==3.11
+imageio-ffmpeg==0.6.0
+imageio==2.37.3
+isodate==0.7.2
+itsdangerous==2.2.0
+jinja2==3.1.6
+joblib==1.5.3
+jsonschema-specifications==2025.9.1
+jsonschema==4.26.0
+kokoro-onnx==0.4.7
+language-tags==1.2.0
+markupsafe==3.0.3
+moviepy==2.2.1
+multidict==6.7.1
+numpy==2.4.4
+onnxruntime==1.24.4
+opencv-python==4.13.0.92
+packaging==26.0
+phonemizer-fork==3.3.1
+pillow==11.3.0
+proglog==0.1.12
+propcache==0.4.1
+protobuf==7.34.1
+pyasn1==0.6.3
+pycparser==3.0
+pyparsing==3.3.2
+pypdfium2==5.13.0
+python-dateutil==2.9.0.post0
+python-dotenv==1.2.2
+python-jose==3.5.0
+rdflib==7.6.0
+referencing==0.37.0
+regex==2026.4.4
+requests==2.33.1
+rfc3986==1.5.0
+rpds-py==0.30.0
+rsa==4.9.1
+segments==2.4.0
+six==1.17.0
+soundfile==0.13.1
+tabulate==0.10.0
+termcolor==3.3.0
+tqdm==4.67.3
+typing_extensions==4.15.0
+uritemplate==4.2.0
+urllib3==2.6.3
+waitress==3.0.2
+werkzeug==3.1.8
+yarl==1.23.0

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ app_name }}</title>
+  <style>
+    :root { --bg: #111; --panel: #1a1a1a; --text: #eee; --accent: #4caf50;
+            --danger: #f44336; --warn: #ff9800; --muted: #999; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, sans-serif;
+           background: var(--bg); color: var(--text); line-height: 1.5; }
+    header { background: #222; padding: 1rem 1.5rem; display: flex;
+             align-items: center; justify-content: space-between; }
+    header nav a { color: #9cf; text-decoration: none; margin-left: 1.2rem; }
+    main { max-width: 960px; margin: 2rem auto; padding: 0 1rem; }
+    .actions-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+    .action-card { display: block; background: var(--panel); border-radius: 10px;
+                   padding: 1.6rem 1.25rem; text-decoration: none; color: var(--text);
+                   border: 1px solid #2a2a2a; transition: border-color .15s, transform .15s; }
+    .action-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .action-card.primary { border-color: var(--accent); background: #1c2619; }
+    .action-card h2 { margin: 0 0 0.4rem; font-size: 1.15rem; }
+    .action-card p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+    .action-card .glyph { font-size: 1.6rem; display: block; margin-bottom: 0.6rem; }
+    .badge-off { display: inline-block; font-size: 0.72rem; color: var(--warn);
+                 border: 1px solid var(--warn); border-radius: 10px;
+                 padding: 0 0.5rem; margin-left: 0.4rem; vertical-align: middle; }
+    .panel { background: var(--panel); border-radius: 8px; padding: 1.25rem; margin-bottom: 1.25rem; }
+    .proj-row { display: flex; justify-content: space-between; align-items: center;
+                padding: 0.65rem 0; border-bottom: 1px solid #2a2a2a; }
+    .proj-row:last-child { border-bottom: none; }
+    .proj-row .meta { font-size: 0.8rem; color: var(--muted); }
+    .proj-row button { padding: 0.35rem 0.9rem; border: none; border-radius: 4px;
+                       cursor: pointer; font-weight: 600; background: #444; color: #fff; }
+    .proj-row button.btn-del { background: transparent; color: var(--danger);
+                               border: 1px solid #4a2a2a; margin-left: 0.4rem; }
+    .proj-row button.btn-del:hover { background: #3a1f1f; }
+    .list-tools { display: flex; gap: 0.5rem; margin-bottom: 0.75rem; }
+    .list-tools input[type="search"] { flex: 1; background: #111; color: var(--text);
+                                       border: 1px solid #2a2a2a; border-radius: 4px;
+                                       padding: 0.4rem 0.6rem; font-size: 0.85rem; }
+    .list-tools select { background: #111; color: var(--text);
+                         border: 1px solid #2a2a2a; border-radius: 4px;
+                         padding: 0.4rem 0.5rem; font-size: 0.85rem; }
+    .show-all { display: block; margin: 0.6rem auto 0; background: none;
+                border: none; color: #9cf; cursor: pointer; font-size: 0.85rem; }
+    .empty { color: var(--muted); font-size: 0.9rem; padding: 0.5rem 0; }
+    .legacy { margin-top: 2rem; font-size: 0.85rem; color: var(--muted); }
+    .legacy a { color: #9cf; text-decoration: none; }
+    h1 { font-size: 1.4rem; } h3 { font-size: 1rem; color: var(--muted); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header>
+    <div><strong>{{ app_name }}</strong> <span style="color:#aaa">v{{ app_version }}</span></div>
+    <nav>
+      <a href="/meus_videos">Meus vídeos</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>O que você quer criar?</h1>
+
+    <div class="actions-grid">
+      <a class="action-card primary" href="/novo-video-ia" id="ctaAiVideo">
+        <span class="glyph">✨</span>
+        <h2>Novo vídeo com IA{% if not ai_available %}<span class="badge-off">requer configuração</span>{% endif %}</h2>
+        <p>Descreva o tema e a IA monta o storyboard animado para você.</p>
+      </a>
+      <a class="action-card" href="#" id="ctaOpenProject">
+        <span class="glyph">📂</span>
+        <h2>Abrir projeto</h2>
+        <p>Continue editando um projeto existente.</p>
+      </a>
+      <a class="action-card" href="/videos_de_slides" id="ctaManual">
+        <span class="glyph">🎬</span>
+        <h2>Criar manualmente</h2>
+        <p>Monte cenas a partir de vídeos e narração.</p>
+      </a>
+    </div>
+
+    <div class="panel">
+      <h3>Projetos recentes</h3>
+      <div class="list-tools" id="projectTools" style="display:none">
+        <input type="search" id="projectSearch" placeholder="Buscar projeto…">
+        <select id="projectSort">
+          <option value="updated">Mais recentes</option>
+          <option value="name">Nome (A–Z)</option>
+        </select>
+      </div>
+      <div id="projectList"><p class="empty">Carregando…</p></div>
+      <button class="show-all" id="showAllBtn" style="display:none"></button>
+    </div>
+
+  </main>
+
+  <script>
+    async function api(url, opts) {
+      const res = await fetch(url, opts);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Erro na requisição.');
+      return data;
+    }
+
+    const RECENT_LIMIT = 6;
+    let allProjects = [];
+    let showAll = false;
+
+    function renderProjects() {
+      const el = document.getElementById('projectList');
+      const q = document.getElementById('projectSearch').value.trim().toLowerCase();
+      const sort = document.getElementById('projectSort').value;
+      let items = allProjects.slice();
+      if (q) items = items.filter(p => (p.name || '').toLowerCase().includes(q));
+      if (sort === 'name') items.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+
+      const visible = showAll ? items : items.slice(0, RECENT_LIMIT);
+      if (!items.length) {
+        el.innerHTML = allProjects.length
+          ? '<p class="empty">Nenhum projeto corresponde à busca.</p>'
+          : '<p class="empty">Nenhum projeto ainda — comece por "Novo vídeo com IA".</p>';
+      } else {
+        el.innerHTML = '';
+        visible.forEach(p => {
+          const row = document.createElement('div');
+          row.className = 'proj-row';
+          const info = document.createElement('div');
+          const name = document.createElement('div');
+          name.textContent = p.name || p.project_id;
+          const meta = document.createElement('div');
+          meta.className = 'meta';
+          meta.textContent = (p.scene_count != null ? p.scene_count + ' cena(s)' : '')
+            + (p.updated_at ? ' · ' + String(p.updated_at).slice(0, 16).replace('T', ' ') : '');
+          info.appendChild(name); info.appendChild(meta);
+          const actions = document.createElement('div');
+          const btn = document.createElement('button');
+          btn.textContent = 'Abrir';
+          btn.onclick = () => { location.href = '/videos_de_slides?open=' + encodeURIComponent(p.project_id); };
+          const del = document.createElement('button');
+          del.textContent = 'Excluir';
+          del.className = 'btn-del';
+          del.onclick = () => deleteProject(p);
+          actions.appendChild(btn); actions.appendChild(del);
+          row.appendChild(info); row.appendChild(actions);
+          el.appendChild(row);
+        });
+      }
+      const btnAll = document.getElementById('showAllBtn');
+      if (items.length > RECENT_LIMIT) {
+        btnAll.style.display = '';
+        btnAll.textContent = showAll ? 'Mostrar menos'
+          : `Ver todos (${items.length})`;
+      } else {
+        btnAll.style.display = 'none';
+      }
+    }
+
+    async function deleteProject(p) {
+      const label = p.name || p.project_id;
+      if (!confirm(`Excluir o projeto "${label}"?\n\nO projeto será movido para a lixeira interna (recuperável). Arquivos externos e mídias compartilhadas não são afetados.`)) {
+        return;
+      }
+      try {
+        await api('/api/slide-project/delete', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({project_id: p.project_id}),
+        });
+        allProjects = allProjects.filter(x => x.project_id !== p.project_id);
+        renderProjects();
+      } catch (e) {
+        alert('Não foi possível excluir: ' + e.message);
+      }
+    }
+
+    async function loadProjects() {
+      const el = document.getElementById('projectList');
+      try {
+        const data = await api('/api/slide-project/list');
+        allProjects = data.projects || [];
+        document.getElementById('projectTools').style.display =
+          allProjects.length ? '' : 'none';
+        renderProjects();
+      } catch (e) {
+        el.innerHTML = '<p class="empty">Não foi possível listar projetos.</p>';
+      }
+    }
+
+    document.getElementById('projectSearch').addEventListener('input', renderProjects);
+    document.getElementById('projectSort').addEventListener('change', renderProjects);
+    document.getElementById('showAllBtn').addEventListener('click', () => {
+      showAll = !showAll;
+      renderProjects();
+    });
+
+    document.getElementById('ctaOpenProject').addEventListener('click', (e) => {
+      e.preventDefault();
+      document.getElementById('projectList').scrollIntoView({behavior: 'smooth'});
+    });
+
+    loadProjects();
+  </script>
+</body>
+</html>

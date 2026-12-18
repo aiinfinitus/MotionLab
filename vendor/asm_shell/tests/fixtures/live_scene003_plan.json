@@ -1,0 +1,96 @@
+{
+ "format": "ASMStoryboardPlan",
+ "version": 1,
+ "language": "pt-BR",
+ "title": "Captura live — scene-003 com colisao (reveal+highlight)",
+ "theme": "educational_cartoon_white",
+ "scenes": [
+  {
+   "purpose": "Distinguir a contração que impulsiona o sangue do relaxamento que permite o enchimento.",
+   "title": "O ritmo de cada batida",
+   "subtitle": "Contrair e relaxar",
+   "visual_type": "comparison",
+   "visual_elements": [
+    {
+     "id": "contracao",
+     "kind": "concept",
+     "text": "Contração: impulsionar o sangue",
+     "icon": "heart"
+    },
+    {
+     "id": "relaxamento",
+     "kind": "concept",
+     "text": "Relaxamento: receber sangue",
+     "icon": "droplet"
+    }
+   ],
+   "relationships": [
+    {
+     "from": "contracao",
+     "to": "relaxamento",
+     "kind": "contrast"
+    }
+   ],
+   "narration_beats": [
+    {
+     "beat_id": "beat-001",
+     "text": "Quando os ventrículos se contraem, empurram o sangue para fora do coração.",
+     "targets": [
+      {
+       "element_id": "contracao",
+       "intent": "reveal"
+      }
+     ]
+    },
+    {
+     "beat_id": "beat-002",
+     "text": "Quando relaxam, podem se encher novamente de sangue.",
+     "targets": [
+      {
+       "element_id": "relaxamento",
+       "intent": "reveal"
+      }
+     ]
+    },
+    {
+     "beat_id": "beat-003",
+     "text": "A alternância entre contração e relaxamento mantém o bombeamento.",
+     "targets": [
+      {
+       "element_id": "contracao",
+       "intent": "highlight"
+      },
+      {
+       "element_id": "relaxamento",
+       "intent": "highlight"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "purpose": "p",
+   "title": "Pad 0",
+   "visual_type": "title",
+   "visual_elements": [],
+   "narration_beats": [
+    {
+     "beat_id": "beat-001",
+     "text": "pad 0"
+    }
+   ]
+  },
+  {
+   "purpose": "p",
+   "title": "Pad 1",
+   "visual_type": "title",
+   "visual_elements": [],
+   "narration_beats": [
+    {
+     "beat_id": "beat-001",
+     "text": "pad 1"
+    }
+   ]
+  }
+ ]
+}

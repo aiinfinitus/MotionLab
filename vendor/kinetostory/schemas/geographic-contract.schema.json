@@ -1,0 +1,471 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://kinetostory/schemas/geographic-contract.schema.json",
+  "title": "Kinetostory geographic join contract",
+  "description": "Auditable relationship between explicit IBGE UF geometry and structured facts. Facts hash covers canonical JSON after parsing, not original file bytes. Provenance classes are not proof of official homologation; missing is never encoded as zero.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "geography_level",
+    "geography_namespace",
+    "geometry_source",
+    "geometry_integrity",
+    "fact_source",
+    "data_provenance",
+    "indicator",
+    "coverage",
+    "territories"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.2"
+    },
+    "geography_level": {
+      "const": "ibge_uf"
+    },
+    "geometry_source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "url",
+        "edition",
+        "license",
+        "attribution",
+        "namespace",
+        "granularity",
+        "classification",
+        "license_status",
+        "acquisition_method",
+        "query_parameters",
+        "acquired_at",
+        "original_filename",
+        "source_raw_bytes"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "edition": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "license": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "attribution": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "namespace": {
+          "const": "ibge:uf"
+        },
+        "granularity": {
+          "const": "uf"
+        },
+        "classification": {
+          "enum": [
+            "fixture_sintetica",
+            "importada_nao_homologada"
+          ]
+        },
+        "license_status": {
+          "enum": [
+            "fixture_only",
+            "unverified_declaration"
+          ]
+        },
+        "acquisition_method": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "query_parameters": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "acquired_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "original_filename": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_raw_bytes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    "geometry_integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rule_version",
+        "source_json_sha256",
+        "normalized_json_sha256",
+        "hash_basis",
+        "geometry_sha256_by_feature"
+      ],
+      "properties": {
+        "rule_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_json_sha256": {
+          "$ref": "#/definitions/sha256"
+        },
+        "normalized_json_sha256": {
+          "$ref": "#/definitions/sha256"
+        },
+        "hash_basis": {
+          "type": "string",
+          "minLength": 1
+        },
+        "geometry_sha256_by_feature": {
+          "type": "object",
+          "minProperties": 27,
+          "additionalProperties": {
+            "$ref": "#/definitions/sha256"
+          }
+        }
+      }
+    },
+    "fact_source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "url",
+        "license",
+        "citation"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "license": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "citation": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "indicator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "unit",
+        "period",
+        "source_id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "period": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "expected_territories",
+        "geometries",
+        "facts",
+        "status",
+        "missing_territory_ids"
+      ],
+      "properties": {
+        "expected_territories": {
+          "const": 27
+        },
+        "geometries": {
+          "const": 27
+        },
+        "facts": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 27
+        },
+        "status": {
+          "enum": [
+            "complete",
+            "partial"
+          ]
+        },
+        "missing_territory_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^(11|12|13|14|15|16|17|21|22|23|24|25|26|27|28|29|31|32|33|35|41|42|43|50|51|52|53)$"
+          }
+        }
+      }
+    },
+    "territories": {
+      "type": "array",
+      "minItems": 27,
+      "maxItems": 27,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "feature_id",
+          "territory_id",
+          "sigla",
+          "nome",
+          "geometry_sha256",
+          "fact_id",
+          "indicator_id",
+          "source_id",
+          "unit",
+          "period",
+          "availability",
+          "value"
+        ],
+        "properties": {
+          "feature_id": {
+            "type": "string",
+            "pattern": "^ibge:uf:(11|12|13|14|15|16|17|21|22|23|24|25|26|27|28|29|31|32|33|35|41|42|43|50|51|52|53)$"
+          },
+          "territory_id": {
+            "type": "string",
+            "pattern": "^(11|12|13|14|15|16|17|21|22|23|24|25|26|27|28|29|31|32|33|35|41|42|43|50|51|52|53)$"
+          },
+          "sigla": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}$"
+          },
+          "nome": {
+            "type": "string",
+            "minLength": 1
+          },
+          "geometry_sha256": {
+            "$ref": "#/definitions/sha256"
+          },
+          "fact_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "indicator_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1
+          },
+          "period": {
+            "type": "string",
+            "minLength": 1
+          },
+          "availability": {
+            "enum": [
+              "observed",
+              "zero",
+              "missing"
+            ]
+          },
+          "value": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "availability": {
+                  "const": "missing"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "value": {
+                  "const": null
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "availability": {
+                  "const": "zero"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "value": {
+                  "const": 0
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "availability": {
+                  "const": "observed"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "not": {
+                    "const": 0
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "geography_namespace": {
+      "const": "ibge:uf"
+    },
+    "data_provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "geometry_classification",
+        "facts_classification",
+        "official_data_homologated",
+        "acquisition_manifest_sha256",
+        "source_raw_bytes_sha256",
+        "facts_canonical_json_sha256",
+        "facts_hash_basis"
+      ],
+      "properties": {
+        "geometry_classification": {
+          "enum": [
+            "fixture_sintetica",
+            "importada_nao_homologada"
+          ]
+        },
+        "facts_classification": {
+          "enum": [
+            "fixture_sintetica",
+            "nao_classificada"
+          ]
+        },
+        "official_data_homologated": {
+          "const": false
+        },
+        "acquisition_manifest_sha256": {
+          "oneOf": [
+            {
+              "$ref": "#/definitions/sha256"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_raw_bytes_sha256": {
+          "oneOf": [
+            {
+              "$ref": "#/definitions/sha256"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "facts_canonical_json_sha256": {
+          "$ref": "#/definitions/sha256"
+        },
+        "facts_hash_basis": {
+          "const": "canonical-json-after-parse; object keys sorted lexically, array order preserved; not original facts.json bytes"
+        }
+      }
+    }
+  },
+  "definitions": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}

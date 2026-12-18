@@ -1,0 +1,758 @@
+{
+  "schema_version": 1,
+  "scene_id": "c09_cause_effect",
+  "canvas": {
+    "width": 1920,
+    "height": 1080
+  },
+  "fps": 30,
+  "duration_sec": 7,
+  "theme": "professional_light",
+  "background": {
+    "type": "solid",
+    "value": "#FAFBFC"
+  },
+  "layout": {
+    "type": "title_visual",
+    "slots": {
+      "title": [
+        "title"
+      ],
+      "visual": [
+        "ce_event",
+        "ce_in0",
+        "ce_i0",
+        "ce_in1",
+        "ce_i1",
+        "ce_in2",
+        "ce_i2",
+        "ce_out0",
+        "ce_o0",
+        "ce_out1",
+        "ce_o1",
+        "ce_out2",
+        "ce_o2"
+      ]
+    }
+  },
+  "elements": [
+    {
+      "id": "title",
+      "type": "text",
+      "role": "title",
+      "content": "Why Seasons Change",
+      "align": "center"
+    },
+    {
+      "id": "ce_event__body",
+      "type": "svg",
+      "viewBox": "0 0 320 147",
+      "paths": [
+        {
+          "d": "M 158.5 0 L 317 72 L 158.5 144 L 0 72 Z",
+          "fill": "#7C3AED",
+          "stroke": "#CBD5E1",
+          "stroke_width": 3
+        }
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "ce_event__icon",
+      "type": "icon",
+      "asset_id": "calendar",
+      "size": 50,
+      "color": "#FAFBFC",
+      "position": {
+        "mode": "absolute",
+        "x": 135,
+        "y": 29
+      }
+    },
+    {
+      "id": "ce_event__label",
+      "type": "text",
+      "role": "label",
+      "content": "Seasons",
+      "font_size": 36,
+      "align": "center",
+      "position": {
+        "mode": "absolute",
+        "x": 89,
+        "y": 82
+      },
+      "font_weight": 600,
+      "color": "#FAFBFC",
+      "max_lines": 2
+    },
+    {
+      "id": "ce_event",
+      "type": "group",
+      "layout": "free",
+      "children": [
+        "ce_event__body",
+        "ce_event__icon",
+        "ce_event__label"
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 800,
+        "y": 577
+      },
+      "z_index": 0
+    },
+    {
+      "id": "ce_in0__body",
+      "type": "svg",
+      "viewBox": "0 0 300 93",
+      "paths": [
+        {
+          "d": "M 10 0 L 287 0 Q 297 0 297 10 L 297 80 Q 297 90 287 90 L 10 90 Q 0 90 0 80 L 0 10 Q 0 0 10 0 Z",
+          "fill": "#0E7490",
+          "stroke": "#CBD5E1",
+          "stroke_width": 3
+        }
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "ce_in0__icon",
+      "type": "icon",
+      "asset_id": "target",
+      "size": 32,
+      "color": "#FAFBFC",
+      "position": {
+        "mode": "absolute",
+        "x": 134,
+        "y": 19
+      }
+    },
+    {
+      "id": "ce_in0__label",
+      "type": "text",
+      "role": "label",
+      "content": "Axial tilt",
+      "font_size": 36,
+      "align": "center",
+      "position": {
+        "mode": "absolute",
+        "x": 49,
+        "y": 52
+      },
+      "font_weight": 600,
+      "color": "#FAFBFC",
+      "max_lines": 2
+    },
+    {
+      "id": "ce_in0",
+      "type": "group",
+      "layout": "free",
+      "children": [
+        "ce_in0__body",
+        "ce_in0__icon",
+        "ce_in0__label"
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 200,
+        "y": 478
+      },
+      "z_index": 0
+    },
+    {
+      "id": "ce_i0",
+      "type": "arrow",
+      "from": {
+        "element": "ce_in0",
+        "anchor": "right"
+      },
+      "to": {
+        "element": "ce_event",
+        "anchor": "left"
+      },
+      "kind": "elbow",
+      "marker": "arrow",
+      "stroke": "#334155",
+      "stroke_width": 3
+    },
+    {
+      "id": "ce_in1__body",
+      "type": "svg",
+      "viewBox": "0 0 300 93",
+      "paths": [
+        {
+          "d": "M 10 0 L 287 0 Q 297 0 297 10 L 297 80 Q 297 90 287 90 L 10 90 Q 0 90 0 80 L 0 10 Q 0 0 10 0 Z",
+          "fill": "#0E7490",
+          "stroke": "#CBD5E1",
+          "stroke_width": 3
+        }
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "ce_in1__icon",
+      "type": "icon",
+      "asset_id": "network",
+      "size": 32,
+      "color": "#FAFBFC",
+      "position": {
+        "mode": "absolute",
+        "x": 134,
+        "y": 19
+      }
+    },
+    {
+      "id": "ce_in1__label",
+      "type": "text",
+      "role": "label",
+      "content": "Orbit",
+      "font_size": 36,
+      "align": "center",
+      "position": {
+        "mode": "absolute",
+        "x": 99,
+        "y": 52
+      },
+      "font_weight": 600,
+      "color": "#FAFBFC",
+      "max_lines": 2
+    },
+    {
+      "id": "ce_in1",
+      "type": "group",
+      "layout": "free",
+      "children": [
+        "ce_in1__body",
+        "ce_in1__icon",
+        "ce_in1__label"
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 200,
+        "y": 604
+      },
+      "z_index": 0
+    },
+    {
+      "id": "ce_i1",
+      "type": "arrow",
+      "from": {
+        "element": "ce_in1",
+        "anchor": "right"
+      },
+      "to": {
+        "element": "ce_event",
+        "anchor": "left"
+      },
+      "kind": "elbow",
+      "marker": "arrow",
+      "stroke": "#334155",
+      "stroke_width": 3
+    },
+    {
+      "id": "ce_in2__body",
+      "type": "svg",
+      "viewBox": "0 0 300 93",
+      "paths": [
+        {
+          "d": "M 10 0 L 287 0 Q 297 0 297 10 L 297 80 Q 297 90 287 90 L 10 90 Q 0 90 0 80 L 0 10 Q 0 0 10 0 Z",
+          "fill": "#0E7490",
+          "stroke": "#CBD5E1",
+          "stroke_width": 3
+        }
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "ce_in2__icon",
+      "type": "icon",
+      "asset_id": "sun",
+      "size": 32,
+      "color": "#FAFBFC",
+      "position": {
+        "mode": "absolute",
+        "x": 134,
+        "y": 19
+      }
+    },
+    {
+      "id": "ce_in2__label",
+      "type": "text",
+      "role": "label",
+      "content": "Sunlight angle",
+      "font_size": 32,
+      "align": "center",
+      "position": {
+        "mode": "absolute",
+        "x": 24,
+        "y": 52
+      },
+      "font_weight": 600,
+      "color": "#FAFBFC",
+      "max_lines": 2
+    },
+    {
+      "id": "ce_in2",
+      "type": "group",
+      "layout": "free",
+      "children": [
+        "ce_in2__body",
+        "ce_in2__icon",
+        "ce_in2__label"
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 200,
+        "y": 730
+      },
+      "z_index": 0
+    },
+    {
+      "id": "ce_i2",
+      "type": "arrow",
+      "from": {
+        "element": "ce_in2",
+        "anchor": "right"
+      },
+      "to": {
+        "element": "ce_event",
+        "anchor": "left"
+      },
+      "kind": "elbow",
+      "marker": "arrow",
+      "stroke": "#334155",
+      "stroke_width": 3
+    },
+    {
+      "id": "ce_out0__body",
+      "type": "svg",
+      "viewBox": "0 0 300 93",
+      "paths": [
+        {
+          "d": "M 10 0 L 287 0 Q 297 0 297 10 L 297 80 Q 297 90 287 90 L 10 90 Q 0 90 0 80 L 0 10 Q 0 0 10 0 Z",
+          "fill": "#2563EB",
+          "stroke": "#CBD5E1",
+          "stroke_width": 3
+        }
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "ce_out0__icon",
+      "type": "icon",
+      "asset_id": "sun",
+      "size": 32,
+      "color": "#FAFBFC",
+      "position": {
+        "mode": "absolute",
+        "x": 134,
+        "y": 19
+      }
+    },
+    {
+      "id": "ce_out0__label",
+      "type": "text",
+      "role": "label",
+      "content": "Summer",
+      "font_size": 36,
+      "align": "center",
+      "position": {
+        "mode": "absolute",
+        "x": 89,
+        "y": 52
+      },
+      "font_weight": 600,
+      "color": "#FAFBFC",
+      "max_lines": 2
+    },
+    {
+      "id": "ce_out0",
+      "type": "group",
+      "layout": "free",
+      "children": [
+        "ce_out0__body",
+        "ce_out0__icon",
+        "ce_out0__label"
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 1420,
+        "y": 478
+      },
+      "z_index": 0
+    },
+    {
+      "id": "ce_o0",
+      "type": "arrow",
+      "from": {
+        "element": "ce_event",
+        "anchor": "right"
+      },
+      "to": {
+        "element": "ce_out0",
+        "anchor": "left"
+      },
+      "kind": "elbow",
+      "marker": "arrow",
+      "stroke": "#334155",
+      "stroke_width": 3
+    },
+    {
+      "id": "ce_out1__body",
+      "type": "svg",
+      "viewBox": "0 0 300 93",
+      "paths": [
+        {
+          "d": "M 10 0 L 287 0 Q 297 0 297 10 L 297 80 Q 297 90 287 90 L 10 90 Q 0 90 0 80 L 0 10 Q 0 0 10 0 Z",
+          "fill": "#2563EB",
+          "stroke": "#CBD5E1",
+          "stroke_width": 3
+        }
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "ce_out1__icon",
+      "type": "icon",
+      "asset_id": "snowflake",
+      "size": 32,
+      "color": "#FAFBFC",
+      "position": {
+        "mode": "absolute",
+        "x": 134,
+        "y": 19
+      }
+    },
+    {
+      "id": "ce_out1__label",
+      "type": "text",
+      "role": "label",
+      "content": "Winter",
+      "font_size": 36,
+      "align": "center",
+      "position": {
+        "mode": "absolute",
+        "x": 89,
+        "y": 52
+      },
+      "font_weight": 600,
+      "color": "#FAFBFC",
+      "max_lines": 2
+    },
+    {
+      "id": "ce_out1",
+      "type": "group",
+      "layout": "free",
+      "children": [
+        "ce_out1__body",
+        "ce_out1__icon",
+        "ce_out1__label"
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 1420,
+        "y": 604
+      },
+      "z_index": 0
+    },
+    {
+      "id": "ce_o1",
+      "type": "arrow",
+      "from": {
+        "element": "ce_event",
+        "anchor": "right"
+      },
+      "to": {
+        "element": "ce_out1",
+        "anchor": "left"
+      },
+      "kind": "elbow",
+      "marker": "arrow",
+      "stroke": "#334155",
+      "stroke_width": 3
+    },
+    {
+      "id": "ce_out2__body",
+      "type": "svg",
+      "viewBox": "0 0 300 93",
+      "paths": [
+        {
+          "d": "M 10 0 L 287 0 Q 297 0 297 10 L 297 80 Q 297 90 287 90 L 10 90 Q 0 90 0 80 L 0 10 Q 0 0 10 0 Z",
+          "fill": "#2563EB",
+          "stroke": "#CBD5E1",
+          "stroke_width": 3
+        }
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "ce_out2__icon",
+      "type": "icon",
+      "asset_id": "wave",
+      "size": 32,
+      "color": "#FAFBFC",
+      "position": {
+        "mode": "absolute",
+        "x": 134,
+        "y": 19
+      }
+    },
+    {
+      "id": "ce_out2__label",
+      "type": "text",
+      "role": "label",
+      "content": "Transitions",
+      "font_size": 36,
+      "align": "center",
+      "position": {
+        "mode": "absolute",
+        "x": 39,
+        "y": 52
+      },
+      "font_weight": 600,
+      "color": "#FAFBFC",
+      "max_lines": 2
+    },
+    {
+      "id": "ce_out2",
+      "type": "group",
+      "layout": "free",
+      "children": [
+        "ce_out2__body",
+        "ce_out2__icon",
+        "ce_out2__label"
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 1420,
+        "y": 730
+      },
+      "z_index": 0
+    },
+    {
+      "id": "ce_o2",
+      "type": "arrow",
+      "from": {
+        "element": "ce_event",
+        "anchor": "right"
+      },
+      "to": {
+        "element": "ce_out2",
+        "anchor": "left"
+      },
+      "kind": "elbow",
+      "marker": "arrow",
+      "stroke": "#334155",
+      "stroke_width": 3
+    }
+  ],
+  "animations": [
+    {
+      "id": "an_title",
+      "target": "title",
+      "effect": "fade_in",
+      "start_sec": 0,
+      "duration_sec": 0.6,
+      "easing": "ease_out"
+    },
+    {
+      "id": "an_ce_event",
+      "target": "ce_event",
+      "effect": "fade_up",
+      "start_sec": 0.35,
+      "duration_sec": 0.6,
+      "easing": "ease_out",
+      "params": {
+        "distance_px": 24
+      }
+    },
+    {
+      "id": "an_ce_in0",
+      "target": "ce_in0",
+      "effect": "fade_up",
+      "start_sec": 0.5,
+      "duration_sec": 0.6,
+      "easing": "ease_out",
+      "params": {
+        "distance_px": 24
+      }
+    },
+    {
+      "id": "an_ce_i0",
+      "target": "ce_i0",
+      "effect": "draw",
+      "start_sec": 0.75,
+      "duration_sec": 0.7,
+      "easing": "ease_in_out"
+    },
+    {
+      "id": "an_ce_in1",
+      "target": "ce_in1",
+      "effect": "fade_up",
+      "start_sec": 0.8,
+      "duration_sec": 0.6,
+      "easing": "ease_out",
+      "params": {
+        "distance_px": 24
+      }
+    },
+    {
+      "id": "an_ce_i1",
+      "target": "ce_i1",
+      "effect": "draw",
+      "start_sec": 1.05,
+      "duration_sec": 0.7,
+      "easing": "ease_in_out"
+    },
+    {
+      "id": "an_ce_in2",
+      "target": "ce_in2",
+      "effect": "fade_up",
+      "start_sec": 1.0999999999999999,
+      "duration_sec": 0.6,
+      "easing": "ease_out",
+      "params": {
+        "distance_px": 24
+      }
+    },
+    {
+      "id": "an_ce_i2",
+      "target": "ce_i2",
+      "effect": "draw",
+      "start_sec": 1.35,
+      "duration_sec": 0.7,
+      "easing": "ease_in_out"
+    },
+    {
+      "id": "an_ce_out0",
+      "target": "ce_out0",
+      "effect": "fade_up",
+      "start_sec": 1.4,
+      "duration_sec": 0.6,
+      "easing": "ease_out",
+      "params": {
+        "distance_px": 24
+      }
+    },
+    {
+      "id": "an_ce_o0",
+      "target": "ce_o0",
+      "effect": "draw",
+      "start_sec": 1.65,
+      "duration_sec": 0.7,
+      "easing": "ease_in_out"
+    },
+    {
+      "id": "an_ce_out1",
+      "target": "ce_out1",
+      "effect": "fade_up",
+      "start_sec": 1.7,
+      "duration_sec": 0.6,
+      "easing": "ease_out",
+      "params": {
+        "distance_px": 24
+      }
+    },
+    {
+      "id": "an_ce_o1",
+      "target": "ce_o1",
+      "effect": "draw",
+      "start_sec": 1.95,
+      "duration_sec": 0.7,
+      "easing": "ease_in_out"
+    },
+    {
+      "id": "an_ce_out2",
+      "target": "ce_out2",
+      "effect": "fade_up",
+      "start_sec": 1.9999999999999998,
+      "duration_sec": 0.6,
+      "easing": "ease_out",
+      "params": {
+        "distance_px": 24
+      }
+    },
+    {
+      "id": "an_ce_o2",
+      "target": "ce_o2",
+      "effect": "draw",
+      "start_sec": 2.25,
+      "duration_sec": 0.7,
+      "easing": "ease_in_out"
+    }
+  ],
+  "assets": [
+    {
+      "asset_id": "calendar",
+      "type": "builtin_icon",
+      "ref": "calendar",
+      "mime": "image/svg+xml"
+    },
+    {
+      "asset_id": "target",
+      "type": "builtin_icon",
+      "ref": "target",
+      "mime": "image/svg+xml"
+    },
+    {
+      "asset_id": "network",
+      "type": "builtin_icon",
+      "ref": "network",
+      "mime": "image/svg+xml"
+    },
+    {
+      "asset_id": "sun",
+      "type": "builtin_icon",
+      "ref": "sun",
+      "mime": "image/svg+xml"
+    },
+    {
+      "asset_id": "snowflake",
+      "type": "builtin_icon",
+      "ref": "snowflake",
+      "mime": "image/svg+xml"
+    },
+    {
+      "asset_id": "wave",
+      "type": "builtin_icon",
+      "ref": "wave",
+      "mime": "image/svg+xml"
+    }
+  ],
+  "metadata": {
+    "title": "Why Seasons Change",
+    "tags": [
+      "diagram",
+      "phase-7c",
+      "cause"
+    ]
+  }
+}

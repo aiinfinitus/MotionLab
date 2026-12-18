@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "scene_id": "v01_hero_title",
+  "canvas": {
+    "width": 1920,
+    "height": 1080
+  },
+  "fps": 30,
+  "duration_sec": 6.0,
+  "theme": "educational_cartoon_white",
+  "background": {
+    "type": "solid",
+    "value": "#FFFFFF"
+  },
+  "layout": {
+    "type": "title_center",
+    "slots": {
+      "title": [
+        "i1",
+        "t1",
+        "t2"
+      ]
+    }
+  },
+  "elements": [
+    {
+      "id": "i1",
+      "type": "icon",
+      "asset_id": "a_book",
+      "size": 88,
+      "color": "#FF6B35"
+    },
+    {
+      "id": "t1",
+      "type": "text",
+      "role": "title",
+      "content": "O Ciclo da Água",
+      "align": "center"
+    },
+    {
+      "id": "t2",
+      "type": "text",
+      "role": "subtitle",
+      "content": "Como a água viaja pela Terra",
+      "align": "center"
+    }
+  ],
+  "animations": [],
+  "assets": [
+    {
+      "asset_id": "a_book",
+      "type": "builtin_icon",
+      "ref": "book",
+      "mime": "image/svg+xml"
+    }
+  ],
+  "metadata": {}
+}

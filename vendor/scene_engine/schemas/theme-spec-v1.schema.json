@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://asm-scene-engine.local/schemas/theme-spec-v1.schema.json",
+  "title": "ThemeSpec v1",
+  "description": "Theme contract consumed by ASM Scene Engine. Strict keys.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "name", "palette", "fonts", "stroke", "radius", "shadow", "spacing", "background"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "name": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[A-Za-z0-9_-]+$" },
+    "palette": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["background", "ink", "accent1", "accent2", "accent3", "muted", "surface"],
+      "properties": {
+        "background": { "$ref": "#/$defs/color" },
+        "ink": { "$ref": "#/$defs/color" },
+        "accent1": { "$ref": "#/$defs/color" },
+        "accent2": { "$ref": "#/$defs/color" },
+        "accent3": { "$ref": "#/$defs/color" },
+        "muted": { "$ref": "#/$defs/color" },
+        "surface": { "$ref": "#/$defs/color" }
+      }
+    },
+    "fonts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "body"],
+      "properties": {
+        "title": { "$ref": "#/$defs/fontRole" },
+        "subtitle": { "$ref": "#/$defs/fontRole" },
+        "body": { "$ref": "#/$defs/fontRole" },
+        "caption": { "$ref": "#/$defs/fontRole" },
+        "label": { "$ref": "#/$defs/fontRole" },
+        "quote": { "$ref": "#/$defs/fontRole" },
+        "number": { "$ref": "#/$defs/fontRole" }
+      }
+    },
+    "stroke": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width", "style"],
+      "properties": {
+        "width": { "type": "number", "minimum": 0, "maximum": 64 },
+        "style": { "enum": ["solid", "dashed"] }
+      }
+    },
+    "radius": { "type": "number", "minimum": 0, "maximum": 256 },
+    "shadow": { "enum": ["none", "soft"] },
+    "spacing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["margin", "gap", "slot_gap"],
+      "properties": {
+        "margin": { "type": "number", "minimum": 0, "maximum": 512 },
+        "gap": { "type": "number", "minimum": 0, "maximum": 512 },
+        "slot_gap": { "type": "number", "minimum": 0, "maximum": 512 }
+      }
+    },
+    "background": { "$ref": "#/$defs/color" },
+    "tokens": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["colors", "strokes", "radii", "spacingScale", "icons", "decorationDensity", "connector"],
+      "properties": {
+        "colors": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["surfaceAlt", "mutedForeground", "primary", "secondary", "accent", "success", "warning", "danger", "outline", "connector", "shadow"],
+          "properties": {
+            "surfaceAlt": { "$ref": "#/$defs/color" },
+            "mutedForeground": { "$ref": "#/$defs/color" },
+            "primary": { "$ref": "#/$defs/color" },
+            "secondary": { "$ref": "#/$defs/color" },
+            "accent": { "$ref": "#/$defs/color" },
+            "success": { "$ref": "#/$defs/color" },
+            "warning": { "$ref": "#/$defs/color" },
+            "danger": { "$ref": "#/$defs/color" },
+            "outline": { "$ref": "#/$defs/color" },
+            "connector": { "$ref": "#/$defs/color" },
+            "shadow": { "$ref": "#/$defs/color" }
+          }
+        },
+        "strokes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["thin", "normal", "strong", "hero"],
+          "properties": {
+            "thin": { "type": "number", "minimum": 0, "maximum": 32 },
+            "normal": { "type": "number", "minimum": 0, "maximum": 32 },
+            "strong": { "type": "number", "minimum": 0, "maximum": 32 },
+            "hero": { "type": "number", "minimum": 0, "maximum": 32 }
+          }
+        },
+        "radii": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["none", "small", "medium", "large", "pill"],
+          "properties": {
+            "none": { "const": 0 },
+            "small": { "type": "number", "minimum": 0, "maximum": 256 },
+            "medium": { "type": "number", "minimum": 0, "maximum": 256 },
+            "large": { "type": "number", "minimum": 0, "maximum": 256 },
+            "pill": { "type": "number", "minimum": 256, "maximum": 4096 }
+          }
+        },
+        "spacingScale": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["xs", "sm", "md", "lg", "xl", "xxl"],
+          "properties": {
+            "xs": { "type": "number", "minimum": 0, "maximum": 512 },
+            "sm": { "type": "number", "minimum": 0, "maximum": 512 },
+            "md": { "type": "number", "minimum": 0, "maximum": 512 },
+            "lg": { "type": "number", "minimum": 0, "maximum": 512 },
+            "xl": { "type": "number", "minimum": 0, "maximum": 512 },
+            "xxl": { "type": "number", "minimum": 0, "maximum": 512 }
+          }
+        },
+        "icons": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["strokeWidth"],
+          "properties": {
+            "strokeWidth": { "type": "number", "exclusiveMinimum": 0, "maximum": 8 }
+          }
+        },
+        "decorationDensity": { "enum": ["none", "low", "medium"] },
+        "connector": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["arrowScale"],
+          "properties": {
+            "arrowScale": { "type": "number", "exclusiveMinimum": 0, "maximum": 8 }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "color": {
+      "type": "string",
+      "pattern": "^(#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})|transparent)$"
+    },
+    "fontRole": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["family", "size", "weight"],
+      "properties": {
+        "family": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "size": { "type": "number", "exclusiveMinimum": 0, "maximum": 512 },
+        "weight": { "enum": [400, 500, 600, 700, 800, 900] },
+        "line_height": { "type": "number", "exclusiveMinimum": 0, "maximum": 10 },
+        "size_scale": { "type": "number", "exclusiveMinimum": 0, "maximum": 4 }
+      }
+    }
+  }
+}

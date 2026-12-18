@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "scene_id": "v10_dark_tech",
+  "canvas": {
+    "width": 1920,
+    "height": 1080
+  },
+  "fps": 30,
+  "duration_sec": 7.0,
+  "theme": "dark_tech",
+  "background": {
+    "type": "solid",
+    "value": "#0B1220"
+  },
+  "layout": {
+    "type": "process",
+    "slots": {
+      "title": [
+        "t1"
+      ],
+      "steps": [
+        "n1",
+        "n1t",
+        "k12",
+        "n2",
+        "n2t",
+        "k23",
+        "n3",
+        "n3t"
+      ]
+    }
+  },
+  "elements": [
+    {
+      "id": "t1",
+      "type": "text",
+      "role": "title",
+      "content": "Fluxo de defesa cibernética",
+      "align": "center",
+      "color": "#E8F0F2"
+    },
+    {
+      "id": "n1",
+      "type": "shape",
+      "shape": "rounded_rect",
+      "fill": "#131C2E",
+      "stroke": "#22D3EE",
+      "stroke_width": 3
+    },
+    {
+      "id": "n1t",
+      "type": "text",
+      "role": "label",
+      "content": "Detectar",
+      "align": "center",
+      "color": "#E8F0F2"
+    },
+    {
+      "id": "n2",
+      "type": "shape",
+      "shape": "rounded_rect",
+      "fill": "#131C2E",
+      "stroke": "#818CF8",
+      "stroke_width": 3
+    },
+    {
+      "id": "n2t",
+      "type": "text",
+      "role": "label",
+      "content": "Conter",
+      "align": "center",
+      "color": "#E8F0F2"
+    },
+    {
+      "id": "n3",
+      "type": "shape",
+      "shape": "rounded_rect",
+      "fill": "#131C2E",
+      "stroke": "#A78BFA",
+      "stroke_width": 3
+    },
+    {
+      "id": "n3t",
+      "type": "text",
+      "role": "label",
+      "content": "Erradicar",
+      "align": "center",
+      "color": "#E8F0F2"
+    },
+    {
+      "id": "k12",
+      "type": "connector",
+      "from": {
+        "element": "n1",
+        "anchor": "right"
+      },
+      "to": {
+        "element": "n2",
+        "anchor": "left"
+      },
+      "kind": "elbow",
+      "marker": "arrow",
+      "stroke": "#22D3EE",
+      "stroke_width": 3
+    },
+    {
+      "id": "k23",
+      "type": "connector",
+      "from": {
+        "element": "n2",
+        "anchor": "right"
+      },
+      "to": {
+        "element": "n3",
+        "anchor": "left"
+      },
+      "kind": "elbow",
+      "marker": "arrow",
+      "stroke": "#818CF8",
+      "stroke_width": 3
+    }
+  ],
+  "animations": [],
+  "assets": [],
+  "metadata": {}
+}

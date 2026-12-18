@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "scene_id": "scene_004_stat",
+  "canvas": { "width": 1920, "height": 1080 },
+  "fps": 30,
+  "duration_sec": 6.0,
+  "theme": "educational_cartoon_white",
+  "background": { "type": "solid", "value": "#FFFFFF" },
+  "layout": { "type": "statistic", "slots": { "stat": ["n1"], "label": ["l1"] } },
+  "elements": [
+    {
+      "id": "n1",
+      "type": "text",
+      "slot": "stat",
+      "role": "number",
+      "content": "97%",
+      "align": "center",
+      "color": "#2D9CDB"
+    },
+    {
+      "id": "l1",
+      "type": "text",
+      "slot": "label",
+      "role": "label",
+      "content": "of the human body is made of water-related processes",
+      "align": "center",
+      "fit": "shrink",
+      "max_lines": 2
+    }
+  ],
+  "animations": [
+    {
+      "id": "a1",
+      "target": "n1",
+      "effect": "count_up",
+      "start_sec": 0.3,
+      "duration_sec": 1.5,
+      "easing": "ease_out",
+      "params": { "from": 0, "to": 97, "suffix": "%" }
+    },
+    { "id": "a2", "target": "l1", "effect": "fade_in", "start_sec": 1.0, "duration_sec": 0.5 }
+  ],
+  "assets": [],
+  "metadata": { "title": "Big statistic" }
+}

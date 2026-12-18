@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://motionlab.local/schemas/sync_plan_v1.json",
+  "title": "SyncPlan v1",
+  "description": "Plano de sincronia por cena. Todo tempo aqui e medido (timestamps do TTS ou alinhamento forcado local); nunca estimado pelo modelo.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "scenes"],
+  "properties": {
+    "version": { "const": "1" },
+    "scenes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 24,
+      "items": { "$ref": "#/$defs/scene" }
+    }
+  },
+  "$defs": {
+    "scene": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scene_id", "duration_ms"],
+      "properties": {
+        "scene_id": { "type": "string", "pattern": "^[a-z0-9_-]{1,48}$" },
+        "duration_ms": { "type": "integer", "minimum": 200, "maximum": 600000 },
+        "words": {
+          "type": "array",
+          "maxItems": 400,
+          "items": { "$ref": "#/$defs/word" }
+        },
+        "cues": {
+          "type": "array",
+          "maxItems": 120,
+          "items": { "$ref": "#/$defs/cue" }
+        },
+        "reveals": {
+          "type": "array",
+          "maxItems": 24,
+          "items": { "$ref": "#/$defs/reveal" }
+        }
+      }
+    },
+    "word": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["i", "text", "start_ms", "end_ms"],
+      "properties": {
+        "i": { "type": "integer", "minimum": 0 },
+        "text": { "type": "string", "maxLength": 80 },
+        "start_ms": { "type": "integer", "minimum": 0 },
+        "end_ms": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "cue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "start_ms", "end_ms"],
+      "properties": {
+        "text": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "start_ms": { "type": "integer", "minimum": 0 },
+        "end_ms": { "type": "integer", "minimum": 0 },
+        "word_ids": {
+          "type": "array",
+          "maxItems": 40,
+          "items": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "reveal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["target", "at_ms"],
+      "properties": {
+        "target": { "type": "string", "maxLength": 48 },
+        "at_ms": { "type": "integer", "minimum": 0, "maximum": 600000 },
+        "keyword": { "type": "string", "maxLength": 40 },
+        "intent": { "enum": ["reveal", "emphasize", "count", "highlight"] }
+      }
+    }
+  }
+}

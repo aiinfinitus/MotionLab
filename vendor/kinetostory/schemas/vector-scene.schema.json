@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kinetostory.local/schemas/vector-scene.schema.json",
+  "title": "Kinetostory declarative vector scene",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "fps", "templates"],
+  "properties": {
+    "version": { "const": 1 },
+    "fps": { "const": 25 },
+    "templates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["numero", "grafico"],
+      "properties": {
+        "numero": { "$ref": "#/$defs/elements" },
+        "grafico": { "$ref": "#/$defs/elements" }
+      }
+    }
+  },
+  "$defs": {
+    "motion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["delay_frames", "duration_frames", "ease"],
+      "properties": {
+        "delay_frames": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "duration_frames": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "ease": { "enum": ["none", "power1.out", "power2.out", "power2.inOut"] },
+        "from": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+            "y": { "type": "number", "minimum": -0.15, "maximum": 0.15 },
+            "scale": { "type": "number", "minimum": 0.05, "maximum": 1.5 },
+            "rotation": { "type": "number", "minimum": -15, "maximum": 15 }
+          }
+        }
+      }
+    },
+    "element": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "layer", "motion"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,47}$" },
+        "kind": { "enum": ["text", "metric", "bar", "caption", "rect", "circle", "line", "path", "group"] },
+        "layer": { "type": "integer", "minimum": 0, "maximum": 20 },
+        "source": { "enum": ["texto_kicker", "texto_titulo", "texto_subtitulo", "naracao"] },
+        "target": { "enum": ["numero", "numero_formatado", "graficos"] },
+        "graph_index": { "type": "integer", "minimum": 0, "maximum": 1 },
+        "x": { "type": "number", "minimum": 0, "maximum": 1 },
+        "y": { "type": "number", "minimum": 0, "maximum": 1 },
+        "width": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "height": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "radius": { "type": "number", "exclusiveMinimum": 0, "maximum": 0.5 },
+        "font_factor": { "type": "number", "exclusiveMinimum": 0, "maximum": 0.2 },
+        "max_lines": { "type": "integer", "minimum": 1, "maximum": 4 },
+        "align": { "enum": ["start", "middle", "end"] },
+        "color": { "enum": ["background", "panel", "accent", "second", "muted", "white", "transparent"] },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "rotation": { "type": "number", "minimum": -15, "maximum": 15 },
+        "path": { "type": "string", "maxLength": 256 },
+        "children": { "$ref": "#/$defs/elements" },
+        "motion": { "$ref": "#/$defs/motion" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "kind": { "const": "text" } } },
+          "then": { "required": ["source", "x", "y", "width", "font_factor", "align", "color"] }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "metric" } } },
+          "then": { "required": ["target", "x", "y", "font_factor", "color"] }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "bar" } } },
+          "then": { "required": ["graph_index", "x", "y", "width", "height", "color"] }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "caption" } } },
+          "then": { "required": ["source", "x", "y", "width", "font_factor", "max_lines"] }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "rect" } } },
+          "then": { "required": ["x", "y", "width", "height", "color"] }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "circle" } } },
+          "then": { "required": ["x", "y", "radius", "color"] }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "line" } } },
+          "then": { "required": ["x", "y", "width", "height", "color"] }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "path" } } },
+          "then": { "required": ["path", "color"] }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "group" } } },
+          "then": { "required": ["children", "x", "y", "width", "height"] }
+        }
+      ]
+    },
+    "elements": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 48,
+      "items": { "$ref": "#/$defs/element" }
+    }
+  }
+}

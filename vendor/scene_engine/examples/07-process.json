@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "scene_id": "scene_007_process",
+  "canvas": { "width": 1920, "height": 1080 },
+  "fps": 30,
+  "duration_sec": 9.0,
+  "theme": "educational_cartoon_white",
+  "background": { "type": "solid", "value": "#FFFFFF" },
+  "layout": {
+    "type": "process",
+    "slots": { "title": ["t1"], "steps": ["s1", "s1t", "s2", "s2t", "s3", "s3t", "k12", "k23"] }
+  },
+  "elements": [
+    { "id": "t1", "type": "text", "slot": "title", "role": "title", "content": "How a Bill Becomes Law", "align": "center" },
+    { "id": "s1", "type": "shape", "shape": "rounded_rect", "fill": "#F2F2F2", "stroke": "#111111", "stroke_width": 4 },
+    { "id": "s1t", "type": "text", "role": "label", "content": "Draft", "align": "center" },
+    { "id": "s2", "type": "shape", "shape": "rounded_rect", "fill": "#F2F2F2", "stroke": "#111111", "stroke_width": 4 },
+    { "id": "s2t", "type": "text", "role": "label", "content": "Vote", "align": "center" },
+    { "id": "s3", "type": "shape", "shape": "rounded_rect", "fill": "#F2C94C", "stroke": "#111111", "stroke_width": 4 },
+    { "id": "s3t", "type": "text", "role": "label", "content": "Law", "align": "center" },
+    {
+      "id": "k12", "type": "connector",
+      "from": { "element": "s1", "anchor": "right" },
+      "to": { "element": "s2", "anchor": "left" },
+      "kind": "elbow", "marker": "arrow", "stroke_width": 4
+    },
+    {
+      "id": "k23", "type": "connector",
+      "from": { "element": "s2", "anchor": "right" },
+      "to": { "element": "s3", "anchor": "left" },
+      "kind": "elbow", "marker": "arrow", "stroke_width": 4
+    }
+  ],
+  "animations": [
+    { "id": "a0", "target": "t1", "effect": "fade_in", "start_sec": 0.0, "duration_sec": 0.5 },
+    { "id": "a1", "target": "s1", "effect": "scale_in", "start_sec": 0.5, "duration_sec": 0.5, "easing": "ease_out", "params": { "scale_from": 0.9 } },
+    { "id": "a2", "target": "s1t", "effect": "fade_in", "start_sec": 0.8, "duration_sec": 0.4 },
+    { "id": "a3", "target": "k12", "effect": "draw", "start_sec": 1.2, "duration_sec": 0.5, "params": { "direction": "forward" } },
+    { "id": "a4", "target": "s2", "effect": "scale_in", "start_sec": 1.7, "duration_sec": 0.5, "easing": "ease_out", "params": { "scale_from": 0.9 } },
+    { "id": "a5", "target": "s2t", "effect": "fade_in", "start_sec": 2.0, "duration_sec": 0.4 },
+    { "id": "a6", "target": "k23", "effect": "draw", "start_sec": 2.4, "duration_sec": 0.5, "params": { "direction": "forward" } },
+    { "id": "a7", "target": "s3", "effect": "scale_in", "start_sec": 2.9, "duration_sec": 0.5, "easing": "ease_out", "params": { "scale_from": 0.9 } },
+    { "id": "a8", "target": "s3t", "effect": "fade_in", "start_sec": 3.2, "duration_sec": 0.4 }
+  ],
+  "assets": [],
+  "metadata": { "title": "Process flow" }
+}

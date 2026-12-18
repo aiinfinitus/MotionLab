@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "scene_id": "scene_003_split",
+  "canvas": { "width": 1920, "height": 1080 },
+  "fps": 30,
+  "duration_sec": 7.0,
+  "theme": "educational_cartoon_white",
+  "background": { "type": "solid", "value": "#FFFFFF" },
+  "layout": { "type": "split", "slots": { "left": ["txt1", "arrow1"], "right": ["img1"] } },
+  "elements": [
+    {
+      "id": "txt1",
+      "type": "group",
+      "children": ["h1", "b1"],
+      "layout": "stack",
+      "gap": 24
+    },
+    {
+      "id": "h1",
+      "type": "text",
+      "role": "subtitle",
+      "content": "Photosynthesis",
+      "align": "left"
+    },
+    {
+      "id": "b1",
+      "type": "text",
+      "role": "body",
+      "content": "Plants convert sunlight, water and CO2 into glucose and oxygen.",
+      "align": "left",
+      "fit": "shrink"
+    },
+    {
+      "id": "img1",
+      "type": "image",
+      "slot": "right",
+      "asset_id": "leaf-photo",
+      "fit": "cover",
+      "crop": { "x": 0, "y": 0, "width": 1, "height": 1 }
+    },
+    {
+      "id": "arrow1",
+      "type": "arrow",
+      "slot": "left",
+      "from": { "element": "b1", "anchor": "right" },
+      "to": { "element": "img1", "anchor": "left" },
+      "kind": "straight",
+      "marker": "arrow",
+      "stroke_width": 4
+    }
+  ],
+  "animations": [
+    { "id": "a1", "target": "h1", "effect": "fade_in", "start_sec": 0.0, "duration_sec": 0.5 },
+    { "id": "a2", "target": "b1", "effect": "fade_up", "start_sec": 0.3, "duration_sec": 0.6, "easing": "ease_out", "params": { "distance_px": 30 } },
+    { "id": "a3", "target": "img1", "effect": "slide_left", "start_sec": 0.5, "duration_sec": 0.7, "easing": "ease_out", "params": { "distance_px": 60 } },
+    { "id": "a4", "target": "arrow1", "effect": "draw", "start_sec": 1.2, "duration_sec": 0.6, "easing": "ease_in_out", "params": { "direction": "forward" } }
+  ],
+  "assets": [
+    {
+      "asset_id": "leaf-photo",
+      "type": "local_file",
+      "ref": "images/leaf.png",
+      "mime": "image/jpeg",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ],
+  "metadata": { "title": "Split text/image" }
+}

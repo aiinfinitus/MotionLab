@@ -1,0 +1,437 @@
+{
+  "schema_version": 1,
+  "scene_id": "c01_cycle_4_educational_cartoon_white",
+  "canvas": {
+    "width": 1920,
+    "height": 1080
+  },
+  "fps": 30,
+  "duration_sec": 6,
+  "theme": "educational_cartoon_white",
+  "background": {
+    "type": "solid",
+    "value": "#FFFFFF"
+  },
+  "layout": {
+    "type": "title_visual",
+    "slots": {
+      "title": [
+        "title"
+      ],
+      "visual": [
+        "cyc__flow",
+        "cyc_n0",
+        "cyc_n1",
+        "cyc_n2",
+        "cyc_n3"
+      ]
+    }
+  },
+  "elements": [
+    {
+      "id": "title",
+      "type": "text",
+      "role": "title",
+      "content": "Iterative Research Cycle",
+      "align": "center"
+    },
+    {
+      "id": "cyc__flow",
+      "type": "svg",
+      "viewBox": "0 0 1559 498",
+      "paths": [
+        {
+          "d": "M 895.31 20.69 A 761.5 231 0 0 1 1532.14 213.87",
+          "fill": "transparent",
+          "stroke": "#111111",
+          "stroke_width": 4
+        },
+        {
+          "d": "M 1532.14 213.87 L 1521.02 205.37 L 1531.85 199.87 Z",
+          "fill": "#111111"
+        },
+        {
+          "d": "M 1532.14 284.13 A 761.5 231 0 0 1 895.31 477.31",
+          "fill": "transparent",
+          "stroke": "#111111",
+          "stroke_width": 4
+        },
+        {
+          "d": "M 895.31 477.31 L 907.63 470.66 L 908.19 482.79 Z",
+          "fill": "#111111"
+        },
+        {
+          "d": "M 663.69 477.31 A 761.5 231 0 0 1 26.86 284.13",
+          "fill": "transparent",
+          "stroke": "#111111",
+          "stroke_width": 4
+        },
+        {
+          "d": "M 26.86 284.13 L 37.98 292.63 L 27.15 298.13 Z",
+          "fill": "#111111"
+        },
+        {
+          "d": "M 26.86 213.87 A 761.5 231 0 0 1 663.69 20.69",
+          "fill": "transparent",
+          "stroke": "#111111",
+          "stroke_width": 4
+        },
+        {
+          "d": "M 663.69 20.69 L 651.37 27.34 L 650.81 15.21 Z",
+          "fill": "#111111"
+        }
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 181,
+        "y": 402
+      },
+      "z_index": -1
+    },
+    {
+      "id": "cyc_n0__body",
+      "type": "svg",
+      "viewBox": "0 0 185 185",
+      "paths": [
+        {
+          "d": "M 2 92.5 A 90.5 90.5 0 1 0 183 92.5 A 90.5 90.5 0 1 0 2 92.5 Z",
+          "fill": "#FF6B35",
+          "stroke": "#111111",
+          "stroke_width": 4
+        }
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "cyc_n0__icon",
+      "type": "icon",
+      "asset_id": "eye",
+      "size": 63,
+      "color": "#111111",
+      "position": {
+        "mode": "absolute",
+        "x": 61,
+        "y": 37
+      }
+    },
+    {
+      "id": "cyc_n0__label",
+      "type": "text",
+      "role": "label",
+      "content": "Observe",
+      "font_size": 36,
+      "align": "center",
+      "position": {
+        "mode": "absolute",
+        "x": 22,
+        "y": 104
+      },
+      "font_weight": 600,
+      "color": "#111111",
+      "max_lines": 2
+    },
+    {
+      "id": "cyc_n0",
+      "type": "group",
+      "layout": "free",
+      "children": [
+        "cyc_n0__body",
+        "cyc_n0__icon",
+        "cyc_n0__label"
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 868,
+        "y": 327
+      },
+      "z_index": 0
+    },
+    {
+      "id": "cyc_n1__body",
+      "type": "svg",
+      "viewBox": "0 0 185 185",
+      "paths": [
+        {
+          "d": "M 2 92.5 A 90.5 90.5 0 1 0 183 92.5 A 90.5 90.5 0 1 0 2 92.5 Z",
+          "fill": "#2D9CDB",
+          "stroke": "#111111",
+          "stroke_width": 4
+        }
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "cyc_n1__icon",
+      "type": "icon",
+      "asset_id": "question",
+      "size": 63,
+      "color": "#111111",
+      "position": {
+        "mode": "absolute",
+        "x": 61,
+        "y": 37
+      }
+    },
+    {
+      "id": "cyc_n1__label",
+      "type": "text",
+      "role": "label",
+      "content": "Question",
+      "font_size": 36,
+      "align": "center",
+      "position": {
+        "mode": "absolute",
+        "x": 12,
+        "y": 104
+      },
+      "font_weight": 600,
+      "color": "#111111",
+      "max_lines": 2
+    },
+    {
+      "id": "cyc_n1",
+      "type": "group",
+      "layout": "free",
+      "children": [
+        "cyc_n1__body",
+        "cyc_n1__icon",
+        "cyc_n1__label"
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 1629,
+        "y": 558
+      },
+      "z_index": 0
+    },
+    {
+      "id": "cyc_n2__body",
+      "type": "svg",
+      "viewBox": "0 0 185 185",
+      "paths": [
+        {
+          "d": "M 2 92.5 A 90.5 90.5 0 1 0 183 92.5 A 90.5 90.5 0 1 0 2 92.5 Z",
+          "fill": "#F2C94C",
+          "stroke": "#111111",
+          "stroke_width": 4
+        }
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "cyc_n2__icon",
+      "type": "icon",
+      "asset_id": "lightbulb",
+      "size": 63,
+      "color": "#111111",
+      "position": {
+        "mode": "absolute",
+        "x": 61,
+        "y": 37
+      }
+    },
+    {
+      "id": "cyc_n2__label",
+      "type": "text",
+      "role": "label",
+      "content": "Experiment",
+      "font_size": 36,
+      "align": "center",
+      "position": {
+        "mode": "absolute",
+        "x": 0,
+        "y": 104
+      },
+      "font_weight": 600,
+      "color": "#111111",
+      "max_lines": 2
+    },
+    {
+      "id": "cyc_n2",
+      "type": "group",
+      "layout": "free",
+      "children": [
+        "cyc_n2__body",
+        "cyc_n2__icon",
+        "cyc_n2__label"
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 868,
+        "y": 789
+      },
+      "z_index": 0
+    },
+    {
+      "id": "cyc_n3__body",
+      "type": "svg",
+      "viewBox": "0 0 185 185",
+      "paths": [
+        {
+          "d": "M 2 92.5 A 90.5 90.5 0 1 0 183 92.5 A 90.5 90.5 0 1 0 2 92.5 Z",
+          "fill": "#FF6B35",
+          "stroke": "#111111",
+          "stroke_width": 4
+        }
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "cyc_n3__icon",
+      "type": "icon",
+      "asset_id": "check",
+      "size": 63,
+      "color": "#111111",
+      "position": {
+        "mode": "absolute",
+        "x": 61,
+        "y": 37
+      }
+    },
+    {
+      "id": "cyc_n3__label",
+      "type": "text",
+      "role": "label",
+      "content": "Conclude",
+      "font_size": 36,
+      "align": "center",
+      "position": {
+        "mode": "absolute",
+        "x": 12,
+        "y": 104
+      },
+      "font_weight": 600,
+      "color": "#111111",
+      "max_lines": 2
+    },
+    {
+      "id": "cyc_n3",
+      "type": "group",
+      "layout": "free",
+      "children": [
+        "cyc_n3__body",
+        "cyc_n3__icon",
+        "cyc_n3__label"
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 106,
+        "y": 558
+      },
+      "z_index": 0
+    }
+  ],
+  "animations": [
+    {
+      "id": "an_title",
+      "target": "title",
+      "effect": "fade_in",
+      "start_sec": 0,
+      "duration_sec": 0.6,
+      "easing": "ease_out"
+    },
+    {
+      "id": "an_cyc__flow",
+      "target": "cyc__flow",
+      "effect": "fade_in",
+      "start_sec": 0.35,
+      "duration_sec": 0.6,
+      "easing": "ease_out"
+    },
+    {
+      "id": "an_cyc_n0",
+      "target": "cyc_n0",
+      "effect": "fade_up",
+      "start_sec": 0.5,
+      "duration_sec": 0.6,
+      "easing": "ease_out",
+      "params": {
+        "distance_px": 24
+      }
+    },
+    {
+      "id": "an_cyc_n1",
+      "target": "cyc_n1",
+      "effect": "fade_up",
+      "start_sec": 0.6499999999999999,
+      "duration_sec": 0.6,
+      "easing": "ease_out",
+      "params": {
+        "distance_px": 24
+      }
+    },
+    {
+      "id": "an_cyc_n2",
+      "target": "cyc_n2",
+      "effect": "fade_up",
+      "start_sec": 0.8,
+      "duration_sec": 0.6,
+      "easing": "ease_out",
+      "params": {
+        "distance_px": 24
+      }
+    },
+    {
+      "id": "an_cyc_n3",
+      "target": "cyc_n3",
+      "effect": "fade_up",
+      "start_sec": 0.95,
+      "duration_sec": 0.6,
+      "easing": "ease_out",
+      "params": {
+        "distance_px": 24
+      }
+    }
+  ],
+  "assets": [
+    {
+      "asset_id": "eye",
+      "type": "builtin_icon",
+      "ref": "eye",
+      "mime": "image/svg+xml"
+    },
+    {
+      "asset_id": "question",
+      "type": "builtin_icon",
+      "ref": "question",
+      "mime": "image/svg+xml"
+    },
+    {
+      "asset_id": "lightbulb",
+      "type": "builtin_icon",
+      "ref": "lightbulb",
+      "mime": "image/svg+xml"
+    },
+    {
+      "asset_id": "check",
+      "type": "builtin_icon",
+      "ref": "check",
+      "mime": "image/svg+xml"
+    }
+  ],
+  "metadata": {
+    "title": "Iterative Research Cycle",
+    "tags": [
+      "diagram",
+      "phase-7c",
+      "matrix",
+      "educational_cartoon_white"
+    ]
+  }
+}

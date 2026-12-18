@@ -1,0 +1,2093 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ app_name }} — Dashboard</title>
+  <link rel="shortcut icon" href="{{ url_for('static', filename='logo.png') }}" type="image/png">
+  <script>
+    (function(){
+      const theme = localStorage.getItem('wmTheme') || 'light';
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <style>
+    :root {
+      /* LIGHT THEME (Padrão) */
+      --bg-body: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f1f5f9;
+      --bg-input: #f8fafc;
+      --border-color: #e2e8f0;
+      --border-focus: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --accent-color: #5D4EE5;
+      --accent-hover: #4F44E0;
+      --header-bg: #ffffff;
+      --card-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    [data-theme="dark"] {
+      /* DARK THEME (Alternativo) */
+      --bg-body: #0f0b1a;
+      --bg-card: #141124;
+      --bg-card-hover: #19162f;
+      --bg-input: #1a172d;
+      --border-color: #272242;
+      --border-focus: #3A355A;
+      --text-main: #f1f5f9;
+      --text-muted: #A5A3B8;
+      --accent-color: #5D4EE5;
+      --accent-hover: #4F44E0;
+      --header-bg: #141124;
+      --card-shadow: none;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-body);
+      color: var(--text-main);
+      min-height: 100vh;
+      transition: background 0.3s, color 0.3s;
+    }
+    /* ── Navbar ── */
+    .navbar {
+      background: var(--header-bg);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0 24px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      transition: background 0.3s, border-color 0.3s;
+    }
+    .navbar-brand {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .navbar-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .navbar-user {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .btn-logout {
+      padding: 6px 14px;
+      background: transparent;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      color: var(--text-muted);
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .btn-logout:hover { border-color: var(--text-muted); color: var(--text-main); }
+    .theme-toggle {
+      background: transparent; border: 1px solid var(--border-color); color: var(--text-muted);
+      border-radius: 6px; padding: 4px; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s; height: 28px; width: 28px;
+    }
+    .theme-toggle:hover { color: var(--text-main); border-color: var(--text-muted); }
+    /* ── Layout ── */
+    .main {
+      display: grid;
+      grid-template-columns: 440px 1fr;
+      gap: 0;
+      min-height: calc(100vh - 56px);
+    }
+    .sidebar {
+      background: var(--bg-body);
+      border-right: 1px solid var(--border-color);
+      padding: 20px;
+      overflow-y: auto;
+      transition: background 0.3s, border-color 0.3s;
+    }
+    .content {
+      padding: 24px;
+      overflow-y: auto;
+    }
+    /* ── Cards ── */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--card-shadow);
+      transition: background 0.3s, border-color 0.3s;
+    }
+    .card-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 14px;
+    }
+    /* ── Form ── */
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 5px; font-weight: 500; }
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 7px;
+      color: var(--text-main);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s, background 0.3s;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent-color); }
+    textarea { resize: vertical; min-height: 80px; }
+    /* ── Botões ── */
+    .btn-primary {
+      width: 100%;
+      padding: 11px;
+      background: var(--accent-color);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      margin-top: 4px;
+    }
+    .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary:disabled { background: var(--border-color); color: var(--text-muted); cursor: not-allowed; }
+    .btn-secondary {
+      padding: 8px 14px;
+      background: transparent;
+      border: 1px solid var(--border-focus);
+      border-radius: 7px;
+      color: var(--text-muted);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-secondary:hover { border-color: var(--accent-color); color: var(--text-main); }
+    /* ── Upload area ── */
+    .upload-area {
+      border: 2px dashed var(--border-color);
+      border-radius: 10px;
+      padding: 28px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      margin-bottom: 14px;
+      background: var(--bg-input);
+    }
+    .upload-area:hover, .upload-area.drag-over {
+      border-color: var(--accent-color);
+      background: var(--bg-card-hover);
+    }
+    .upload-area .icon { font-size: 32px; margin-bottom: 8px; }
+    .upload-area p { font-size: 13px; color: var(--text-muted); }
+    .upload-area .hint { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+    /* ── Jobs list ── */
+    .job-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .job-main-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+    }
+    .job-video-container {
+      display: none;
+      width: 100%;
+      background: #000;
+      border-radius: 6px;
+      overflow: hidden;
+      margin-top: -4px;
+    }
+    .job-checkbox {
+      accent-color: var(--accent-color);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+    .job-thumb {
+      width: 60px;
+      height: 40px;
+      background: var(--bg-input);
+      border-radius: 4px;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+    .job-info { flex: 1; min-width: 0; }
+    .job-name { font-size: 13px; font-weight: 500; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .job-status { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .job-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    /* ── Progress bar ── */
+    .progress-bar {
+      height: 4px;
+      background: var(--border-color);
+      border-radius: 2px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent-color);
+      transition: width 0.3s;
+    }
+    /* ── Status badges ── */
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge-queued { background: var(--bg-input); color: var(--text-muted); border: 1px solid var(--border-color); }
+    .badge-processing { background: #1e3a5f; color: #60a5fa; }
+    .badge-completed { background: #14532d; color: #4ade80; }
+    .badge-failed { background: #3b1f1f; color: #f87171; }
+    /* ── Tabs ── */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 20px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 6px;
+      width: fit-content;
+    }
+    .tab-btn {
+      padding: 8px 18px;
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tab-btn:hover { color: var(--text-main); }
+    .tab-btn.active { background: var(--accent-color); color: #fff; box-shadow: 0 2px 6px rgba(93,78,229,0.3); }
+
+    /* ── Range Inputs ── */
+    input[type=range] {
+      -webkit-appearance: none;
+      width: 100%;
+      background: transparent;
+      margin-top: 8px;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 16px; width: 16px;
+      border-radius: 50%;
+      background: var(--accent-color);
+      cursor: pointer;
+      margin-top: -6px;
+      border: 2px solid #fff;
+    }
+    input[type=range]::-webkit-slider-runnable-track {
+      width: 100%; height: 4px;
+      cursor: pointer;
+      background: var(--border-focus);
+      border-radius: 2px;
+    }
+    
+    /* ── Visual Radio Cards ── */
+    .radio-card-group {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .radio-card {
+      position: relative;
+      cursor: pointer;
+    }
+    .radio-card input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .radio-card-content {
+      background: var(--bg-input);
+      border: 2px solid var(--border-color);
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+      color: var(--text-muted);
+      font-weight: 500;
+      font-size: 13px;
+      transition: all 0.2s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .radio-card-content img {
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+      pointer-events: none;
+    }
+    .radio-card input:checked ~ .radio-card-content {
+      border-color: var(--accent-color);
+      color: var(--accent-color);
+      background: var(--bg-card-hover);
+    }
+    .radio-card:hover .radio-card-content {
+      border-color: var(--border-focus);
+    }
+    .radio-card input:checked:hover ~ .radio-card-content {
+      border-color: var(--accent-color);
+    }
+
+    .audio-src-btn.active-src { background: var(--bg-card-hover); color: var(--text-main); border-color: var(--accent-color); }
+    /* ── Batch cards ── */
+    .batch-scene-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 8px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      transition: background 0.3s, border-color 0.3s;
+    }
+    .batch-scene-card .scene-thumb {
+      width: 56px;
+      height: 56px;
+      object-fit: cover;
+      border-radius: 6px;
+      flex-shrink: 0;
+      border: 1px solid var(--border-color);
+    }
+    .batch-scene-card .scene-body { flex: 1; min-width: 0; }
+    .batch-scene-card .scene-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .batch-scene-card textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 5px;
+      color: var(--text-main);
+      font-size: 12px;
+      padding: 6px 8px;
+      resize: vertical;
+      min-height: 60px;
+    }
+    .char-counter {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: right;
+      margin-top: 2px;
+    }
+    .char-counter.warn { color: #f87171; }
+    .batch-scene-card .audio-src-row {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+    .batch-scene-card .audio-src-row button {
+      flex: 1;
+      font-size: 11px;
+      padding: 4px 6px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 5px;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .batch-scene-card .audio-src-row button.active-src {
+      background: var(--bg-card-hover);
+      color: var(--text-main);
+      border-color: var(--accent-color);
+    }
+    .batch-scene-card .btn-preview-scene {
+      font-size: 11px;
+      padding: 4px 8px;
+      background: transparent;
+      border: 1px solid var(--border-focus);
+      border-radius: 5px;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .batch-scene-card .btn-remove-scene {
+      font-size: 11px;
+      padding: 4px 8px;
+      background: transparent;
+      border: 1px solid var(--border-focus);
+      border-radius: 5px;
+      color: #f87171;
+      cursor: pointer;
+      margin-left: auto;
+    }
+    .batch-scene-card .drag-handle {
+      cursor: grab;
+      color: var(--text-muted);
+      font-size: 16px;
+      padding-top: 2px;
+      flex-shrink: 0;
+    }
+    /* ── Botão apagar job ── */
+    .btn-delete-job {
+      padding: 5px 10px;
+      background: transparent;
+      border: 1px solid #4b2020;
+      border-radius: 7px;
+      color: #f87171;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn-delete-job:hover { background: #3b1f1f; border-color: #f87171; }
+    /* ── Preview loading state ── */
+    .btn-preview-scene.loading { color: #60a5fa; border-color: #60a5fa; }
+    .btn-preview-scene.playing { color: #4ade80; border-color: #4ade80; }
+    /* ── Botão preview música ── */
+    .btn-preview-music {
+      margin-top: 6px;
+      width: 100%;
+      padding: 6px;
+      background: transparent;
+      border: 1px solid var(--border-focus);
+      border-radius: 6px;
+      color: var(--text-muted);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-preview-music:hover { border-color: var(--accent-color); color: var(--text-main); }
+    .btn-preview-music.playing { color: #4ade80; border-color: #4ade80; background: #0d2a1a; }
+    /* ── Notificação ── */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-size: 13px;
+      color: var(--text-main);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      z-index: 9999;
+      display: none;
+      max-width: 300px;
+    }
+    .toast.show { display: block; animation: fadeIn 0.3s; }
+    .toast.success { border-color: #166534; color: #4ade80; }
+    .toast.error { border-color: #7f1d1d; color: #f87171; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    /* ── Update banner ── */
+    .update-banner {
+      background: var(--bg-card);
+      border: 1px solid var(--accent-color);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: var(--accent-color);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .license-badge {
+      background: #14532d;
+      color: #4ade80;
+      border-radius: 4px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <div class="navbar-brand">
+    <img src="{{ url_for('static', filename='logo.png') }}" style="width: 24px; height: 24px;">
+    {{ app_name }}
+  </div>
+  <div class="navbar-right">
+    <a href="/home" style="color:#9cf;text-decoration:none;margin-right:12px;font-size:13px">← Início</a>
+    <button class="theme-toggle" id="themeToggleBtn" onclick="toggleTheme()" title="Mudar Tema">🌙</button>
+    {% if license_badge %}<span class="license-badge">{{ license_badge }}</span>{% endif %}
+    <span class="navbar-user">{{ user_name }}</span>
+    <a href="/logout" class="btn-logout">Sair</a>
+  </div>
+</nav>
+
+<!-- Update banner (preenchido via JS) -->
+<div id="updateBanner" class="update-banner" style="display:none; margin: 12px 24px 0;">
+  <span id="updateText"></span>
+  <a id="updateLink" href="#" target="_blank" style="color:#93c5fd; font-weight:600;">Baixar</a>
+</div>
+
+<!-- Layout principal -->
+<div class="main">
+
+  <!-- Sidebar: upload + configurações -->
+  <div class="sidebar">
+
+    <!-- Tabs: Simples / Lote -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('single')">Cena Única</button>
+      <button class="tab-btn" onclick="switchTab('batch')">Lote</button>
+    </div>
+
+    <!-- ── CENA ÚNICA ── -->
+    <div id="tab-single">
+      
+      <!-- 1 — IMAGEM -->
+      <div class="card">
+        <div class="card-title">1 — IMAGEM</div>
+        <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()" style="position: relative; overflow: hidden; padding: 0; display: flex; align-items: center; justify-content: center; min-height: 150px;">
+          <img id="uploadPreview" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; display: none; background: transparent; z-index: 1;">
+          <div id="uploadContent" style="padding: 32px 16px; width: 100%; position: relative; z-index: 0;">
+            <div class="icon">🖼️</div>
+            <p style="color:var(--text-main); font-weight:600; margin-bottom:4px;">Arraste uma imagem aqui <span style="color:var(--text-muted); font-weight:normal;">ou clique para escolher</span></p>
+            <div class="hint">PNG, JPG, WEBP — máx. 10MB</div>
+          </div>
+        </div>
+        <input type="file" id="fileInput" accept=".png,.jpg,.jpeg,.webp,.bmp" style="display:none">
+        <div id="selectedFile" style="font-size:12px; color:var(--text-muted); display:none; text-align:center; margin-top:8px;"></div>
+      </div>
+
+      <!-- 2 — ESTILO DE MÃO -->
+      <div class="card">
+        <div class="card-title">2 — ESTILO DE MÃO</div>
+        <div class="radio-card-group" style="grid-template-columns: 1fr;">
+          <label class="radio-card">
+            <input type="radio" name="handStyle" value="default" checked>
+            <div class="radio-card-content">
+              <span style="font-size:24px;">👱‍♂️</span>
+              Mão Padrão
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- 3 — FILTRO DE ARTE -->
+      <div class="card">
+        <div class="card-title">3 — FILTRO DE ARTE</div>
+        <div class="radio-card-group">
+          <label class="radio-card">
+            <input type="radio" name="artFilterRadio" value="original" checked onchange="setArtFilter('artFilter', this.value);">
+            <div class="radio-card-content">
+              <span style="font-size:24px;">🎨</span>
+              Original
+            </div>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="artFilterRadio" value="bw" onchange="setArtFilter('artFilter', this.value);">
+            <div class="radio-card-content">
+              <span style="font-size:24px;">✏️</span>
+              P&B
+            </div>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="artFilterRadio" value="colored_pencil" onchange="setArtFilter('artFilter', this.value);">
+            <div class="radio-card-content">
+              <span style="font-size:24px;">🖍️</span>
+              Colorização
+            </div>
+          </label>
+        </div>
+        <select id="artFilter" style="display:none;">
+          <option value="original">Original</option>
+          <option value="bw">Preto e Branco</option>
+          <option value="colored_pencil">Colorização</option>
+        </select>
+        <div style="font-size:11px; color:var(--text-muted); margin-top:12px; line-height:1.5;">
+          <strong>Original:</strong> Mantém as cores originais da sua imagem.<br>
+          <strong>P&B:</strong> gera o traço em preto e branco.<br>
+          <strong>Colorização:</strong> desenha o contorno e depois pinta com as cores reais da imagem.
+        </div>
+      </div>
+
+      <!-- 4 — NARRAÇÃO -->
+      <div class="card">
+        <div class="card-title">4 — NARRAÇÃO (OPCIONAL)</div>
+        <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px;">
+          <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text-main); cursor:pointer;">
+            <input type="radio" name="narrationSource" value="tts" checked onchange="setAudioSource('tts')" style="accent-color:var(--accent-color);">
+            Digitar Texto (Voz IA)
+          </label>
+          <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text-main); cursor:pointer;">
+            <input type="radio" name="narrationSource" value="upload" onchange="setAudioSource('upload')" style="accent-color:var(--accent-color);">
+            Enviar meu próprio Áudio
+          </label>
+          <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text-main); cursor:pointer;">
+            <input type="radio" name="narrationSource" value="none" onchange="setAudioSource('none')" style="accent-color:var(--accent-color);">
+            Sem áudio
+          </label>
+        </div>
+
+        <div id="ttsWrapper">
+          <label>Texto da Narração</label>
+          <textarea id="narrationText" maxlength="2000" placeholder="Digite a narração aqui..." rows="3"></textarea>
+          <div class="char-counter"><span id="narrationCharCount">0</span>/2000</div>
+          
+          <label style="margin-top:14px;">Voz da Narração</label>
+          <div style="display:flex; gap:8px;">
+            <button class="btn-secondary" style="flex-shrink:0;" onclick="previewAudio()"><span style="font-size:14px">🔊</span> Ouvir Voz</button>
+            <select id="voiceSelect">
+              <optgroup label="Kokoro Premium (local)">
+                <option value="kokoro:pf_dora">Dora - PT-BR Feminina (Kokoro)</option>
+                <option value="kokoro:pm_alex">Alex - PT-BR Masculina (Kokoro)</option>
+                <option value="kokoro:pm_santa">Papai Noel - PT-BR Masculina (Kokoro)</option>
+                <option value="kokoro:af_heart">Heart - Ingles US Feminina (Kokoro)</option>
+                <option value="kokoro:af_bella">Bella - Ingles US Feminina (Kokoro)</option>
+                <option value="kokoro:af_nicole">Nicole - Ingles US Feminina (Kokoro)</option>
+                <option value="kokoro:am_michael">Michael - Ingles US Masculina (Kokoro)</option>
+                <option value="kokoro:bf_emma">Emma - Ingles UK Feminina (Kokoro)</option>
+                <option value="kokoro:ef_dora">Dora - Espanhol Feminina (Kokoro)</option>
+                <option value="kokoro:em_alex">Alex - Espanhol Masculina (Kokoro)</option>
+                <option value="kokoro:em_santa">Papai Noel - Espanhol Masculina (Kokoro)</option>
+                <option value="kokoro:if_sara">Sara - Italiano Feminina (Kokoro)</option>
+                <option value="kokoro:im_nicola">Nicola - Italiano Masculina (Kokoro)</option>
+              </optgroup>
+              <optgroup label="🇧🇷 Português (Brasil)">
+                <option value="pt-BR-FranciscaNeural">Francisca — Feminina</option>
+                <option value="pt-BR-AntonioNeural">Antônio — Masculino</option>
+                <option value="pt-BR-ThalitaNeural">Thalita — Feminina</option>
+              </optgroup>
+              <optgroup label="🇧🇷 Português (Brasil) - Premium Multilíngue (Teste)">
+                <option value="en-US-EmmaMultilingualNeural">Emma — Multilíngue (Premium)</option>
+                <option value="en-US-AvaMultilingualNeural">Ava — Multilíngue (Premium)</option>
+                <option value="en-US-AndrewMultilingualNeural">Andrew — Multilíngue (Premium)</option>
+                <option value="en-US-BrianMultilingualNeural">Brian — Multilíngue (Premium)</option>
+              </optgroup>
+              <optgroup label="🇵🇹 Português (Portugal)">
+                <option value="pt-PT-RaquelNeural">Raquel — Feminina</option>
+                <option value="pt-PT-DuarteNeural">Duarte — Masculino</option>
+
+              </optgroup>
+              <optgroup label="🇺🇸 English (US)">
+                <option value="en-US-JennyNeural">Jenny — Female</option>
+                <option value="en-US-GuyNeural">Guy — Male</option>
+                <option value="en-US-AvaNeural">Ava — Female</option>
+                <option value="en-US-AndrewNeural">Andrew — Male</option>
+                <option value="en-US-EmmaNeural">Emma — Female</option>
+                <option value="en-US-BrianNeural">Brian — Male</option>
+                <option value="en-US-AriaNeural">Aria — Female</option>
+
+              </optgroup>
+              <optgroup label="🇬🇧 English (UK)">
+                <option value="en-GB-SoniaNeural">Sonia — Female</option>
+                <option value="en-GB-RyanNeural">Ryan — Male</option>
+                <option value="en-GB-LibbyNeural">Libby — Female</option>
+              </optgroup>
+              <optgroup label="🇪🇸 Español (España)">
+                <option value="es-ES-ElviraNeural">Elvira — Femenino</option>
+                <option value="es-ES-AlvaroNeural">Álvaro — Masculino</option>
+
+              </optgroup>
+              <optgroup label="🇲🇽 Español (México)">
+                <option value="es-MX-DaliaNeural">Dalia — Femenino</option>
+                <option value="es-MX-JorgeNeural">Jorge — Masculino</option>
+              </optgroup>
+              <optgroup label="🇫🇷 Français">
+                <option value="fr-FR-DeniseNeural">Denise — Féminin</option>
+                <option value="fr-FR-HenriNeural">Henri — Masculin</option>
+                <option value="fr-FR-EloiseNeural">Éloïse — Féminin</option>
+              </optgroup>
+              <optgroup label="🇩🇪 Deutsch">
+                <option value="de-DE-KatjaNeural">Katja — Weiblich</option>
+                <option value="de-DE-ConradNeural">Conrad — Männlich</option>
+                <option value="de-DE-AmalaNeural">Amala — Weiblich</option>
+              </optgroup>
+              <optgroup label="🇮🇹 Italiano">
+                <option value="it-IT-ElsaNeural">Elsa — Femminile</option>
+                <option value="it-IT-DiegoNeural">Diego — Maschile</option>
+                <option value="it-IT-IsabellaNeural">Isabella — Femminile</option>
+              </optgroup>
+              <optgroup label="🇯🇵 日本語">
+                <option value="ja-JP-NanamiNeural">Nanami — 女性</option>
+                <option value="ja-JP-KeitaNeural">Keita — 男性</option>
+              </optgroup>
+              <optgroup label="🇨🇳 中文 (普通话)">
+                <option value="zh-CN-XiaoxiaoNeural">Xiaoxiao — 女性</option>
+                <option value="zh-CN-YunxiNeural">Yunxi — 男性</option>
+                <option value="zh-CN-XiaoyiNeural">Xiaoyi — 女性</option>
+              </optgroup>
+            </select>
+          </div>
+          <audio id="audioPreviewPlayer" controls style="width:100%; margin-top:8px; display:none; height:36px;"></audio>
+        </div>
+
+        <div id="audioUploadGroup" style="display:none; margin-top:14px;">
+          <label>Arquivo de áudio (MP3, WAV)</label>
+          <input type="file" id="customAudio" accept=".mp3,.wav,.m4a,.aac,.ogg">
+        </div>
+      </div>
+
+      <!-- 5 — CONFIGURAÇÕES -->
+      <div class="card">
+        <div class="card-title">5 — CONFIGURAÇÕES</div>
+
+        <div class="form-group">
+          <label>Qualidade do Traço</label>
+          <select id="qualityMode">
+            <option value="auto">Auto (recomendado para fotos)</option>
+            <option value="photo">Foto / Imagem realista</option>
+            <option value="drawing">Desenho / Diagrama / Slide</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Efeito de Câmera</label>
+          <select id="cameraEffect">
+            <option value="estatica">Câmera Estática (Nenhum)</option>
+            <option value="zoom">Efeito Zoom Dinâmico (Ken Burns)</option>
+          </select>
+        </div>
+
+        <div class="form-group" style="margin-top:20px;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+            <label style="margin-bottom:0;">Duração do Traço (sketch)</label>
+            <span id="sketchValDisplay" style="font-size:13px; color:var(--accent-color); font-weight:600;">12s</span>
+          </div>
+          <input type="range" id="sketchDuration" value="12" min="3" max="60" oninput="document.getElementById('sketchValDisplay').textContent = this.value + 's'">
+        </div>
+
+        <div class="form-group" style="margin-top:20px;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+            <label style="margin-bottom:0;">Tempo final (fill)</label>
+            <span id="fillValDisplay" style="font-size:13px; color:var(--accent-color); font-weight:600;">6s</span>
+          </div>
+          <input type="range" id="fillDuration" value="6" min="1" max="30" oninput="document.getElementById('fillValDisplay').textContent = this.value + 's'">
+        </div>
+
+        <div class="form-group" style="margin-top:20px;">
+          <label>Trilha Sonora de Fundo</label>
+          <div style="display:flex; gap:8px;">
+            <select id="bgMusic" onchange="onBgMusicChange('bgMusic', 'btnPreviewSingle')" style="flex:1;">
+              <option value="none">🔇 Nenhuma</option>
+            </select>
+          </div>
+          <button class="btn-secondary" id="btnPreviewSingle" style="display:none; margin-top:8px; width:fit-content;" onclick="previewBgMusic('bgMusic', 'btnPreviewSingle')">
+            🎵 Ouvir Música
+          </button>
+        </div>
+      </div>
+
+      <!-- BOTÃO GERAR -->
+      <button class="btn-primary" id="generateBtn" onclick="generateSingle()" style="padding:14px; font-size:15px; border-radius:10px;">
+        ▶ Gerar Animação
+      </button>
+      <div style="font-size:11px; color:#fbbf24; margin-top:10px; text-align:center; font-weight:500;">
+        ⚠️ Efeito Zoom/Ken Burns é padrão para aumentar engajamento visual.
+      </div>
+    </div>
+
+    <!-- ── LOTE ── -->
+    <div id="tab-batch" style="display:none;">
+
+      <!-- 1 — IMAGENS (MÚLTIPLAS) -->
+      <div class="card" style="margin-bottom:10px;">
+        <div class="card-title" style="display:flex; justify-content:space-between; align-items:center;">
+          <div>1 — IMAGENS (LOTE) <span id="batchCountBadge" style="font-size:12px; font-weight:400; color:var(--accent-color);"></span></div>
+          <button class="btn-secondary" style="font-size:11px; padding:4px 8px; border-color:#3A355A; color:var(--text-muted); display:none;" id="clearBatchBtn" onclick="clearBatch()">🧹 Limpar Lote</button>
+        </div>
+        <div class="upload-area" id="batchDropArea" onclick="document.getElementById('batchFiles').click()"
+             ondragover="event.preventDefault()" ondrop="handleBatchDrop(event)">
+          <div class="icon">📦</div>
+          <p style="color:#FFF; font-weight:600; margin-bottom:4px;">Arraste imagens/PDF aqui <span style="color:var(--text-muted); font-weight:normal;">ou clique para escolher</span></p>
+          <div class="hint">Adicionadas de uma só vez (PNG, JPG, PDF)</div>
+        </div>
+        <input type="file" id="batchFiles" accept=".png,.jpg,.jpeg,.webp,.bmp,.pdf" multiple style="display:none">
+        <label style="display:flex; align-items:flex-start; gap:8px; font-size:12px; line-height:1.35; color:var(--text-muted); margin-top:10px; cursor:pointer;">
+          <input type="checkbox" id="cleanPdfMargins" style="margin-top:2px;">
+          <span>
+            Clean PDF margins
+            <span style="display:block; font-size:11px; color:#64748b;">
+              Removes small footer artifacts in the bottom-right corner of extracted PDF pages.
+            </span>
+          </span>
+        </label>
+      </div>
+
+      <div id="batchCards" style="margin-bottom:16px;"></div>
+
+      <!-- 2 — ESTILO DE MÃO (LOTE) -->
+      <div class="card">
+        <div class="card-title">2 — ESTILO DE MÃO</div>
+        <div class="radio-card-group" style="grid-template-columns: 1fr;">
+          <label class="radio-card">
+            <input type="radio" name="bHandStyle" value="default" checked>
+            <div class="radio-card-content">
+              <span style="font-size:24px;">👱‍♂️</span>
+              Mão Padrão
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- 3 — FILTRO DE ARTE (LOTE) -->
+      <div class="card">
+        <div class="card-title">3 — FILTRO DE ARTE (LOTE)</div>
+        <div class="radio-card-group">
+          <label class="radio-card">
+            <input type="radio" name="bArtFilterRadio" value="original" checked onchange="setArtFilter('bArtFilter', this.value);">
+            <div class="radio-card-content">
+              <span style="font-size:24px;">🎨</span>
+              Original
+            </div>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="bArtFilterRadio" value="bw" onchange="setArtFilter('bArtFilter', this.value);">
+            <div class="radio-card-content">
+              <span style="font-size:24px;">✏️</span>
+              P&B
+            </div>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="bArtFilterRadio" value="colored_pencil" onchange="setArtFilter('bArtFilter', this.value);">
+            <div class="radio-card-content">
+              <span style="font-size:24px;">🖍️</span>
+              Colorização
+            </div>
+          </label>
+        </div>
+        <select id="bArtFilter" style="display:none;">
+          <option value="original">Original</option>
+          <option value="bw">Preto e Branco</option>
+          <option value="colored_pencil">Colorização</option>
+        </select>
+      </div>
+
+      <!-- 4 — NARRAÇÃO (LOTE) -->
+      <div class="card">
+        <div class="card-title" style="display:flex; justify-content:space-between; align-items:center;">
+          <span>4 — VOZ GLOBAL</span>
+          <button class="btn-secondary" style="font-size:11px; padding:4px 8px; border-color:#3A355A; color:var(--text-muted); display:none;" id="copyTextBtn" onclick="copySceneOneText()">📋 Copiar Cena 1 p/ todas</button>
+        </div>
+        
+        <div class="form-group">
+          <select id="bVoice">
+            <optgroup label="Kokoro Premium (local)">
+              <option value="kokoro:pf_dora">Dora - PT-BR Feminina (Kokoro)</option>
+              <option value="kokoro:pm_alex">Alex - PT-BR Masculina (Kokoro)</option>
+              <option value="kokoro:pm_santa">Papai Noel - PT-BR Masculina (Kokoro)</option>
+              <option value="kokoro:af_heart">Heart - Ingles US Feminina (Kokoro)</option>
+              <option value="kokoro:af_bella">Bella - Ingles US Feminina (Kokoro)</option>
+              <option value="kokoro:af_nicole">Nicole - Ingles US Feminina (Kokoro)</option>
+              <option value="kokoro:am_michael">Michael - Ingles US Masculina (Kokoro)</option>
+              <option value="kokoro:bf_emma">Emma - Ingles UK Feminina (Kokoro)</option>
+              <option value="kokoro:ef_dora">Dora - Espanhol Feminina (Kokoro)</option>
+              <option value="kokoro:em_alex">Alex - Espanhol Masculina (Kokoro)</option>
+              <option value="kokoro:em_santa">Papai Noel - Espanhol Masculina (Kokoro)</option>
+              <option value="kokoro:if_sara">Sara - Italiano Feminina (Kokoro)</option>
+              <option value="kokoro:im_nicola">Nicola - Italiano Masculina (Kokoro)</option>
+            </optgroup>
+            <optgroup label="🇧🇷 Português (Brasil)">
+              <option value="pt-BR-FranciscaNeural">Francisca — Feminina</option>
+              <option value="pt-BR-AntonioNeural">Antônio — Masculino</option>
+              <option value="pt-BR-ThalitaNeural">Thalita — Feminina</option>
+            </optgroup>
+            <optgroup label="🇧🇷 Português (Brasil) - Premium Multilíngue (Teste)">
+              <option value="en-US-EmmaMultilingualNeural">Emma — Multilíngue (Premium)</option>
+              <option value="en-US-AvaMultilingualNeural">Ava — Multilíngue (Premium)</option>
+              <option value="en-US-AndrewMultilingualNeural">Andrew — Multilíngue (Premium)</option>
+              <option value="en-US-BrianMultilingualNeural">Brian — Multilíngue (Premium)</option>
+            </optgroup>
+            <optgroup label="🇵🇹 Português (Portugal)">
+              <option value="pt-PT-RaquelNeural">Raquel — Feminina</option>
+              <option value="pt-PT-DuarteNeural">Duarte — Masculino</option>
+
+            </optgroup>
+            <optgroup label="🇺🇸 English (US)">
+              <option value="en-US-JennyNeural">Jenny — Female</option>
+              <option value="en-US-GuyNeural">Guy — Male</option>
+              <option value="en-US-AvaNeural">Ava — Female</option>
+              <option value="en-US-AndrewNeural">Andrew — Male</option>
+              <option value="en-US-EmmaNeural">Emma — Female</option>
+              <option value="en-US-BrianNeural">Brian — Male</option>
+              <option value="en-US-AriaNeural">Aria — Female</option>
+
+            </optgroup>
+            <optgroup label="🇬🇧 English (UK)">
+              <option value="en-GB-SoniaNeural">Sonia — Female</option>
+              <option value="en-GB-RyanNeural">Ryan — Male</option>
+              <option value="en-GB-LibbyNeural">Libby — Female</option>
+            </optgroup>
+            <optgroup label="🇪🇸 Español (España)">
+              <option value="es-ES-ElviraNeural">Elvira — Femenino</option>
+              <option value="es-ES-AlvaroNeural">Álvaro — Masculino</option>
+
+            </optgroup>
+            <optgroup label="🇲🇽 Español (México)">
+              <option value="es-MX-DaliaNeural">Dalia — Femenino</option>
+              <option value="es-MX-JorgeNeural">Jorge — Masculino</option>
+            </optgroup>
+            <optgroup label="🇫🇷 Français">
+              <option value="fr-FR-DeniseNeural">Denise — Féminin</option>
+              <option value="fr-FR-HenriNeural">Henri — Masculin</option>
+              <option value="fr-FR-EloiseNeural">Éloïse — Féminin</option>
+            </optgroup>
+            <optgroup label="🇩🇪 Deutsch">
+              <option value="de-DE-KatjaNeural">Katja — Weiblich</option>
+              <option value="de-DE-ConradNeural">Conrad — Männlich</option>
+              <option value="de-DE-AmalaNeural">Amala — Weiblich</option>
+            </optgroup>
+            <optgroup label="🇮🇹 Italiano">
+              <option value="it-IT-ElsaNeural">Elsa — Femminile</option>
+              <option value="it-IT-DiegoNeural">Diego — Maschile</option>
+              <option value="it-IT-IsabellaNeural">Isabella — Femminile</option>
+            </optgroup>
+            <optgroup label="🇯🇵 日本語">
+              <option value="ja-JP-NanamiNeural">Nanami — 女性</option>
+              <option value="ja-JP-KeitaNeural">Keita — 男性</option>
+            </optgroup>
+            <optgroup label="🇨🇳 中文 (普通话)">
+              <option value="zh-CN-XiaoxiaoNeural">Xiaoxiao — 女性</option>
+              <option value="zh-CN-YunxiNeural">Yunxi — 男性</option>
+              <option value="zh-CN-XiaoyiNeural">Xiaoyi — 女性</option>
+            </optgroup>
+          </select>
+        </div>
+      </div>
+
+      <!-- 5 — CONFIGURAÇÕES (LOTE) -->
+      <div class="card">
+        <div class="card-title">5 — CONFIGURAÇÕES</div>
+
+        <div class="form-group">
+          <label>Qualidade do Traço</label>
+          <select id="bQualityMode">
+            <option value="auto">Auto (recomendado para fotos)</option>
+            <option value="photo">Foto / Imagem realista</option>
+            <option value="drawing">Desenho / Diagrama / Slide</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Efeito de Câmera</label>
+          <select id="bCameraEffect">
+            <option value="estatica">Câmera Estática (Nenhum)</option>
+            <option value="zoom">Efeito Zoom Dinâmico (Ken Burns)</option>
+          </select>
+        </div>
+
+        <div class="form-group" style="margin-top:20px;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+            <label style="margin-bottom:0;">Duração do Traço (sketch)</label>
+            <span id="bSketchValDisplay" style="font-size:13px; color:var(--accent-color); font-weight:600;">12s</span>
+          </div>
+          <input type="range" id="bSketchDuration" value="12" min="3" max="60" oninput="document.getElementById('bSketchValDisplay').textContent = this.value + 's'">
+        </div>
+
+        <div class="form-group" style="margin-top:20px;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+            <label style="margin-bottom:0;">FPS (Taxa de Quadros)</label>
+            <span id="bFpsValDisplay" style="font-size:13px; color:var(--accent-color); font-weight:600;">30</span>
+          </div>
+          <input type="range" id="bFps" value="30" min="15" max="60" step="5" oninput="document.getElementById('bFpsValDisplay').textContent = this.value">
+        </div>
+
+        <div class="form-group" style="margin-top:20px;">
+          <label>Trilha de Fundo</label>
+          <div style="display:flex; gap:8px;">
+            <select id="bBgMusic" onchange="updateBMusicModeVisibility(); onBgMusicChange('bBgMusic', 'btnPreviewBatch')" style="flex:1;">
+              <option value="none">🔇 Nenhuma</option>
+            </select>
+          </div>
+          <button class="btn-secondary" id="btnPreviewBatch" style="display:none; margin-top:8px;" onclick="previewBgMusic('bBgMusic', 'btnPreviewBatch')">🎵 Ouvir Música</button>
+        </div>
+
+        <div id="bMusicModeGroup" style="display:none; margin-bottom:10px;">
+          <label style="font-size:12px; font-weight:600; color:var(--text-muted); display:block; margin-bottom:6px;">Modo da Trilha</label>
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text-main); cursor:pointer;">
+              <input type="radio" name="bMusicMode" value="individual" checked style="accent-color:var(--accent-color);">
+              Tocar em cada vídeo individual
+            </label>
+            <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text-main); cursor:pointer;">
+              <input type="radio" name="bMusicMode" value="merged" style="accent-color:var(--accent-color);">
+              Apenas no vídeo mesclado final
+            </label>
+          </div>
+        </div>
+
+        <button class="btn-primary" id="batchBtn" onclick="generateBatch()" style="margin-bottom:8px;" disabled>
+          🎬 Gerar Lote
+        </button>
+        <button class="btn-secondary" id="mergeBtn" onclick="mergeBatch()" style="width:100%; display:none;">
+          🔗 Mesclar Prontos em 1 Vídeo
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Conteúdo: lista de jobs -->
+  <div class="content">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
+      <h2 style="font-size:18px; font-weight:700;">Vídeos Gerados</h2>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <span id="queueInfo" style="font-size:12px; color:#64748b;"></span>
+        <button class="btn-secondary" onclick="downloadSelectedZip()" id="downloadZipBtn" style="display:none; color:#4ade80; border-color:#4ade80;">
+          ⬇️ Baixar <span id="selectedCount">0</span> em ZIP
+        </button>
+      </div>
+    </div>
+
+    <div id="jobsList">
+      <div id="jobs-placeholder" style="text-align:center; padding:60px 20px; color:#475569;">
+        <div style="font-size:40px; margin-bottom:12px;">🎨</div>
+        <p style="font-size:14px;">Nenhum vídeo gerado ainda.<br>Faça upload de uma imagem para começar.</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Toast notification -->
+<div id="toast" class="toast"></div>
+
+<script>
+  // ── Estado ──
+  let currentAudioSource = 'tts';
+  let activeJobIds = [];
+  let selectedJobIds = new Set();
+  let pollingInterval = null;
+  let jobStatusCache = {}; // cache de status para merge
+  let globalPollInterval = null;
+  let singleAudioSource = 'tts';
+
+  function toggleTheme() {
+    const current = document.documentElement.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('wmTheme', next);
+    document.getElementById('themeToggleBtn').textContent = next === 'dark' ? '☀️' : '🌙';
+  }
+
+  // ── Inicialização ──
+  document.addEventListener('DOMContentLoaded', () => {
+    // Inicia icone do tema
+    const curTheme = document.documentElement.getAttribute('data-theme');
+    document.getElementById('themeToggleBtn').textContent = curTheme === 'dark' ? '☀️' : '🌙';
+
+    // Verifica atualizações
+    loadSettings();
+    checkUpdate();
+    startPolling();
+    setupDragDrop();
+    setupBatchFileInput();
+    setupSettingsSaver();
+    setupNarrationCounter();
+  });
+
+  // ── Tabs ──
+  function switchTab(tab) {
+    document.getElementById('tab-single').style.display = tab === 'single' ? 'block' : 'none';
+    document.getElementById('tab-batch').style.display = tab === 'batch' ? 'block' : 'none';
+    document.querySelectorAll('.tab-btn').forEach((b, i) => {
+      b.classList.toggle('active', (i === 0 && tab === 'single') || (i === 1 && tab === 'batch'));
+    });
+  }
+
+  // ── Audio source ──
+  function setAudioSource(src) {
+    currentAudioSource = src;
+    document.getElementById('audioUploadGroup').style.display = src === 'upload' ? 'block' : 'none';
+    
+    // O text-area e a caixa do TTS ficam em ttsWrapper
+    document.getElementById('ttsWrapper').style.display = src === 'tts' ? 'block' : 'none';
+    
+    // Garante que o player desliga se não for tts
+    const player = document.getElementById('audioPreviewPlayer');
+    if (player && src !== 'tts') {
+      player.pause();
+      player.style.display = 'none';
+    }
+
+    // Destaca botão ativo
+    document.querySelectorAll('.audio-src-btn').forEach(b => b.classList.remove('active-src'));
+    const map = { tts: 'srcTts', upload: 'srcUpload', none: 'srcNone' };
+    const btn = document.getElementById(map[src]);
+    if (btn) btn.classList.add('active-src');
+  }
+
+  // ── Contador da narração ──
+  function setupNarrationCounter() {
+    const textarea = document.getElementById('narrationText');
+    const counter = document.getElementById('narrationCharCount');
+    if (!textarea || !counter) return;
+    const counterWrap = counter.closest('.char-counter');
+    const update = () => {
+      counter.textContent = textarea.value.length;
+      if (counterWrap) {
+        counterWrap.className = 'char-counter' + (textarea.value.length > NARRATION_WARN_CHARS ? ' warn' : '');
+      }
+    };
+    textarea.addEventListener('input', update);
+    update();
+  }
+
+  // ── Drag & Drop ──
+  function setupDragDrop() {
+    const area = document.getElementById('uploadArea');
+    area.addEventListener('dragover', e => { e.preventDefault(); area.classList.add('drag-over'); });
+    area.addEventListener('dragleave', () => area.classList.remove('drag-over'));
+    area.addEventListener('drop', e => {
+      e.preventDefault();
+      area.classList.remove('drag-over');
+      if (e.dataTransfer.files.length) {
+        document.getElementById('fileInput').files = e.dataTransfer.files;
+        showSelectedFile(e.dataTransfer.files[0]);
+      }
+    });
+    document.getElementById('fileInput').addEventListener('change', e => {
+      if (e.target.files.length) showSelectedFile(e.target.files[0]);
+    });
+  }
+
+  function showSelectedFile(file) {
+    const el = document.getElementById('selectedFile');
+    el.textContent = `📎 ${file.name}`;
+    el.style.display = 'block';
+    
+    const previewImg = document.getElementById('uploadPreview');
+    const uploadContent = document.getElementById('uploadContent');
+    if (previewImg && uploadContent) {
+      previewImg.src = URL.createObjectURL(file);
+      previewImg.style.display = 'block';
+      uploadContent.style.opacity = '0'; // hides text but keeps box size
+    }
+  }
+
+  // ══════════════════════════════════════════════
+  //  LOTE — lógica completa
+  // ══════════════════════════════════════════════
+
+  const MAX_BATCH = 15;
+  const MAX_NARRATION_CHARS = 2000;
+  const NARRATION_WARN_CHARS = 1900;
+  let batchItems = [];          // [{file, text, audioSource, customAudio}]
+  let batchPreviewAudio = null; // Audio player ativo para preview TTS
+
+  // ── Setup file input ──
+  function setupBatchFileInput() {
+    document.getElementById('batchFiles').addEventListener('change', e => {
+      addBatchFiles(Array.from(e.target.files));
+      e.target.value = ''; // reset para permitir re-selecionar mesmo arquivo
+    });
+  }
+
+  function handleBatchDrop(e) {
+    e.preventDefault();
+    addBatchFiles(Array.from(e.dataTransfer.files));
+  }
+
+  async function addBatchFiles(files) {
+    const allowed = ['png','jpg','jpeg','webp','bmp','pdf'];
+    const validFiles = files.filter(f => {
+      const ext = f.name.rsplit ? f.name.rsplit('.').pop().toLowerCase() : f.name.split('.').pop().toLowerCase();
+      return allowed.includes(ext);
+    });
+
+    for (const f of validFiles) {
+      const ext = f.name.rsplit ? f.name.rsplit('.').pop().toLowerCase() : f.name.split('.').pop().toLowerCase();
+      if (ext === 'pdf') {
+        const overlay = document.createElement('div');
+        overlay.innerHTML = `<div style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); z-index:99999; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff; font-size:18px;"><span class="spinner-border mb-3" style="width:3rem;height:3rem;"></span><span>Lendo páginas do PDF... Mágica acontecendo!</span></div>`;
+        document.body.appendChild(overlay);
+
+        try {
+          const fd = new FormData();
+          fd.append('pdf', f);
+          if (document.getElementById('cleanPdfMargins')?.checked) {
+            fd.append('clean_pdf_margins', '1');
+          }
+          const res = await fetch('/api/extract_pdf', { method: 'POST', body: fd });
+          const data = await res.json();
+          if (data.ok && data.images) {
+             for (let i=0; i < data.images.length; i++) {
+                const b64 = data.images[i];
+                // fetch suporta dataURI para criacao de blob rapido no javascript
+                const resBase = await fetch(b64);
+                const blob = await resBase.blob();
+                const imageFile = new File([blob], `${f.name.replace(/\.[^/.]+$/, "")}_pag_${i+1}.jpg`, {type: "image/jpeg"});
+                pushToBatch(imageFile);
+             }
+          } else {
+             showToast(data.error || 'Erro ao extrair PDF', 'error');
+          }
+        } catch (err) {
+          showToast('Erro de conexão ao extrair PDF', 'error');
+        } finally {
+          document.body.removeChild(overlay);
+        }
+      } else {
+        pushToBatch(f);
+      }
+    }
+  }
+
+  function pushToBatch(f) {
+    const slots = MAX_BATCH - batchItems.length;
+    if (slots <= 0) {
+      showToast(`Máximo de ${MAX_BATCH} imagens já atingido no Lote.`, 'error');
+      return;
+    }
+    batchItems.push({ file: f, text: '', audioSource: 'tts', customAudio: null });
+    renderBatchCards();
+  }
+
+  function updateBMusicModeVisibility() {
+    const val = document.getElementById('bBgMusic').value;
+    document.getElementById('bMusicModeGroup').style.display = val !== 'none' ? 'block' : 'none';
+  }
+
+  // ── Renderiza os cards de cena ──
+  function renderBatchCards() {
+    const container = document.getElementById('batchCards');
+    container.innerHTML = '';
+
+    if (!batchItems.length) {
+      document.getElementById('batchCountBadge').textContent = '';
+      document.getElementById('batchBtn').disabled = true;
+      document.getElementById('clearBatchBtn').style.display = 'none';
+      document.getElementById('copyTextBtn').style.display = 'none';
+      return;
+    }
+
+    document.getElementById('batchCountBadge').textContent = `(${batchItems.length}/${MAX_BATCH})`;
+    document.getElementById('batchBtn').disabled = false;
+    document.getElementById('clearBatchBtn').style.display = 'inline-block';
+    document.getElementById('copyTextBtn').style.display = 'inline-block';
+
+    batchItems.forEach((item, idx) => {
+      const card = document.createElement('div');
+      card.className = 'batch-scene-card';
+      card.dataset.idx = idx;
+
+      const thumbUrl = URL.createObjectURL(item.file);
+
+      card.innerHTML = `
+        <span class="drag-handle" title="Arrastar para reordenar">⠿</span>
+        <img class="scene-thumb" src="${thumbUrl}" alt="thumb">
+        <div class="scene-body">
+          <div class="scene-name">Cena ${idx + 1} · ${item.file.name}</div>
+          <div class="audio-src-row">
+            <button onclick="setBatchAudioSrc(${idx},'tts',this)" class="${item.audioSource==='tts'?'active-src':''}">🎙 TTS</button>
+            <button onclick="setBatchAudioSrc(${idx},'upload',this)" class="${item.audioSource==='upload'?'active-src':''}">📁 Upload</button>
+            <button onclick="setBatchAudioSrc(${idx},'none',this)" class="${item.audioSource==='none'?'active-src':''}">🔇 Sem áudio</button>
+          </div>
+          <div class="tts-group" style="display:${item.audioSource!=='upload'&&item.audioSource!=='none'?'block':'none'}">
+            <textarea maxlength="${MAX_NARRATION_CHARS}" placeholder="Roteiro desta cena (máx. ${MAX_NARRATION_CHARS} caracteres)..." rows="3">${item.text||''}</textarea>
+            <div class="char-counter ${(item.text||'').length>NARRATION_WARN_CHARS?'warn':''}"><span class="char-count">${(item.text||'').length}</span>/${MAX_NARRATION_CHARS}</div>
+          </div>
+          <div class="upload-group" style="display:${item.audioSource==='upload'?'block':'none'}">
+            <input type="file" accept=".mp3,.wav,.m4a,.aac,.ogg" style="font-size:12px; color:#94a3b8; width:100%; margin-bottom:4px;">
+            <div class="custom-audio-name" style="font-size:11px; color:#64748b;">${item.customAudio?item.customAudio.name:'Nenhum áudio selecionado'}</div>
+          </div>
+          <div class="scene-actions">
+            <button class="btn-preview-scene" onclick="previewBatchScene(${idx})">▶ Ouvir</button>
+            <button class="btn-remove-scene" onclick="removeBatchScene(${idx})">✕ Remover</button>
+          </div>
+        </div>
+      `;
+
+      // Textarea — atualiza texto e contador
+      const textarea = card.querySelector('textarea');
+      const counter  = card.querySelector('.char-count');
+      const counterWrap = card.querySelector('.char-counter');
+      if (textarea) {
+        textarea.addEventListener('input', () => {
+          item.text = textarea.value;
+          counter.textContent = textarea.value.length;
+          counterWrap.className = 'char-counter' + (textarea.value.length > NARRATION_WARN_CHARS ? ' warn' : '');
+        });
+      }
+
+      // Upload de áudio — atualiza item.customAudio
+      const audioInput = card.querySelector('.upload-group input[type=file]');
+      const audioName  = card.querySelector('.custom-audio-name');
+      if (audioInput) {
+        audioInput.addEventListener('change', () => {
+          item.customAudio = audioInput.files[0] || null;
+          if (audioName) audioName.textContent = item.customAudio ? item.customAudio.name : 'Nenhum áudio selecionado';
+        });
+      }
+
+      container.appendChild(card);
+    });
+
+    // Drag-to-reorder simples via mousedown + ondragstart nativo
+    _setupBatchDragSort(container);
+  }
+
+  function setBatchAudioSrc(idx, src, btn) {
+    batchItems[idx].audioSource = src;
+    // Atualiza botões ativos no card
+    const card = document.querySelector(`.batch-scene-card[data-idx="${idx}"]`);
+    if (!card) return;
+    card.querySelectorAll('.audio-src-row button').forEach(b => b.classList.remove('active-src'));
+    btn.classList.add('active-src');
+    card.querySelector('.tts-group').style.display    = (src === 'tts')    ? 'block' : 'none';
+    card.querySelector('.upload-group').style.display = (src === 'upload') ? 'block' : 'none';
+  }
+
+  function removeBatchScene(idx) {
+    batchItems.splice(idx, 1);
+    renderBatchCards();
+  }
+
+  async function previewBatchScene(idx) {
+    const item = batchItems[idx];
+    if (!item || item.audioSource === 'upload' || item.audioSource === 'none') return;
+    const text  = item.text.trim();
+    const voice = document.getElementById('bVoice').value;
+    if (!text) { showToast('Digite um texto na cena para ouvir a prévia.', 'error'); return; }
+
+    // Botão de preview desta cena
+    const card = document.querySelector(`.batch-scene-card[data-idx="${idx}"]`);
+    const btn  = card ? card.querySelector('.btn-preview-scene') : null;
+
+    // Se já está tocando, para o áudio
+    if (batchPreviewAudio && !batchPreviewAudio.paused) {
+      batchPreviewAudio.pause();
+      batchPreviewAudio = null;
+      if (btn) { btn.textContent = '▶ Ouvir'; btn.classList.remove('playing'); }
+      return;
+    }
+
+    // Estado de loading no botão
+    if (btn) { btn.textContent = '⏳ Gerando...'; btn.classList.add('loading'); }
+
+    try {
+      const res  = await fetch('/preview_audio', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, voice })
+      });
+      const data = await res.json();
+      if (data.url) {
+        batchPreviewAudio = new Audio(data.url);
+        batchPreviewAudio.play();
+        if (btn) { btn.textContent = '⏹ Parar'; btn.classList.remove('loading'); btn.classList.add('playing'); }
+        batchPreviewAudio.addEventListener('ended', () => {
+          if (btn) { btn.textContent = '▶ Ouvir'; btn.classList.remove('playing'); }
+          batchPreviewAudio = null;
+        });
+      } else {
+        showToast(data.error || 'Erro ao gerar prévia.', 'error');
+        if (btn) { btn.textContent = '▶ Ouvir'; btn.classList.remove('loading'); }
+      }
+    } catch {
+      showToast('Erro de conexão ao gerar prévia.', 'error');
+      if (btn) { btn.textContent = '▶ Ouvir'; btn.classList.remove('loading'); }
+    }
+  }
+
+  // ── Drag-to-reorder dentro dos batch cards ──
+  // _dragSrcIdx é module-level para sobreviver entre eventos (dragend vs drop)
+  let _dragSrcIdx = null;
+
+  function _setupBatchDragSort(container) {
+    const cards = container.querySelectorAll('.batch-scene-card');
+
+    cards.forEach((card) => {
+      const idx = parseInt(card.dataset.idx, 10);
+
+      // Garante draggable no card
+      card.setAttribute('draggable', 'true');
+
+      // ── dragstart: registra quem está sendo arrastado ──
+      card.addEventListener('dragstart', (e) => {
+        _dragSrcIdx = idx;
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', idx); // necessário no Firefox
+        card.style.opacity = '0.4';
+        card.style.transform = 'scale(0.98)';
+      });
+
+      // ── dragend: limpa estilo (dispara no source, depois do drop) ──
+      card.addEventListener('dragend', () => {
+        card.style.opacity = '1';
+        card.style.transform = '';
+        // Remove highlights de todos os cards
+        cards.forEach(c => {
+          c.style.borderColor = '';
+          c.style.borderWidth = '';
+        });
+        _dragSrcIdx = null;
+      });
+
+      // ── dragover: permite drop + destaca card alvo ──
+      card.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        if (_dragSrcIdx !== null && _dragSrcIdx !== idx) {
+          card.style.borderColor = '#6366f1';
+          card.style.borderWidth = '2px';
+        }
+      });
+
+      // ── dragleave: remove highlight ──
+      card.addEventListener('dragleave', () => {
+        card.style.borderColor = '';
+        card.style.borderWidth = '';
+      });
+
+      // ── drop: realiza a reordenação ──
+      card.addEventListener('drop', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const targetIdx = parseInt(card.dataset.idx, 10);
+        if (_dragSrcIdx === null || _dragSrcIdx === targetIdx) return;
+        // Reordena batchItems
+        const moved = batchItems.splice(_dragSrcIdx, 1)[0];
+        batchItems.splice(targetIdx, 0, moved);
+        _dragSrcIdx = null;
+        renderBatchCards();
+      });
+    });
+  }
+
+  // ── Gerar único ──
+  async function generateSingle() {
+    const fileInput = document.getElementById('fileInput');
+    if (!fileInput.files.length) { showToast('Selecione uma imagem.', 'error'); return; }
+
+    const btn = document.getElementById('generateBtn');
+    btn.disabled = true;
+    btn.textContent = '⏳ Enviando...';
+
+    const formData = new FormData();
+    formData.append('file', fileInput.files[0]);
+    formData.append('narration_text', document.getElementById('narrationText').value);
+    formData.append('narration_voice', document.getElementById('voiceSelect').value);
+    formData.append('sketch_duration', document.getElementById('sketchDuration').value);
+    formData.append('fill_duration', document.getElementById('fillDuration').value);
+    formData.append('art_filter', getSelectedArtFilter('artFilter', 'artFilterRadio'));
+    formData.append('bg_music', document.getElementById('bgMusic').value);
+    formData.append('quality_mode', document.getElementById('qualityMode').value);
+    formData.append('camera_effect', document.getElementById('cameraEffect').value);
+    formData.append('audio_source', currentAudioSource);
+
+    if (currentAudioSource === 'upload') {
+      const customAudio = document.getElementById('customAudio');
+      if (customAudio.files.length) formData.append('custom_audio', customAudio.files[0]);
+    }
+
+    try {
+      const res = await fetch('/upload', { method: 'POST', body: formData });
+      const data = await res.json();
+      if (data.job_id) {
+        activeJobIds.push(data.job_id);
+        showToast('✅ Vídeo em processamento!', 'success');
+        renderJobCard(data.job_id, { status: 'queued', status_texto: 'Aguardando...' });
+      } else {
+        showToast(data.error || 'Erro ao enviar.', 'error');
+      }
+    } catch (e) {
+      showToast('Erro de conexão.', 'error');
+    }
+
+    btn.disabled = false;
+    btn.textContent = '🎬 Gerar Vídeo';
+  }
+
+  // ── Gerar lote ──
+  async function generateBatch() {
+    if (!batchItems.length) { showToast('Selecione imagens para o lote.', 'error'); return; }
+
+    const btn = document.getElementById('batchBtn');
+    btn.disabled = true;
+    btn.textContent = '⏳ Enviando lote...';
+
+    const bgMusic   = document.getElementById('bBgMusic').value;
+    const musicMode = (document.querySelector('input[name="bMusicMode"]:checked') || {}).value || 'individual';
+
+    // Música no vídeo mesclado: passa 'none' para cada vídeo individual
+    const bgMusicPerVideo = (bgMusic !== 'none' && musicMode === 'merged') ? 'none' : bgMusic;
+
+    const formData = new FormData();
+    batchItems.forEach((item, i) => {
+      formData.append('files', item.file);
+      formData.append('textos[]', item.text || '');
+      formData.append('audio_sources[]', item.audioSource || 'tts');
+      if (item.audioSource === 'upload' && item.customAudio) {
+        formData.append('custom_audios[]', item.customAudio);
+      } else {
+        formData.append('custom_audios[]', new File([], `empty_${i}.bin`));
+      }
+    });
+
+    formData.append('narration_voice',  document.getElementById('bVoice').value);
+    formData.append('sketch_duration',  document.getElementById('bSketchDuration').value);
+    formData.append('fill_duration',    '3');
+    formData.append('fps',              document.getElementById('bFps').value);
+    formData.append('art_filter',       getSelectedArtFilter('bArtFilter', 'bArtFilterRadio'));
+    formData.append('bg_music',         bgMusicPerVideo);
+    formData.append('music_mode',       musicMode);
+    formData.append('draw_mode',        'Apenas Contornos');
+    formData.append('quality_mode',     document.getElementById('bQualityMode').value);
+    formData.append('camera_effect',    document.getElementById('bCameraEffect').value);
+    formData.append('audio_source',     'tts');
+
+    try {
+      const res  = await fetch('/upload_batch', { method: 'POST', body: formData });
+      const data = await res.json();
+      if (data.job_ids && data.job_ids.length) {
+        data.job_ids.forEach(jid => {
+          activeJobIds.push(jid);
+          renderJobCard(jid, { status: 'queued', status_texto: 'Aguardando...' });
+        });
+        showToast(`✅ ${data.job_ids.length} cenas enviadas para processamento!`, 'success');
+
+        // Guarda informações do lote para auto-merge depois
+        window._batchMusicMode = musicMode;
+        window._batchBgMusic   = bgMusic;
+        window._batchJobIds    = [...data.job_ids];
+
+        document.getElementById('mergeBtn').style.display = 'block';
+      } else {
+        showToast(data.error || 'Erro ao enviar lote.', 'error');
+      }
+    } catch (e) {
+      showToast('Erro de conexão.', 'error');
+    }
+
+    btn.disabled = false;
+    btn.textContent = '🎬 Gerar Lote';
+  }
+
+  // ── Preview áudio (cena única) ──
+  let _singlePreviewAudio = null;
+
+  async function previewAudio() {
+    const text  = document.getElementById('narrationText').value.trim();
+    const voice = document.getElementById('voiceSelect').value;
+    const btn   = document.querySelector('#ttsWrapper .btn-secondary');
+    const player = document.getElementById('audioPreviewPlayer');
+
+    if (!text) { showToast('Digite um texto para ouvir a prévia.', 'error'); return; }
+
+    // Se já está tocando → para
+    if (_singlePreviewAudio && !_singlePreviewAudio.paused) {
+      _singlePreviewAudio.pause();
+      _singlePreviewAudio = null;
+      player.style.display = 'none';
+      if (btn) btn.textContent = '🔊 Ouvir Prévia';
+      return;
+    }
+
+    // Estado loading
+    if (btn) btn.textContent = '⏳ Gerando áudio...';
+    if (btn) btn.disabled = true;
+
+    try {
+      const res = await fetch('/preview_audio', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, voice })
+      });
+      const data = await res.json();
+      if (data.url) {
+        player.src = data.url;
+        player.style.display = 'block';
+        player.play();
+        _singlePreviewAudio = player;
+        if (btn) { btn.textContent = '⏹ Parar Prévia'; btn.disabled = false; }
+        player.onended = () => {
+          if (btn) btn.textContent = '🔊 Ouvir Prévia';
+          _singlePreviewAudio = null;
+        };
+      } else {
+        showToast(data.error || 'Erro ao gerar prévia.', 'error');
+        if (btn) { btn.textContent = '🔊 Ouvir Prévia'; btn.disabled = false; }
+      }
+    } catch (e) {
+      showToast('Erro de conexão ao gerar prévia.', 'error');
+      if (btn) { btn.textContent = '🔊 Ouvir Prévia'; btn.disabled = false; }
+    }
+  }
+
+  // ── Merge ──
+  async function mergeBatch() {
+    const allJobs = Object.keys(jobStatusCache || {});
+
+    // Prioriza os jobs do lote atual se disponíveis, senão usa todos completed
+    const batchJobIds = window._batchJobIds || [];
+    let completedIds = [];
+    let processingCount = 0;
+
+    if (batchJobIds.length) {
+      batchJobIds.forEach(id => {
+        const status = (jobStatusCache[id] || {}).status;
+        if (status === 'completed') completedIds.push(id);
+        else if (status === 'processing' || status === 'queued') processingCount++;
+      });
+    } else {
+      allJobs.forEach(id => {
+        const status = (jobStatusCache[id] || {}).status;
+        if (status === 'completed') completedIds.push(id);
+      });
+    }
+
+    if (!completedIds.length) {
+      showToast(processingCount > 0 ? `Aguarde os ${processingCount} vídeos terminarem.` : 'Nenhum vídeo pronto para mesclar.', 'error');
+      return;
+    }
+
+    if (processingCount > 0) {
+      const resp = confirm(`Atenção: existem ${processingCount} vídeos do lote ainda renderizando.\nSe mesclar agora, eles ficarão de fora do vídeo final.\n\nDeseja mesclar apenas os ${completedIds.length} concluídos mesmo assim?`);
+      if (!resp) return;
+    } else {
+      // Confirmação com lista de vídeos
+      let msg = `Você está prestes a mesclar ${completedIds.length} vídeos na seguinte ordem:\n\n`;
+      completedIds.forEach((id, i) => {
+        const data = jobStatusCache[id];
+        const filename = data.result?.filename || data.result?.video_path?.split(/[\\/]/).pop() || id.substring(0,8);
+        msg += `${i + 1}. ${filename}\n`;
+      });
+      msg += `\nConfirma a ordem e deseja continuar?`;
+      if (!confirm(msg)) return;
+    }
+
+    // Música: se modo 'merged', aplica a trilha no vídeo final; senão 'none'
+    const musicMode = window._batchMusicMode || 'individual';
+    const bgMusicForMerge = (musicMode === 'merged') ? (window._batchBgMusic || 'none') : 'none';
+
+    // Spinner no botão
+    const btn = document.getElementById('mergeBtn');
+    const originalText = btn.textContent;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Mesclando...';
+
+    const res = await fetch('/merge_batch_async', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ job_ids: completedIds, bg_music: bgMusicForMerge })
+    });
+    const data = await res.json();
+    if (data.ok) {
+      showToast('Mesclando vídeos...', 'success');
+      activeJobIds.push(data.job_id);
+      renderJobCard(data.job_id, { status: 'queued', status_texto: 'Mesclando...', job_type: 'merge' });
+    } else {
+      showToast(data.error || 'Erro ao mesclar.', 'error');
+    }
+
+    // Restaura botão
+    btn.disabled = false;
+    btn.textContent = originalText;
+  }
+
+  // ── Polling ──
+  function startPolling() {
+    pollingInterval = setInterval(pollJobs, 2000);
+  }
+
+  async function pollJobs() {
+    if (!activeJobIds.length) return;
+    for (const jobId of [...activeJobIds]) {
+      try {
+        const res = await fetch(`/status/${jobId}`);
+        if (!res.ok) continue;
+        const data = await res.json();
+        jobStatusCache[jobId] = data;
+        updateJobCard(jobId, data);
+        if (data.status === 'completed' || data.status === 'failed') {
+          activeJobIds = activeJobIds.filter(id => id !== jobId);
+        }
+      } catch (e) {}
+    }
+    updateQueueInfo();
+  }
+
+  async function updateQueueInfo() {
+    try {
+      const res = await fetch('/queue_stats');
+      const data = await res.json();
+      const el = document.getElementById('queueInfo');
+      if (data.processing > 0 || data.queued > 0) {
+        el.textContent = `⚙️ ${data.processing} renderizando · ${data.queued} na fila`;
+      } else {
+        el.textContent = '';
+      }
+    } catch (e) {}
+  }
+
+  // ── Render job cards ──
+  function renderJobCard(jobId, data) {
+    const list = document.getElementById('jobsList');
+    // remove placeholder
+    const placeholder = document.getElementById('jobs-placeholder');
+    if (placeholder) placeholder.remove();
+    const existing = document.getElementById(`job-${jobId}`);
+    if (!existing) {
+      const div = document.createElement('div');
+      div.id = `job-${jobId}`;
+      div.className = 'job-item';
+      div.innerHTML = buildJobHTML(jobId, data);
+      list.insertBefore(div, list.firstChild);
+    }
+    updateJobCard(jobId, data);
+  }
+
+  function updateJobCard(jobId, data) {
+    const el = document.getElementById(`job-${jobId}`);
+    if (!el) { renderJobCard(jobId, data); return; }
+    el.innerHTML = buildJobHTML(jobId, data);
+  }
+
+  function buildJobHTML(jobId, data) {
+    const status = data.status || 'queued';
+    const progress = data.progress || 0;
+    const statusText = data.status_texto || status;
+    const badgeClass = `badge-${status}`;
+    const isCompleted = status === 'completed';
+    const isFailed = status === 'failed';
+    const isDone = isCompleted || isFailed;
+    const isMerge = (data.params?.job_type === 'merge') || (data.result?.merged);
+
+    // Formatação de tamanho de arquivo
+    const sizeBytes = data.result?.file_size_bytes || 0;
+    const sizeStr = sizeBytes > 0 ? formatBytes(sizeBytes) : '';
+
+    // Ícone e nome do arquivo
+    let icon = '⏳';
+    let jobName = `Job ${jobId.substring(0, 8)}`;
+    if (isMerge) {
+      icon = '🔗';
+      jobName = 'Merge';
+    }
+    if (isCompleted) {
+      icon = isMerge ? '🎞️' : '🎬';
+      const filename = data.result?.filename || data.result?.video_path?.split(/[\\/]/).pop();
+      if (filename) jobName = filename;
+    }
+    if (isFailed) icon = '❌';
+
+    // Checkbox de seleção para ZIP
+    const isChecked = selectedJobIds.has(jobId) ? 'checked' : '';
+    const checkbox = isCompleted
+      ? `<input type="checkbox" class="job-checkbox" ${isChecked} onchange="toggleJobSelection('${jobId}', this.checked)" title="Selecionar para baixar (ZIP)">`
+      : `<div style="width:16px;"></div>`; // alinhamento
+
+    // Ações
+    const watchBtn = isCompleted
+      ? `<button class="btn-secondary" style="font-size:12px; padding:5px 10px;" onclick="toggleVideoPlayer('${jobId}')">▶ Assistir</button>`
+      : '';
+    const downloadBtn = isCompleted
+      ? `<a href="/download/${jobId}" class="btn-secondary" style="font-size:12px; padding:5px 10px; text-decoration:none;" title="Baixar MP4">⬇️</a>`
+      : '';
+    const deleteBtn = isDone
+      ? `<button class="btn-delete-job" onclick="deleteJobCard('${jobId}')" title="Remover da lista">🗑️</button>`
+      : '';
+
+    const progressBar = (status === 'processing')
+      ? `<div class="progress-bar"><div class="progress-fill" style="width:${progress}%"></div></div>`
+      : '';
+
+    const sizeDisplay = (isCompleted && sizeStr) ? `<span style="font-size:11px; color:#64748b; margin-left:8px;">${sizeStr}</span>` : '';
+
+    return `
+      <div class="job-main-row">
+        ${checkbox}
+        <div class="job-thumb">${icon}</div>
+        <div class="job-info">
+          <div class="job-name">${jobName} ${sizeDisplay}</div>
+          <div class="job-status">
+            <span class="badge ${badgeClass}">${statusText}</span>
+          </div>
+          ${progressBar}
+        </div>
+        <div class="job-actions">${watchBtn}${downloadBtn}${deleteBtn}</div>
+      </div>
+      <div class="job-video-container" id="video-container-${jobId}"></div>
+    `;
+  }
+
+  function formatBytes(bytes, decimals = 1) {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024, dm = decimals, sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+  }
+
+  function toggleJobSelection(jobId, checked) {
+    if (checked) selectedJobIds.add(jobId);
+    else selectedJobIds.delete(jobId);
+    updateZipBtnState();
+  }
+
+  function updateZipBtnState() {
+    const btn = document.getElementById('downloadZipBtn');
+    const count = document.getElementById('selectedCount');
+    if (selectedJobIds.size > 0) {
+      btn.style.display = 'inline-block';
+      count.textContent = selectedJobIds.size;
+    } else {
+      btn.style.display = 'none';
+    }
+  }
+
+  function toggleVideoPlayer(jobId) {
+    const container = document.getElementById(`video-container-${jobId}`);
+    if (!container) return;
+    if (container.style.display === 'block') {
+      container.style.display = 'none';
+      container.innerHTML = ''; // para de tocar
+    } else {
+      container.style.display = 'block';
+      container.innerHTML = `
+        <video controls autoplay style="width:100%; max-height:400px; display:block; outline:none;">
+          <source src="/stream/${jobId}" type="video/mp4">
+          Seu navegador não suporta a tag de vídeo.
+        </video>
+      `;
+    }
+  }
+
+  // ── Apagar card de job da lista (sem refresh) ──
+  function deleteJobCard(jobId) {
+    const el = document.getElementById(`job-${jobId}`);
+    if (el) {
+      el.style.transition = 'opacity 0.25s, max-height 0.3s';
+      el.style.opacity = '0';
+      el.style.overflow = 'hidden';
+      el.style.maxHeight = el.offsetHeight + 'px';
+      setTimeout(() => { el.style.maxHeight = '0'; el.style.marginBottom = '0'; el.style.padding = '0'; }, 10);
+      setTimeout(() => { el.remove(); }, 350);
+    }
+    // Remove do cache e da fila ativa
+    delete jobStatusCache[jobId];
+    activeJobIds = activeJobIds.filter(id => id !== jobId);
+    selectedJobIds.delete(jobId);
+    // Se a lista ficou vazia, mostra placeholder
+    const list = document.getElementById('jobsList');
+    if (list && !list.querySelector('.job-item')) {
+      list.innerHTML = `
+        <div id="jobs-placeholder" style="text-align:center; padding:60px 20px; color:#475569;">
+          <div style="font-size:40px; margin-bottom:12px;">🎨</div>
+          <p style="font-size:14px;">Nenhum vídeo gerado ainda.<br>Faça upload de uma imagem para começar.</p>
+        </div>`;
+    }
+  }
+
+  // ── Download ZIP ──
+  async function downloadSelectedZip() {
+    if (!selectedJobIds.size) { showToast('Selecione vídeos para baixar.', 'error'); return; }
+    const res = await fetch('/download_zip', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ job_ids: Array.from(selectedJobIds) })
+    });
+    if (res.ok) {
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'AnimatedSlidesMaker_lote.zip'; a.click();
+    } else {
+      showToast('Nenhum vídeo pronto para baixar.', 'error');
+    }
+  }
+
+  // ── Check update ──
+  async function checkUpdate() {
+    try {
+      const res = await fetch('/check_update');
+      const data = await res.json();
+      if (data.has_update) {
+        const banner = document.getElementById('updateBanner');
+        document.getElementById('updateText').textContent =
+          `Nova versão disponível: v${data.latest_version}${data.is_mandatory ? ' (obrigatória)' : ''}`;
+        if (data.download_url) {
+          document.getElementById('updateLink').href = data.download_url;
+        } else {
+          document.getElementById('updateLink').style.display = 'none';
+        }
+        banner.style.display = 'flex';
+      }
+    } catch (e) {}
+  }
+
+  // ── Preview Trilha de Fundo ──
+  let _bgMusicAudio = null;
+
+  function onBgMusicChange(selectId, btnId) {
+    const val = document.getElementById(selectId).value;
+    const btn = document.getElementById(btnId);
+    // Para qualquer preview em curso ao trocar a seleção
+    if (_bgMusicAudio) { _bgMusicAudio.pause(); _bgMusicAudio = null; }
+    if (btn) {
+      btn.textContent = '▶️ Ouvir Prévia da Trilha';
+      btn.classList.remove('playing');
+      btn.style.display = val !== 'none' ? 'block' : 'none';
+    }
+  }
+
+  function previewBgMusic(selectId, btnId) {
+    const val  = document.getElementById(selectId).value;
+    const btn  = document.getElementById(btnId);
+    if (val === 'none') return;
+
+    // Toggle: se já está tocando, para
+    if (_bgMusicAudio && !_bgMusicAudio.paused) {
+      _bgMusicAudio.pause();
+      _bgMusicAudio = null;
+      if (btn) { btn.textContent = '▶️ Ouvir Prévia da Trilha'; btn.classList.remove('playing'); }
+      return;
+    }
+
+    const url = `/static/audio/${val}.mp3`;
+    _bgMusicAudio = new Audio(url);
+    _bgMusicAudio.volume = 0.5;
+    _bgMusicAudio.play().catch(() => showToast('Não foi possível reproduzir a trilha.', 'error'));
+    if (btn) { btn.textContent = '⏹ Parar Prévia'; btn.classList.add('playing'); }
+
+    _bgMusicAudio.addEventListener('ended', () => {
+      if (btn) { btn.textContent = '▶️ Ouvir Prévia da Trilha'; btn.classList.remove('playing'); }
+      _bgMusicAudio = null;
+    });
+  }
+
+  // ── Lote Helpers ──
+  function clearBatch() {
+    if (!batchItems.length) return;
+    if (!confirm('Deseja limpar todas as imagens e configurações do lote atual?')) return;
+    batchItems = [];
+    renderBatchCards();
+  }
+
+  function copySceneOneText() {
+    if (batchItems.length < 2) return;
+    const txt = batchItems[0].text;
+    if (!txt) {
+      showToast('A Cena 1 não possui texto para copiar.', 'error');
+      return;
+    }
+    for (let i = 1; i < batchItems.length; i++) {
+        batchItems[i].text = txt;
+    }
+    renderBatchCards();
+    showToast('Texto da Cena 1 copiado para as demais cenas!', 'success');
+  }
+
+  function normalizeArtFilter(value) {
+    return ['original', 'bw', 'colored_pencil'].includes(value) ? value : 'original';
+  }
+
+  function setArtFilter(selectId, value) {
+    const select = document.getElementById(selectId);
+    if (!select) return;
+    value = normalizeArtFilter(value);
+    select.value = value;
+    localStorage.setItem(`wbm_${selectId}`, value);
+  }
+
+  function getSelectedArtFilter(selectId, radioName) {
+    const checkedRadio = document.querySelector(`input[name="${radioName}"]:checked`);
+    const select = document.getElementById(selectId);
+    const value = normalizeArtFilter(checkedRadio ? checkedRadio.value : (select ? select.value : 'original'));
+    if (select) select.value = value;
+    localStorage.setItem(`wbm_${selectId}`, value);
+    return value;
+  }
+
+  function syncArtFilterRadios(selectId, radioName) {
+    const select = document.getElementById(selectId);
+    if (!select) return;
+    if (normalizeArtFilter(select.value) !== select.value) {
+      select.value = 'original';
+      localStorage.setItem(`wbm_${selectId}`, 'original');
+    }
+    const radio = document.querySelector(`input[name="${radioName}"][value="${select.value}"]`);
+    if (radio) radio.checked = true;
+  }
+
+  // ── Settings (localStorage) ──
+  const SETTINGS_KEYS = [
+    'voiceSelect', 'sketchDuration', 'fillDuration', 'artFilter', 'bgMusic', 'qualityMode',
+    'bVoice', 'bSketchDuration', 'bFps', 'bArtFilter', 'bBgMusic'
+  ];
+
+  function loadSettings() {
+    SETTINGS_KEYS.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const val = localStorage.getItem(`wbm_${id}`);
+      if (val !== null) {
+        el.value = val;
+        if (id === 'bBgMusic') updateBMusicModeVisibility();
+      }
+    });
+    syncArtFilterRadios('artFilter', 'artFilterRadio');
+    syncArtFilterRadios('bArtFilter', 'bArtFilterRadio');
+
+    const bMusicMode = localStorage.getItem('wbm_bMusicMode');
+    if (bMusicMode) {
+      const radio = document.querySelector(`input[name="bMusicMode"][value="${bMusicMode}"]`);
+      if (radio) radio.checked = true;
+    }
+  }
+
+  function setupSettingsSaver() {
+    SETTINGS_KEYS.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('change', () => localStorage.setItem(`wbm_${id}`, el.value));
+    });
+
+    document.querySelectorAll('input[name="bMusicMode"]').forEach(radio => {
+      radio.addEventListener('change', () => localStorage.setItem('wbm_bMusicMode', radio.value));
+    });
+  }
+
+  // ── Toast ──
+  function showToast(message, type = '') {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.className = `toast show ${type}`;
+    setTimeout(() => { toast.classList.remove('show'); }, 4000);
+  }
+</script>
+</body>
+</html>

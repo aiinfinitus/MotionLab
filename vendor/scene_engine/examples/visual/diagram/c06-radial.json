@@ -1,0 +1,764 @@
+{
+  "schema_version": 1,
+  "scene_id": "c06_radial",
+  "canvas": {
+    "width": 1920,
+    "height": 1080
+  },
+  "fps": 30,
+  "duration_sec": 7,
+  "theme": "educational_cartoon_white",
+  "background": {
+    "type": "solid",
+    "value": "#FFFFFF"
+  },
+  "layout": {
+    "type": "title_visual",
+    "slots": {
+      "title": [
+        "title"
+      ],
+      "visual": [
+        "rad_hub",
+        "rad_s0",
+        "rad_e0",
+        "rad_s1",
+        "rad_e1",
+        "rad_s2",
+        "rad_e2",
+        "rad_s3",
+        "rad_e3",
+        "rad_s4",
+        "rad_e4",
+        "rad_s5",
+        "rad_e5"
+      ]
+    }
+  },
+  "elements": [
+    {
+      "id": "title",
+      "type": "text",
+      "role": "title",
+      "content": "Energy Sources",
+      "align": "center"
+    },
+    {
+      "id": "rad_hub__body",
+      "type": "svg",
+      "viewBox": "0 0 147 147",
+      "paths": [
+        {
+          "d": "M 4 73.5 A 69.5 69.5 0 1 0 143 73.5 A 69.5 69.5 0 1 0 4 73.5 Z",
+          "fill": "transparent",
+          "stroke": "#111111",
+          "stroke_width": 3.2
+        },
+        {
+          "d": "M 34.17 73.5 A 39.33 39.33 0 1 0 112.83 73.5 A 39.33 39.33 0 1 0 34.17 73.5 Z",
+          "fill": "#FF6B35",
+          "stroke": "#111111",
+          "stroke_width": 4
+        }
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "rad_hub__icon",
+      "type": "icon",
+      "asset_id": "bolt",
+      "size": 50,
+      "color": "#111111",
+      "position": {
+        "mode": "absolute",
+        "x": 49,
+        "y": 29
+      }
+    },
+    {
+      "id": "rad_hub__label",
+      "type": "text",
+      "role": "label",
+      "content": "Energy",
+      "font_size": 36,
+      "align": "center",
+      "position": {
+        "mode": "absolute",
+        "x": 13,
+        "y": 82
+      },
+      "font_weight": 600,
+      "color": "#111111",
+      "max_lines": 2
+    },
+    {
+      "id": "rad_hub",
+      "type": "group",
+      "layout": "free",
+      "children": [
+        "rad_hub__body",
+        "rad_hub__icon",
+        "rad_hub__label"
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 887,
+        "y": 577
+      },
+      "z_index": 0
+    },
+    {
+      "id": "rad_s0__body",
+      "type": "svg",
+      "viewBox": "0 0 154 154",
+      "paths": [
+        {
+          "d": "M 2 77 A 75 75 0 1 0 152 77 A 75 75 0 1 0 2 77 Z",
+          "fill": "#FFE8DE",
+          "stroke": "#111111",
+          "stroke_width": 4
+        }
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "rad_s0__icon",
+      "type": "icon",
+      "asset_id": "sun",
+      "size": 52,
+      "color": "#111111",
+      "position": {
+        "mode": "absolute",
+        "x": 51,
+        "y": 31
+      }
+    },
+    {
+      "id": "rad_s0__label",
+      "type": "text",
+      "role": "label",
+      "content": "Solar",
+      "font_size": 36,
+      "align": "center",
+      "position": {
+        "mode": "absolute",
+        "x": 26,
+        "y": 86
+      },
+      "font_weight": 600,
+      "color": "#111111",
+      "max_lines": 2
+    },
+    {
+      "id": "rad_s0",
+      "type": "group",
+      "layout": "free",
+      "children": [
+        "rad_s0__body",
+        "rad_s0__icon",
+        "rad_s0__label"
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 883,
+        "y": 333
+      },
+      "z_index": 0
+    },
+    {
+      "id": "rad_e0",
+      "type": "connector",
+      "from": {
+        "element": "rad_hub",
+        "anchor": "auto"
+      },
+      "to": {
+        "element": "rad_s0",
+        "anchor": "auto"
+      },
+      "marker": "none",
+      "stroke": "#111111",
+      "stroke_width": 3
+    },
+    {
+      "id": "rad_s1__body",
+      "type": "svg",
+      "viewBox": "0 0 154 154",
+      "paths": [
+        {
+          "d": "M 2 77 A 75 75 0 1 0 152 77 A 75 75 0 1 0 2 77 Z",
+          "fill": "#FFE8DE",
+          "stroke": "#111111",
+          "stroke_width": 4
+        }
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "rad_s1__icon",
+      "type": "icon",
+      "asset_id": "wave",
+      "size": 52,
+      "color": "#111111",
+      "position": {
+        "mode": "absolute",
+        "x": 51,
+        "y": 31
+      }
+    },
+    {
+      "id": "rad_s1__label",
+      "type": "text",
+      "role": "label",
+      "content": "Wind",
+      "font_size": 36,
+      "align": "center",
+      "position": {
+        "mode": "absolute",
+        "x": 37,
+        "y": 86
+      },
+      "font_weight": 600,
+      "color": "#111111",
+      "max_lines": 2
+    },
+    {
+      "id": "rad_s1",
+      "type": "group",
+      "layout": "free",
+      "children": [
+        "rad_s1__body",
+        "rad_s1__icon",
+        "rad_s1__label"
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 1551,
+        "y": 453
+      },
+      "z_index": 0
+    },
+    {
+      "id": "rad_e1",
+      "type": "connector",
+      "from": {
+        "element": "rad_hub",
+        "anchor": "auto"
+      },
+      "to": {
+        "element": "rad_s1",
+        "anchor": "auto"
+      },
+      "marker": "none",
+      "stroke": "#111111",
+      "stroke_width": 3
+    },
+    {
+      "id": "rad_s2__body",
+      "type": "svg",
+      "viewBox": "0 0 154 154",
+      "paths": [
+        {
+          "d": "M 2 77 A 75 75 0 1 0 152 77 A 75 75 0 1 0 2 77 Z",
+          "fill": "#FFE8DE",
+          "stroke": "#111111",
+          "stroke_width": 4
+        }
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "rad_s2__icon",
+      "type": "icon",
+      "asset_id": "droplet",
+      "size": 52,
+      "color": "#111111",
+      "position": {
+        "mode": "absolute",
+        "x": 51,
+        "y": 31
+      }
+    },
+    {
+      "id": "rad_s2__label",
+      "type": "text",
+      "role": "label",
+      "content": "Water",
+      "font_size": 36,
+      "align": "center",
+      "position": {
+        "mode": "absolute",
+        "x": 26,
+        "y": 86
+      },
+      "font_weight": 600,
+      "color": "#111111",
+      "max_lines": 2
+    },
+    {
+      "id": "rad_s2",
+      "type": "group",
+      "layout": "free",
+      "children": [
+        "rad_s2__body",
+        "rad_s2__icon",
+        "rad_s2__label"
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 1551,
+        "y": 694
+      },
+      "z_index": 0
+    },
+    {
+      "id": "rad_e2",
+      "type": "connector",
+      "from": {
+        "element": "rad_hub",
+        "anchor": "auto"
+      },
+      "to": {
+        "element": "rad_s2",
+        "anchor": "auto"
+      },
+      "marker": "none",
+      "stroke": "#111111",
+      "stroke_width": 3
+    },
+    {
+      "id": "rad_s3__body",
+      "type": "svg",
+      "viewBox": "0 0 154 154",
+      "paths": [
+        {
+          "d": "M 2 77 A 75 75 0 1 0 152 77 A 75 75 0 1 0 2 77 Z",
+          "fill": "#FFE8DE",
+          "stroke": "#111111",
+          "stroke_width": 4
+        }
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "rad_s3__icon",
+      "type": "icon",
+      "asset_id": "flame",
+      "size": 52,
+      "color": "#111111",
+      "position": {
+        "mode": "absolute",
+        "x": 51,
+        "y": 31
+      }
+    },
+    {
+      "id": "rad_s3__label",
+      "type": "text",
+      "role": "label",
+      "content": "Heat",
+      "font_size": 36,
+      "align": "center",
+      "position": {
+        "mode": "absolute",
+        "x": 37,
+        "y": 86
+      },
+      "font_weight": 600,
+      "color": "#111111",
+      "max_lines": 2
+    },
+    {
+      "id": "rad_s3",
+      "type": "group",
+      "layout": "free",
+      "children": [
+        "rad_s3__body",
+        "rad_s3__icon",
+        "rad_s3__label"
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 883,
+        "y": 814
+      },
+      "z_index": 0
+    },
+    {
+      "id": "rad_e3",
+      "type": "connector",
+      "from": {
+        "element": "rad_hub",
+        "anchor": "auto"
+      },
+      "to": {
+        "element": "rad_s3",
+        "anchor": "auto"
+      },
+      "marker": "none",
+      "stroke": "#111111",
+      "stroke_width": 3
+    },
+    {
+      "id": "rad_s4__body",
+      "type": "svg",
+      "viewBox": "0 0 154 154",
+      "paths": [
+        {
+          "d": "M 2 77 A 75 75 0 1 0 152 77 A 75 75 0 1 0 2 77 Z",
+          "fill": "#FFE8DE",
+          "stroke": "#111111",
+          "stroke_width": 4
+        }
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "rad_s4__icon",
+      "type": "icon",
+      "asset_id": "leaf",
+      "size": 52,
+      "color": "#111111",
+      "position": {
+        "mode": "absolute",
+        "x": 51,
+        "y": 31
+      }
+    },
+    {
+      "id": "rad_s4__label",
+      "type": "text",
+      "role": "label",
+      "content": "Biomass",
+      "font_size": 32,
+      "align": "center",
+      "position": {
+        "mode": "absolute",
+        "x": 14,
+        "y": 86
+      },
+      "font_weight": 600,
+      "color": "#111111",
+      "max_lines": 2
+    },
+    {
+      "id": "rad_s4",
+      "type": "group",
+      "layout": "free",
+      "children": [
+        "rad_s4__body",
+        "rad_s4__icon",
+        "rad_s4__label"
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 215,
+        "y": 694
+      },
+      "z_index": 0
+    },
+    {
+      "id": "rad_e4",
+      "type": "connector",
+      "from": {
+        "element": "rad_hub",
+        "anchor": "auto"
+      },
+      "to": {
+        "element": "rad_s4",
+        "anchor": "auto"
+      },
+      "marker": "none",
+      "stroke": "#111111",
+      "stroke_width": 3
+    },
+    {
+      "id": "rad_s5__body",
+      "type": "svg",
+      "viewBox": "0 0 154 154",
+      "paths": [
+        {
+          "d": "M 2 77 A 75 75 0 1 0 152 77 A 75 75 0 1 0 2 77 Z",
+          "fill": "#FFE8DE",
+          "stroke": "#111111",
+          "stroke_width": 4
+        }
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "rad_s5__icon",
+      "type": "icon",
+      "asset_id": "database",
+      "size": 52,
+      "color": "#111111",
+      "position": {
+        "mode": "absolute",
+        "x": 51,
+        "y": 31
+      }
+    },
+    {
+      "id": "rad_s5__label",
+      "type": "text",
+      "role": "label",
+      "content": "Storage",
+      "font_size": 32,
+      "align": "center",
+      "position": {
+        "mode": "absolute",
+        "x": 14,
+        "y": 86
+      },
+      "font_weight": 600,
+      "color": "#111111",
+      "max_lines": 2
+    },
+    {
+      "id": "rad_s5",
+      "type": "group",
+      "layout": "free",
+      "children": [
+        "rad_s5__body",
+        "rad_s5__icon",
+        "rad_s5__label"
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 215,
+        "y": 453
+      },
+      "z_index": 0
+    },
+    {
+      "id": "rad_e5",
+      "type": "connector",
+      "from": {
+        "element": "rad_hub",
+        "anchor": "auto"
+      },
+      "to": {
+        "element": "rad_s5",
+        "anchor": "auto"
+      },
+      "marker": "none",
+      "stroke": "#111111",
+      "stroke_width": 3
+    }
+  ],
+  "animations": [
+    {
+      "id": "an_title",
+      "target": "title",
+      "effect": "fade_in",
+      "start_sec": 0,
+      "duration_sec": 0.6,
+      "easing": "ease_out"
+    },
+    {
+      "id": "an_rad_hub",
+      "target": "rad_hub",
+      "effect": "fade_up",
+      "start_sec": 0.35,
+      "duration_sec": 0.6,
+      "easing": "ease_out",
+      "params": {
+        "distance_px": 24
+      }
+    },
+    {
+      "id": "an_rad_s0",
+      "target": "rad_s0",
+      "effect": "fade_up",
+      "start_sec": 0.5,
+      "duration_sec": 0.6,
+      "easing": "ease_out",
+      "params": {
+        "distance_px": 24
+      }
+    },
+    {
+      "id": "an_rad_e0",
+      "target": "rad_e0",
+      "effect": "draw",
+      "start_sec": 0.75,
+      "duration_sec": 0.7,
+      "easing": "ease_in_out"
+    },
+    {
+      "id": "an_rad_s1",
+      "target": "rad_s1",
+      "effect": "fade_up",
+      "start_sec": 0.8,
+      "duration_sec": 0.6,
+      "easing": "ease_out",
+      "params": {
+        "distance_px": 24
+      }
+    },
+    {
+      "id": "an_rad_e1",
+      "target": "rad_e1",
+      "effect": "draw",
+      "start_sec": 1.05,
+      "duration_sec": 0.7,
+      "easing": "ease_in_out"
+    },
+    {
+      "id": "an_rad_s2",
+      "target": "rad_s2",
+      "effect": "fade_up",
+      "start_sec": 1.0999999999999999,
+      "duration_sec": 0.6,
+      "easing": "ease_out",
+      "params": {
+        "distance_px": 24
+      }
+    },
+    {
+      "id": "an_rad_e2",
+      "target": "rad_e2",
+      "effect": "draw",
+      "start_sec": 1.35,
+      "duration_sec": 0.7,
+      "easing": "ease_in_out"
+    },
+    {
+      "id": "an_rad_s3",
+      "target": "rad_s3",
+      "effect": "fade_up",
+      "start_sec": 1.4,
+      "duration_sec": 0.6,
+      "easing": "ease_out",
+      "params": {
+        "distance_px": 24
+      }
+    },
+    {
+      "id": "an_rad_e3",
+      "target": "rad_e3",
+      "effect": "draw",
+      "start_sec": 1.65,
+      "duration_sec": 0.7,
+      "easing": "ease_in_out"
+    },
+    {
+      "id": "an_rad_s4",
+      "target": "rad_s4",
+      "effect": "fade_up",
+      "start_sec": 1.7,
+      "duration_sec": 0.6,
+      "easing": "ease_out",
+      "params": {
+        "distance_px": 24
+      }
+    },
+    {
+      "id": "an_rad_e4",
+      "target": "rad_e4",
+      "effect": "draw",
+      "start_sec": 1.95,
+      "duration_sec": 0.7,
+      "easing": "ease_in_out"
+    },
+    {
+      "id": "an_rad_s5",
+      "target": "rad_s5",
+      "effect": "fade_up",
+      "start_sec": 1.9999999999999998,
+      "duration_sec": 0.6,
+      "easing": "ease_out",
+      "params": {
+        "distance_px": 24
+      }
+    },
+    {
+      "id": "an_rad_e5",
+      "target": "rad_e5",
+      "effect": "draw",
+      "start_sec": 2.25,
+      "duration_sec": 0.7,
+      "easing": "ease_in_out"
+    }
+  ],
+  "assets": [
+    {
+      "asset_id": "bolt",
+      "type": "builtin_icon",
+      "ref": "bolt",
+      "mime": "image/svg+xml"
+    },
+    {
+      "asset_id": "sun",
+      "type": "builtin_icon",
+      "ref": "sun",
+      "mime": "image/svg+xml"
+    },
+    {
+      "asset_id": "wave",
+      "type": "builtin_icon",
+      "ref": "wave",
+      "mime": "image/svg+xml"
+    },
+    {
+      "asset_id": "droplet",
+      "type": "builtin_icon",
+      "ref": "droplet",
+      "mime": "image/svg+xml"
+    },
+    {
+      "asset_id": "flame",
+      "type": "builtin_icon",
+      "ref": "flame",
+      "mime": "image/svg+xml"
+    },
+    {
+      "asset_id": "leaf",
+      "type": "builtin_icon",
+      "ref": "leaf",
+      "mime": "image/svg+xml"
+    },
+    {
+      "asset_id": "database",
+      "type": "builtin_icon",
+      "ref": "database",
+      "mime": "image/svg+xml"
+    }
+  ],
+  "metadata": {
+    "title": "Energy Sources",
+    "tags": [
+      "diagram",
+      "phase-7c",
+      "radial"
+    ]
+  }
+}

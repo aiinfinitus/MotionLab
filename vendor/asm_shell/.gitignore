@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+venv_stable/
+
+# Build and Dist
+build/
+dist/
+*.spec
+# O spec de produção é fonte de build versionada (10D-R: release-critical
+# config deve ser reproduzível a partir do tracked source).
+!build_desktop.spec
+
+# Inno Setup
+InnoSetup_Output/
+
+# Temp/Scratch
+scratch/
+.env
+static/temp/preview_*.mp3
+assets/kokoro/*.onnx
+assets/kokoro/*.bin
+
+# OS
+.DS_Store
+Thumbs.db

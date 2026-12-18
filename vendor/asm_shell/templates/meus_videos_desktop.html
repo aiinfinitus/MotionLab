@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ app_name }} — Meus Vídeos</title>
+  <script>
+    (function(){
+      const theme = localStorage.getItem('wmTheme') || 'light';
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <style>
+    :root {
+      /* LIGHT THEME */
+      --bg-body: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f1f5f9;
+      --bg-input: #f8fafc;
+      --border-color: #e2e8f0;
+      --border-focus: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --accent-color: #5D4EE5;
+      --accent-hover: #4F44E0;
+      --header-bg: #ffffff;
+      --card-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    [data-theme="dark"] {
+      /* DARK THEME */
+      --bg-body: #0f0b1a;
+      --bg-card: #141124;
+      --bg-card-hover: #19162f;
+      --bg-input: #1a172d;
+      --border-color: #272242;
+      --border-focus: #3A355A;
+      --text-main: #f1f5f9;
+      --text-muted: #A5A3B8;
+      --accent-color: #5D4EE5;
+      --accent-hover: #4F44E0;
+      --header-bg: #141124;
+      --card-shadow: none;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg-body); color: var(--text-main); transition: background 0.3s, color 0.3s; }
+    .navbar { background: var(--header-bg); border-bottom: 1px solid var(--border-color); padding: 0 24px; height: 56px; display: flex; align-items: center; justify-content: space-between; transition: background 0.3s, border-color 0.3s; }
+    .navbar-brand { font-size: 17px; font-weight: 700; color: var(--text-main); }
+    .theme-toggle { background: transparent; border: 1px solid var(--border-color); color: var(--text-muted); border-radius: 6px; padding: 4px; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; height: 28px; width: 28px; }
+    .theme-toggle:hover { color: var(--text-main); border-color: var(--text-muted); }
+    .btn-back { padding: 7px 14px; background: transparent; border: 1px solid var(--border-focus); border-radius: 6px; color: var(--text-muted); font-size: 13px; cursor: pointer; text-decoration: none; transition: all 0.2s; }
+    .btn-back:hover { color: var(--text-main); border-color: var(--accent-color); }
+    .content { max-width: 900px; margin: 32px auto; padding: 0 24px; }
+    h2 { font-size: 20px; font-weight: 700; margin-bottom: 20px; color: var(--text-main); }
+    .video-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+    .video-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; overflow: hidden; box-shadow: var(--card-shadow); transition: background 0.3s, border-color 0.3s; }
+    .video-thumb { background: var(--bg-input); height: 130px; display: flex; align-items: center; justify-content: center; font-size: 42px; border-bottom: 1px solid var(--border-color); }
+    .video-info { padding: 12px; }
+    .video-name { font-size: 13px; font-weight: 500; color: var(--text-main); margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .video-meta { font-size: 11px; color: var(--text-muted); margin-bottom: 10px; }
+    .btn-download { display: block; width: 100%; padding: 8px; background: var(--accent-color); color: #fff; border: none; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; text-align: center; text-decoration: none; transition: all 0.2s; }
+    .btn-download:hover { background: var(--accent-hover); transform: translateY(-1px); }
+    .btn-delete { display: block; width: 100%; padding: 7px; margin-top: 6px; background: transparent; color: #ef4444; border: 1px solid #7f1d1d; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .btn-delete:hover { background: rgba(239,68,68,0.12); }
+    .video-missing { font-size: 11px; color: #f59e0b; margin-bottom: 8px; }
+    .list-tools { display: flex; gap: 8px; margin-bottom: 16px; }
+    .list-tools input[type="search"] { flex: 1; background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 6px; padding: 8px 12px; font-size: 13px; }
+    .list-tools select { background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 6px; padding: 8px; font-size: 13px; }
+    .show-all { display: block; margin: 16px auto 0; background: none; border: none; color: var(--accent-color); cursor: pointer; font-size: 13px; font-weight: 600; }
+    .empty { text-align: center; padding: 80px 20px; color: var(--text-muted); }
+    .empty .icon { font-size: 48px; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-brand">🎨 {{ app_name }}</div>
+    <div style="display: flex; gap: 16px; align-items: center;">
+      <button class="theme-toggle" id="themeToggleBtn" onclick="toggleTheme()" title="Mudar Tema">🌙</button>
+      <a href="/home" class="btn-back">← Voltar ao Início</a>
+    </div>
+  </nav>
+  <div class="content">
+    <h2>Meus Vídeos</h2>
+    <div class="list-tools" id="videoTools" style="display:none">
+      <input type="search" id="videoSearch" placeholder="Buscar vídeo…">
+      <select id="videoSort">
+        <option value="date">Mais recentes</option>
+        <option value="name">Nome (A–Z)</option>
+        <option value="size">Maior tamanho</option>
+      </select>
+    </div>
+    <div id="videoList"><p class="empty">Carregando…</p></div>
+    <button class="show-all" id="showAllBtn" style="display:none"></button>
+  </div>
+  <script>
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('wmTheme', next);
+      document.getElementById('themeToggleBtn').textContent = next === 'dark' ? '☀️' : '🌙';
+    }
+    document.addEventListener("DOMContentLoaded", () => {
+      const curTheme = document.documentElement.getAttribute('data-theme');
+      if(document.getElementById('themeToggleBtn')){
+        document.getElementById('themeToggleBtn').textContent = curTheme === 'dark' ? '☀️' : '🌙';
+      }
+      loadVideos();
+    });
+
+    function fmtSize(bytes) {
+      if (bytes == null) return '';
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      if (bytes < 1024 * 1024 * 1024) return (bytes / 1048576).toFixed(1) + ' MB';
+      return (bytes / 1073741824).toFixed(2) + ' GB';
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return '';
+      return String(iso).slice(0, 16).replace('T', ' ');
+    }
+
+    const STATUS_PT = {
+      completed: 'Concluído', failed: 'Falhou', cancelled: 'Cancelado',
+      queued: 'Na fila', processing: 'Processando',
+    };
+
+    const VIDEO_LIMIT = 12;
+    let allVideos = [];
+    let showAll = false;
+
+    function renderVideos() {
+      const el = document.getElementById('videoList');
+      const q = document.getElementById('videoSearch').value.trim().toLowerCase();
+      const sort = document.getElementById('videoSort').value;
+      let items = allVideos.slice();
+      if (q) items = items.filter(v => (v.name || '').toLowerCase().includes(q));
+      if (sort === 'name') items.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+      else if (sort === 'size') items.sort((a, b) => (b.size_bytes || 0) - (a.size_bytes || 0));
+
+      const visible = showAll ? items : items.slice(0, VIDEO_LIMIT);
+      if (!items.length) {
+        el.innerHTML = allVideos.length
+          ? '<p class="empty">Nenhum vídeo corresponde à busca.</p>'
+          : '<div class="empty"><div class="icon">🎨</div><p>Nenhum vídeo gerado ainda.<br>Crie seu primeiro vídeo pelo Início.</p></div>';
+      } else {
+        const grid = document.createElement('div');
+        grid.className = 'video-grid';
+        visible.forEach(v => {
+          const card = document.createElement('div');
+          card.className = 'video-card';
+          card.innerHTML =
+            '<div class="video-thumb">🎬</div>' +
+            '<div class="video-info">' +
+              '<div class="video-name"></div>' +
+              '<div class="video-meta"></div>' +
+              (v.file_missing && v.status === 'completed'
+                ? '<div class="video-missing">Arquivo não encontrado em disco</div>' : '') +
+            '</div>';
+          card.querySelector('.video-name').textContent = v.name;
+          card.querySelector('.video-meta').textContent =
+            [STATUS_PT[v.status] || v.status,
+             fmtDate(v.finished_at || v.created_at),
+             fmtSize(v.size_bytes)].filter(Boolean).join(' · ');
+          const info = card.querySelector('.video-info');
+          if (v.status === 'completed' && !v.file_missing) {
+            const a = document.createElement('a');
+            a.href = '/download/' + encodeURIComponent(v.job_id);
+            a.className = 'btn-download';
+            a.textContent = '⬇️ Baixar';
+            info.appendChild(a);
+          }
+          if (v.status !== 'queued' && v.status !== 'processing') {
+            const del = document.createElement('button');
+            del.className = 'btn-delete';
+            del.textContent = '🗑 Excluir';
+            del.onclick = () => deleteVideo(v, card);
+            info.appendChild(del);
+          }
+          grid.appendChild(card);
+        });
+        el.innerHTML = '';
+        el.appendChild(grid);
+      }
+      const btnAll = document.getElementById('showAllBtn');
+      if (items.length > VIDEO_LIMIT) {
+        btnAll.style.display = '';
+        btnAll.textContent = showAll ? 'Mostrar menos'
+          : `Ver todos (${items.length})`;
+      } else {
+        btnAll.style.display = 'none';
+      }
+    }
+
+    async function loadVideos() {
+      const el = document.getElementById('videoList');
+      try {
+        const res = await fetch('/api/videos');
+        const data = await res.json();
+        allVideos = data.videos || [];
+        document.getElementById('videoTools').style.display =
+          allVideos.length ? '' : 'none';
+        renderVideos();
+      } catch (e) {
+        el.innerHTML = '<p class="empty">Não foi possível listar os vídeos.</p>';
+      }
+    }
+
+    async function deleteVideo(v, card) {
+      if (!confirm(`Excluir o vídeo "${v.name}"?\n\nO arquivo MP4 e o registro no histórico serão removidos.`)) {
+        return;
+      }
+      try {
+        const res = await fetch('/api/video/delete/' + encodeURIComponent(v.job_id), {method: 'POST'});
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Erro na exclusão.');
+        card.remove();
+        loadVideos();
+      } catch (e) {
+        alert('Não foi possível excluir: ' + e.message);
+      }
+    }
+
+    document.getElementById('videoSearch').addEventListener('input', renderVideos);
+    document.getElementById('videoSort').addEventListener('change', renderVideos);
+    document.getElementById('showAllBtn').addEventListener('click', () => {
+      showAll = !showAll;
+      renderVideos();
+    });
+  </script>
+</body>
+</html>

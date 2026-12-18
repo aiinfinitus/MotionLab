@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "scene_id": "scene_002_title_image",
+  "canvas": { "width": 1920, "height": 1080 },
+  "fps": 30,
+  "duration_sec": 6.0,
+  "theme": "educational_cartoon_white",
+  "background": { "type": "solid", "value": "#FFFFFF" },
+  "layout": { "type": "title_visual", "slots": { "title": ["t1"], "visual": ["img1"] } },
+  "elements": [
+    {
+      "id": "t1",
+      "type": "text",
+      "slot": "title",
+      "role": "title",
+      "content": "The Water Cycle",
+      "align": "center"
+    },
+    {
+      "id": "img1",
+      "type": "image",
+      "slot": "visual",
+      "asset_id": "water-cycle",
+      "fit": "contain",
+      "mask": "rounded",
+      "border_radius": 24
+    }
+  ],
+  "animations": [
+    { "id": "a1", "target": "t1", "effect": "fade_in", "start_sec": 0.0, "duration_sec": 0.6, "easing": "ease_out" },
+    { "id": "a2", "target": "img1", "effect": "scale_in", "start_sec": 0.4, "duration_sec": 0.8, "easing": "ease_out", "params": { "scale_from": 0.8 } }
+  ],
+  "assets": [
+    {
+      "asset_id": "water-cycle",
+      "type": "local_file",
+      "ref": "images/water-cycle.png",
+      "mime": "image/png"
+    }
+  ],
+  "metadata": { "title": "Title + image" }
+}

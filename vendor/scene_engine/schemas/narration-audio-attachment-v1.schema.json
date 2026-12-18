@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://asm-scene-engine.local/schemas/narration-audio-attachment-v1.schema.json",
+  "title": "ASMNarrationAudioAttachment v1",
+  "description": "Portable identity + technical metadata binding an actual narration audio file to an ASMNarrationTiming document. Canonical fields only: no filesystem paths, no timestamps, no machine identity. Strict keys: unknown properties are rejected.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "version", "scene_id", "narration_sha256", "audio_sha256", "duration_ms", "media"],
+  "properties": {
+    "format": { "const": "ASMNarrationAudioAttachment" },
+    "version": { "const": 1 },
+    "scene_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9_.-]+$"
+    },
+    "narration_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "SHA-256 of the canonical ASMNarrationTiming this audio was authored against."
+    },
+    "audio_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "SHA-256 of the exact original audio file bytes (no decode/re-encode before hashing)."
+    },
+    "duration_ms": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3600000,
+      "description": "Actual probed media duration, integer milliseconds (Math.round of probed seconds*1000)."
+    },
+    "media": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["container", "codec", "sample_rate_hz", "channels"],
+      "properties": {
+        "container": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-z0-9_,]+$"
+        },
+        "codec": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "sample_rate_hz": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 384000
+        },
+        "channels": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        }
+      }
+    }
+  }
+}

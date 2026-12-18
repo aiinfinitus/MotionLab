@@ -1,0 +1,48 @@
+{
+  "version": "1",
+  "language": "pt-BR",
+  "theme": "editorial-forest",
+  "format": "16:9",
+  "title": "Video explicativo por codigo",
+  "scenes": [
+    {
+      "id": "s01",
+      "layout": "title",
+      "narration": "Um video explicativo nao precisa de IA para existir. Ele precisa de estrutura, de tempo medido e de um desenho que se sustente.",
+      "headline": "Video explicativo por codigo",
+      "subhead": "sem IA, sem fila, sem consistencia perdida",
+      "objects": [
+        { "id": "o0", "kind": "device", "variant": "default" }
+      ]
+    },
+    {
+      "id": "s02",
+      "layout": "cards_row",
+      "narration": "O que costuma atrasar um video narrado e a sincronia: a legenda chega antes da palavra, a imagem entra fora do tempo. A solucao e medir, nao estimar.",
+      "headline": "O que atrasa um video narrado",
+      "blocks": [
+        { "id": "b0", "title": "Legenda adiantada", "meta": "antes da palavra", "index": "01", "object": "clock" },
+        { "id": "b1", "title": "Imagem fora do tempo", "meta": "entra atrasada", "index": "02", "object": "bulb" },
+        { "id": "b2", "title": "Medir, nao estimar", "meta": "timestamps reais", "index": "03", "object": "chart" }
+      ],
+      "reveals": [
+        { "target": "b0", "keyword": "sincronia", "intent": "reveal" },
+        { "target": "b1", "keyword": "imagem", "intent": "reveal" },
+        { "target": "b2", "keyword": "medir", "intent": "emphasize" }
+      ]
+    },
+    {
+      "id": "s03",
+      "layout": "big_stat",
+      "narration": "Com um diretor de regras, um plano de cenas e uma biblioteca de formas parametricas, o mesmo texto vira um video consistente em qualquer maquina.",
+      "headline": "O mesmo texto, em qualquer maquina",
+      "stat": { "value": "100%", "label": "do desenho gerado por codigo", "delta": "offline" },
+      "objects": [
+        { "id": "o0", "kind": "gear", "variant": "default" }
+      ],
+      "reveals": [
+        { "target": "stat", "keyword": "parametricas", "intent": "count" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "scene_id": "v04_process",
+  "canvas": {
+    "width": 1920,
+    "height": 1080
+  },
+  "fps": 30,
+  "duration_sec": 6.0,
+  "theme": "educational_cartoon_white",
+  "background": {
+    "type": "solid",
+    "value": "#FFFFFF"
+  },
+  "layout": {
+    "type": "process",
+    "slots": {
+      "title": [
+        "t1"
+      ],
+      "steps": [
+        "s1",
+        "s1t",
+        "k12",
+        "s2",
+        "s2t",
+        "k23",
+        "s3",
+        "s3t",
+        "k34",
+        "s4",
+        "s4t"
+      ]
+    }
+  },
+  "elements": [
+    {
+      "id": "t1",
+      "type": "text",
+      "role": "title",
+      "content": "Ciclo de vida de um projeto",
+      "align": "center"
+    },
+    {
+      "id": "s1",
+      "type": "shape",
+      "shape": "rounded_rect",
+      "fill": "#FFE8DE",
+      "stroke": "#111111",
+      "stroke_width": 4
+    },
+    {
+      "id": "s1t",
+      "type": "text",
+      "role": "label",
+      "content": "Ideia",
+      "align": "center"
+    },
+    {
+      "id": "s2",
+      "type": "shape",
+      "shape": "rounded_rect",
+      "fill": "#FFE8DE",
+      "stroke": "#111111",
+      "stroke_width": 4
+    },
+    {
+      "id": "s2t",
+      "type": "text",
+      "role": "label",
+      "content": "Plano",
+      "align": "center"
+    },
+    {
+      "id": "s3",
+      "type": "shape",
+      "shape": "rounded_rect",
+      "fill": "#FFE8DE",
+      "stroke": "#111111",
+      "stroke_width": 4
+    },
+    {
+      "id": "s3t",
+      "type": "text",
+      "role": "label",
+      "content": "Execução",
+      "align": "center"
+    },
+    {
+      "id": "s4",
+      "type": "shape",
+      "shape": "rounded_rect",
+      "fill": "#F2C94C",
+      "stroke": "#111111",
+      "stroke_width": 4
+    },
+    {
+      "id": "s4t",
+      "type": "text",
+      "role": "label",
+      "content": "Entrega",
+      "align": "center"
+    },
+    {
+      "id": "k12",
+      "type": "connector",
+      "from": {
+        "element": "s1",
+        "anchor": "right"
+      },
+      "to": {
+        "element": "s2",
+        "anchor": "left"
+      },
+      "kind": "elbow",
+      "marker": "arrow",
+      "stroke_width": 4
+    },
+    {
+      "id": "k23",
+      "type": "connector",
+      "from": {
+        "element": "s2",
+        "anchor": "right"
+      },
+      "to": {
+        "element": "s3",
+        "anchor": "left"
+      },
+      "kind": "elbow",
+      "marker": "arrow",
+      "stroke_width": 4
+    },
+    {
+      "id": "k34",
+      "type": "connector",
+      "from": {
+        "element": "s3",
+        "anchor": "right"
+      },
+      "to": {
+        "element": "s4",
+        "anchor": "left"
+      },
+      "kind": "elbow",
+      "marker": "arrow",
+      "stroke_width": 4
+    }
+  ],
+  "animations": [],
+  "assets": [],
+  "metadata": {}
+}

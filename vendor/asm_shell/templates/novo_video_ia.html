@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ app_name }} — Novo vídeo com IA</title>
+  <style>
+    :root { --bg: #111; --panel: #1a1a1a; --text: #eee; --accent: #4caf50;
+            --danger: #f44336; --warn: #ff9800; --muted: #999; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, sans-serif;
+           background: var(--bg); color: var(--text); line-height: 1.5; }
+    header { background: #222; padding: 1rem 1.5rem; display: flex;
+             align-items: center; justify-content: space-between; }
+    header a { color: #9cf; text-decoration: none; }
+    main { max-width: 860px; margin: 2rem auto; padding: 0 1rem; }
+    .panel { background: var(--panel); border-radius: 8px; padding: 1.25rem;
+             margin-bottom: 1.25rem; }
+    label { display: block; margin: 0.85rem 0 0.25rem; font-weight: 600; }
+    input[type="text"], textarea, select { width: 100%; padding: 0.6rem;
+      border-radius: 4px; border: 1px solid #444; background: #222;
+      color: var(--text); }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    button { padding: 0.65rem 1.1rem; border: none; border-radius: 4px;
+             cursor: pointer; font-weight: 600; }
+    .primary { background: var(--accent); color: #000; }
+    .secondary { background: #444; color: #fff; }
+    .mini { padding: 0.25rem 0.6rem; font-size: 0.8rem; background: #333;
+            color: #ddd; }
+    .hidden { display: none; }
+    .status { margin-top: 0.75rem; font-weight: 600; }
+    .error { color: var(--danger); }
+    .warn-banner { border: 1px solid var(--warn); color: var(--warn);
+                   border-radius: 6px; padding: 0.75rem 1rem;
+                   margin-bottom: 1rem; font-size: 0.9rem; }
+    #progressBar { width: 100%; height: 18px; background: #333;
+                   border-radius: 4px; overflow: hidden; margin-top: 0.75rem; }
+    #progressBar > div { height: 100%; width: 0%; background: var(--accent);
+                         transition: width 0.25s; }
+    .scene-card { border: 1px solid #333; border-radius: 8px;
+                  padding: 1rem; margin-bottom: 0.9rem; background: #181818; }
+    .scene-head { display: flex; align-items: center; gap: 0.6rem; }
+    .scene-num { background: var(--accent); color: #000; font-weight: 700;
+                 border-radius: 50%; width: 1.7rem; height: 1.7rem;
+                 display: inline-flex; align-items: center;
+                 justify-content: center; font-size: 0.85rem; flex: none; }
+    .scene-type { font-size: 0.72rem; color: #9cc3ff; border: 1px solid #3a5a8c;
+                  border-radius: 10px; padding: 0.05rem 0.55rem;
+                  text-transform: uppercase; letter-spacing: .03em; }
+    .scene-head input { flex: 1; font-weight: 600; }
+    .scene-tools { display: flex; gap: 0.3rem; }
+    .chip { display: inline-block; background: #222; border: 1px solid #333;
+            border-radius: 10px; padding: 0.05rem 0.55rem; font-size: 0.75rem;
+            color: #bbb; margin: 0.15rem 0.2rem 0 0; }
+    .el-row { display: flex; align-items: center; gap: 0.5rem;
+              margin-top: 0.35rem; }
+    .el-row .icon-tag { font-size: 0.75rem; color: #9cc3ff; min-width: 6rem; }
+    .el-row input { flex: 1; padding: 0.4rem 0.6rem; font-size: 0.9rem; }
+    .beat { margin-top: 0.4rem; }
+    .beat textarea { min-height: 44px; font-size: 0.88rem; width: 100%; }
+    .ai-settings { border: 1px solid #333; border-radius: 8px;
+                   padding: 0.75rem 1rem; margin-bottom: 1rem;
+                   background: #161616; }
+    .ai-settings summary { cursor: pointer; font-weight: 600; }
+    .ai-settings .cfg-status { font-size: 0.85rem; margin: 0.5rem 0; }
+    .ai-settings .cfg-status.ok { color: #7ee787; }
+    .ai-settings .cfg-status.off { color: var(--warn); }
+    .ai-settings .row2 { margin-top: 0.5rem; }
+    .ai-settings input[type=password] { width: 100%; }
+    .billing-warn { border: 1px solid #6b5a1e; color: #e8c66a;
+                    border-radius: 6px; padding: 0.6rem 1rem;
+                    margin-top: 1rem; font-size: 0.85rem; }
+    .purpose { font-size: 0.8rem; color: var(--muted); margin: 0.3rem 0; }
+    .steps { display: flex; gap: 0.5rem; margin: 0 0 1.25rem; }
+    .step-dot { flex: 1; text-align: center; font-size: 0.8rem;
+                color: var(--muted); border-bottom: 3px solid #333;
+                padding-bottom: 0.4rem; }
+    .step-dot.active { color: var(--accent); border-color: var(--accent); }
+    .step-dot.done { color: #7ee787; border-color: #2c5c31; }
+    .done-box { text-align: center; padding: 1.5rem; }
+    .done-box .big { font-size: 2.2rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div><strong>{{ app_name }}</strong> <span style="color:#aaa">v{{ app_version }}</span></div>
+    <nav><a href="/home">← Início</a></nav>
+  </header>
+
+  <main>
+    <h1>Novo vídeo com IA</h1>
+
+    <div class="steps">
+      <div class="step-dot active" id="dot1">1 · Tema</div>
+      <div class="step-dot" id="dot2">2 · Revisar storyboard</div>
+      <div class="step-dot" id="dot3">3 · Gerar vídeo</div>
+      <div class="step-dot" id="dot4">4 · Pronto</div>
+    </div>
+
+    {% if not ai_available %}
+    <div class="warn-banner" id="aiWarn">
+      A criação com IA precisa de configuração. Informe sua chave da
+      OpenAI nas configurações de IA abaixo.
+    </div>
+    {% endif %}
+
+    <!-- ── Passo 1: preferências ─────────────────────────────── -->
+    <div class="panel" id="stepForm">
+      <details class="ai-settings" id="aiSettings">
+        <summary>Configurações de IA
+          <span class="cfg-status off" id="cfgStatusInline"></span></summary>
+        <div class="cfg-status" id="cfgStatus">Verificando…</div>
+        <div class="row2">
+          <div>
+            <label for="providerSel">Provedor</label>
+            <select id="providerSel"></select>
+          </div>
+          <div>
+            <label for="modelSel">Modelo</label>
+            <select id="modelSel"></select>
+          </div>
+        </div>
+        <div id="keyRow">
+          <label for="apiKeyInput">Chave da API (fica salva apenas no seu
+            computador, de forma criptografada)</label>
+          <input type="password" id="apiKeyInput" autocomplete="off"
+                 placeholder="sk-…">
+        </div>
+        <div class="actions" style="margin-top:0.75rem">
+          <button class="secondary" id="btnSaveCfg">Salvar</button>
+          <button class="secondary" id="btnDelKey">Remover chave</button>
+          <span class="status" id="cfgMsg" style="margin:0"></span>
+        </div>
+      </details>
+      <label for="topicInput">Tema do vídeo</label>
+      <input type="text" id="topicInput" maxlength="500"
+             placeholder="Ex.: Como o coração bombeia sangue pelo corpo">
+
+      <div class="row2">
+        <div>
+          <label for="styleSel">Estilo visual</label>
+          <select id="styleSel"></select>
+        </div>
+        <div>
+          <label for="durationSel">Duração desejada</label>
+          <select id="durationSel"></select>
+        </div>
+      </div>
+      <div class="row2">
+        <div>
+          <label for="langSel">Idioma</label>
+          <select id="langSel"></select>
+        </div>
+        <div>
+          <label for="voiceSel">Voz da narração</label>
+          <select id="voiceSel"><option value="">carregando…</option></select>
+        </div>
+      </div>
+      <label style="display:flex;align-items:center;gap:0.5rem;margin-top:1rem">
+        <input type="checkbox" id="captionsChk" checked style="width:auto">
+        Legendas no vídeo final
+      </label>
+
+      <div class="billing-warn hidden" id="billingWarn">
+        Gerar o storyboard usa o provedor de IA configurado e pode
+        gerar cobrança na sua conta do provedor.
+      </div>
+      <div class="actions" style="margin-top:1.25rem">
+        <button class="primary" id="btnPlan">Gerar storyboard</button>
+      </div>
+      <div class="status" id="formStatus"></div>
+    </div>
+
+    <!-- ── Passo 2: revisão do storyboard ────────────────────── -->
+    <div class="panel hidden" id="stepReview">
+      <h2 id="sbTitle" style="margin-top:0"></h2>
+      <p class="purpose" id="sbSummary"></p>
+      <div id="sceneCards"></div>
+      <div class="actions" style="margin-top:1rem">
+        <button class="secondary" id="btnBack">← Voltar</button>
+        <span style="flex:1"></span>
+        <button class="primary" id="btnGenerate">Gerar vídeo</button>
+      </div>
+      <div class="status" id="reviewStatus"></div>
+    </div>
+
+    <!-- ── Passo 3: progresso da geração ─────────────────────── -->
+    <div class="panel hidden" id="stepProgress">
+      <h2 style="margin-top:0">Gerando seu vídeo</h2>
+      <div class="status" id="genLabel">Preparando…</div>
+      <div id="progressBar"><div></div></div>
+      <div id="sceneProgress" style="margin-top:0.75rem"></div>
+      <div class="actions" style="margin-top:1rem">
+        <button class="secondary" id="btnCancelGen">Cancelar</button>
+      </div>
+    </div>
+
+    <!-- ── Passo 4: concluído ────────────────────────────────── -->
+    <div class="panel hidden" id="stepDone">
+      <div class="done-box">
+        <div class="big">✅</div>
+        <h2>Vídeo criado</h2>
+        <p id="doneInfo"></p>
+        <div class="actions" style="justify-content:center">
+          <button class="primary" id="btnOpenEditor">Abrir no editor</button>
+          <a href="/home"><button class="secondary">Início</button></a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const AI_AVAILABLE = {{ 'true' if ai_available else 'false' }};
+    const $ = id => document.getElementById(id);
+    let cfg = null, storyboard = null, planJobId = null, genJobId = null;
+    let pollTimer = null;
+    let providerCfg = null;
+
+    const PROVIDER_LABELS = {
+      openai: 'OpenAI', fake: 'Fake (teste local — sem custo)'};
+
+    // ── configuração do provedor ───────────────────────────────
+    async function loadProviderConfig() {
+      providerCfg = await api('/api/ai-provider/config');
+      const provs = providerCfg.supported_providers || ['openai'];
+      $('providerSel').innerHTML = provs.map(p =>
+        `<option value="${p}"${p === providerCfg.provider ? ' selected' : ''}>${PROVIDER_LABELS[p] || p}</option>`).join('');
+      const models = providerCfg.supported_models || [providerCfg.model];
+      $('modelSel').innerHTML = models.map(m =>
+        `<option value="${m}"${m === providerCfg.model ? ' selected' : ''}>${m}</option>`).join('');
+      refreshCfgStatus();
+    }
+    function effProvider() {
+      return ($('providerSel').value || (providerCfg && providerCfg.provider) || 'openai');
+    }
+    function providerConfigured() {
+      return providerCfg && (providerCfg.configured || effProvider() === 'fake');
+    }
+    function refreshCfgStatus() {
+      const st = $('cfgStatus');
+      const isFake = effProvider() === 'fake';
+      $('keyRow').classList.toggle('hidden', isFake);
+      if (isFake) {
+        st.textContent = 'Provedor de teste local — nenhuma chamada de rede ou custo.';
+        st.className = 'cfg-status ok';
+      } else if (providerCfg && providerCfg.configured) {
+        const src = providerCfg.key_source === 'env'
+          ? 'variável de ambiente' : 'chave salva no computador';
+        st.textContent = `OpenAI configurada (${src}) — modelo ${providerCfg.model}`;
+        st.className = 'cfg-status ok';
+      } else {
+        st.textContent = 'OpenAI não configurada — informe a chave abaixo.';
+        st.className = 'cfg-status off';
+      }
+      $('billingWarn').classList.toggle('hidden', isFake);
+      const warn = $('aiWarn');
+      if (warn) warn.classList.toggle('hidden', providerConfigured());
+    }
+    $('providerSel').addEventListener('change', refreshCfgStatus);
+    $('btnSaveCfg').addEventListener('click', async () => {
+      const key = $('apiKeyInput').value.trim();
+      $('btnSaveCfg').disabled = true;
+      try {
+        const body = {provider: $('providerSel').value,
+                      model: $('modelSel').value};
+        if (key) body.api_key = key;
+        providerCfg = await post('/api/ai-provider/config', body);
+        $('apiKeyInput').value = '';
+        ok($('cfgMsg'), 'Configuração salva.');
+        refreshCfgStatus();
+      } catch (e) {
+        err($('cfgMsg'), e.message);
+      } finally {
+        $('btnSaveCfg').disabled = false;
+      }
+    });
+    $('btnDelKey').addEventListener('click', async () => {
+      try {
+        providerCfg = await api('/api/ai-provider/key', {method: 'DELETE'});
+        ok($('cfgMsg'), 'Chave removida.');
+        refreshCfgStatus();
+      } catch (e) {
+        err($('cfgMsg'), e.message);
+      }
+    });
+
+    const VT_LABELS = {
+      title: 'Abertura', process: 'Processo', key_points: 'Pontos-chave',
+      comparison: 'Comparação', diagram: 'Diagrama', timeline: 'Linha do tempo',
+      statistic: 'Estatística', quote: 'Citação', cause_effect: 'Causa e efeito',
+      split: 'Duas visões', summary: 'Resumo',
+    };
+
+    async function api(url, opts) {
+      const res = await fetch(url, opts);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Erro na requisição.');
+      return data;
+    }
+    function post(url, body) {
+      return api(url, {method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(body)});
+    }
+    function err(el, msg) { el.textContent = msg; el.className = 'status error'; }
+    function ok(el, msg) { el.textContent = msg; el.className = 'status'; }
+    function setStep(n) {
+      for (let i = 1; i <= 4; i++) {
+        const d = $('dot' + i);
+        d.className = 'step-dot' + (i === n ? ' active' : i < n ? ' done' : '');
+      }
+      ['stepForm', 'stepReview', 'stepProgress', 'stepDone']
+        .forEach((id, i) => $(id).classList.toggle('hidden', i !== n - 1));
+    }
+
+    // ── config inicial ─────────────────────────────────────────
+    async function loadConfig() {
+      cfg = await api('/api/ai-video/config');
+      $('styleSel').innerHTML = cfg.styles.map(
+        s => `<option value="${s.id}">${s.label}</option>`).join('');
+      $('durationSel').innerHTML = cfg.durations.map(
+        d => `<option value="${d.id}"${d.id === 60 ? ' selected' : ''}>${d.label}</option>`).join('');
+      $('langSel').innerHTML = cfg.languages.map(
+        l => `<option value="${l.id}">${l.label}</option>`).join('');
+      await loadProviderConfig();
+      await loadVoices();
+    }
+    async function loadVoices() {
+      const sel = $('voiceSel');
+      sel.innerHTML = '<option value="">carregando…</option>';
+      try {
+        const lang = $('langSel').value || 'pt-BR';
+        const data = await api('/api/scene-engine/voices?provider=kokoro-onnx&language=' + encodeURIComponent(lang));
+        const voices = data.voices || [];
+        if (!voices.length) {
+          sel.innerHTML = `<option value="${cfg.default_voice}">Padrão</option>`;
+          return;
+        }
+        sel.innerHTML = voices.map(v =>
+          `<option value="${v.voice_id}"${v.voice_id === cfg.default_voice ? ' selected' : ''}>${v.label}</option>`).join('');
+      } catch (e) {
+        sel.innerHTML = `<option value="${cfg.default_voice}">Padrão</option>`;
+      }
+    }
+    $('langSel').addEventListener('change', loadVoices);
+
+    // ── passo 1 → plan job ─────────────────────────────────────
+    $('btnPlan').addEventListener('click', async () => {
+      const topic = $('topicInput').value.trim();
+      if (topic.length < 8) {
+        err($('formStatus'), 'Descreva o tema em pelo menos uma frase curta.');
+        return;
+      }
+      const provider = effProvider();
+      if (provider !== 'fake' && !providerConfigured()) {
+        err($('formStatus'),
+            'Configure sua chave da OpenAI nas configurações de IA ' +
+            'antes de gerar o storyboard.');
+        $('aiSettings').open = true;
+        return;
+      }
+      if (provider !== 'fake' &&
+          !sessionStorage.getItem('asm_ai_billing_ack')) {
+        if (!confirm('Gerar o storyboard usa o provedor de IA ' +
+                     'configurado e pode gerar cobrança na sua conta. ' +
+                     'Continuar?')) return;
+        sessionStorage.setItem('asm_ai_billing_ack', '1');
+      }
+      $('btnPlan').disabled = true;
+      ok($('formStatus'), 'Planejando vídeo…');
+      try {
+        const {job_id} = await post('/api/ai-video/plan', {
+          topic,
+          theme: $('styleSel').value,
+          language: $('langSel').value,
+          target_duration_s: parseInt($('durationSel').value, 10),
+          provider,
+        });
+        planJobId = job_id;
+        pollJob(job_id, $('formStatus'), (result) => {
+          storyboard = result;
+          storyboard.original_ids = result.scenes.map(s => s.scene_id);
+          renderReview();
+          setStep(2);
+        });
+      } catch (e) {
+        err($('formStatus'), e.message);
+        $('btnPlan').disabled = false;
+      }
+    });
+
+    function pollJob(jobId, statusEl, onDone) {
+      clearInterval(pollTimer);
+      pollTimer = setInterval(async () => {
+        try {
+          const st = await api('/api/slide-video/status/' + jobId);
+          const label = (st.params && st.params.gen_phase_label) || '';
+          if (label && statusEl) statusEl.textContent = label;
+          if (label && statusEl === null) $('genLabel').textContent = label;
+          if (statusEl === null) {
+            $('genLabel').textContent = label || 'Gerando…';
+            $('progressBar').firstElementChild.style.width = (st.progress || 0) + '%';
+            renderSceneProgress(st);
+          }
+          if (st.status === 'completed') {
+            clearInterval(pollTimer);
+            onDone(st.result || {});
+          } else if (st.status === 'failed') {
+            clearInterval(pollTimer);
+            throw new Error(st.error || 'Falha na geração.');
+          } else if (st.status === 'cancelled') {
+            clearInterval(pollTimer);
+            throw new Error('Geração cancelada.');
+          }
+        } catch (e) {
+          clearInterval(pollTimer);
+          if (statusEl) { err(statusEl, e.message); $('btnPlan').disabled = false; }
+          else { err($('genLabel'), e.message); $('btnCancelGen').classList.add('hidden'); }
+        }
+      }, 1000);
+    }
+
+    // ── passo 2: revisão ───────────────────────────────────────
+    function renderReview() {
+      $('sbTitle').textContent = storyboard.title || 'Storyboard';
+      $('sbSummary').textContent = storyboard.summary || '';
+      const wrap = $('sceneCards');
+      wrap.innerHTML = '';
+      storyboard.scenes.forEach((s, i) => {
+        const card = document.createElement('div');
+        card.className = 'scene-card';
+        card.dataset.sceneId = s.scene_id;
+
+        const head = document.createElement('div');
+        head.className = 'scene-head';
+        head.innerHTML = `<span class="scene-num">${i + 1}</span>
+          <input type="text" class="sc-title" value="">
+          <span class="scene-type">${VT_LABELS[s.visual_type] || s.visual_type}</span>`;
+        head.querySelector('.sc-title').value = s.title;
+        const tools = document.createElement('div');
+        tools.className = 'scene-tools';
+        tools.innerHTML = `<button class="mini up">↑</button>
+          <button class="mini down">↓</button>
+          <button class="mini del">✕</button>`;
+        tools.querySelector('.up').onclick = () => moveScene(i, -1);
+        tools.querySelector('.down').onclick = () => moveScene(i, +1);
+        tools.querySelector('.del').onclick = () => dropScene(i);
+        head.appendChild(tools);
+        card.appendChild(head);
+
+        if (s.purpose) {
+          const p = document.createElement('p');
+          p.className = 'purpose'; p.textContent = s.purpose;
+          card.appendChild(p);
+        }
+        const icons = s.elements.filter(e => e.icon).map(e => e.icon);
+        if (icons.length) {
+          const ch = document.createElement('div');
+          ch.innerHTML = icons.map(ic => `<span class="chip">◈ ${ic}</span>`).join('');
+          card.appendChild(ch);
+        }
+        s.elements.forEach(el => {
+          const row = document.createElement('div');
+          row.className = 'el-row';
+          row.innerHTML = `<span class="icon-tag">${el.icon ? '◈ ' + el.icon : ''}</span>`;
+          const inp = document.createElement('input');
+          inp.type = 'text'; inp.value = el.text; inp.dataset.elId = el.id;
+          inp.placeholder = 'rótulo da cena';
+          row.appendChild(inp);
+          card.appendChild(row);
+        });
+        const nar = document.createElement('div');
+        nar.innerHTML = '<label style="font-size:0.8rem;color:#999">Narração</label>';
+        s.beats.forEach(b => {
+          const d = document.createElement('div');
+          d.className = 'beat';
+          const ta = document.createElement('textarea');
+          ta.value = b.text; ta.dataset.beatId = b.beat_id;
+          d.appendChild(ta); nar.appendChild(d);
+        });
+        card.appendChild(nar);
+        wrap.appendChild(card);
+      });
+      updateDelButtons();
+    }
+
+    function updateDelButtons() {
+      const min = (cfg && cfg.min_scenes) || 3;
+      document.querySelectorAll('#sceneCards .del').forEach(b => {
+        b.disabled = storyboard.scenes.length <= min;
+        b.style.opacity = storyboard.scenes.length <= min ? 0.35 : 1;
+      });
+    }
+
+    // DOM → modelo (preserva edições antes de re-render do card list)
+    function syncEditsToModel() {
+      document.querySelectorAll('#sceneCards .scene-card').forEach(card => {
+        const s = storyboard.scenes.find(x => x.scene_id === card.dataset.sceneId);
+        if (!s) return;
+        s.title = card.querySelector('.sc-title').value;
+        card.querySelectorAll('input[data-el-id]').forEach(inp => {
+          const el = s.elements.find(e => e.id === inp.dataset.elId);
+          if (el) el.text = inp.value;
+        });
+        card.querySelectorAll('textarea[data-beat-id]').forEach(ta => {
+          const b = s.beats.find(x => x.beat_id === ta.dataset.beatId);
+          if (b) b.text = ta.value;
+        });
+      });
+    }
+    function moveScene(i, delta) {
+      const j = i + delta;
+      if (j < 0 || j >= storyboard.scenes.length) return;
+      syncEditsToModel();
+      [storyboard.scenes[i], storyboard.scenes[j]] =
+        [storyboard.scenes[j], storyboard.scenes[i]];
+      renderReview();
+    }
+    function dropScene(i) {
+      const min = (cfg && cfg.min_scenes) || 3;
+      if (storyboard.scenes.length <= min) return;
+      syncEditsToModel();
+      storyboard.scenes.splice(i, 1);
+      renderReview();
+    }
+
+    function collectEdits() {
+      syncEditsToModel();
+      const edits = {order: storyboard.scenes.map(s => s.scene_id),
+                     scenes: {}, drop: []};
+      const present = new Set(edits.order);
+      storyboard.scenes.forEach(s => {
+        const patch = {title: s.title, elements: {}, beats: {}};
+        s.elements.forEach(e => { patch.elements[e.id] = e.text; });
+        s.beats.forEach(b => { patch.beats[b.beat_id] = b.text; });
+        edits.scenes[s.scene_id] = patch;
+      });
+      (storyboard.original_ids || []).forEach(id => {
+        if (!present.has(id)) edits.drop.push(id);
+      });
+      return edits;
+    }
+
+    // ── passo 3: gerar ─────────────────────────────────────────
+    $('btnBack').addEventListener('click', () => setStep(1));
+    $('btnGenerate').addEventListener('click', async () => {
+      $('btnGenerate').disabled = true;
+      try {
+        const {job_id} = await post('/api/ai-video/generate', {
+          storyboard_id: storyboard.storyboard_id,
+          edits: collectEdits(),
+          tts_voice: $('voiceSel').value || cfg.default_voice,
+          captions: $('captionsChk').checked,
+        });
+        genJobId = job_id;
+        setStep(3);
+        pollJob(job_id, null, (result) => {
+          $('doneInfo').textContent =
+            `"${result.project_name}" — ${result.scene_count} cena(s) criada(s).`;
+          $('btnOpenEditor').onclick = () => {
+            location.href = '/videos_de_slides?open=' +
+              encodeURIComponent(result.project_id);
+          };
+          setStep(4);
+        });
+      } catch (e) {
+        err($('reviewStatus'), e.message);
+        $('btnGenerate').disabled = false;
+      }
+    });
+    $('btnCancelGen').addEventListener('click', async () => {
+      if (!genJobId) return;
+      try { await post('/api/ai-video/cancel/' + genJobId, {}); }
+      catch (e) { /* cancelamento é best-effort */ }
+    });
+
+    function renderSceneProgress(st) {
+      const cur = (st.params && st.params.gen_scene) || 0;
+      const tot = (st.params && st.params.gen_scene_total)
+        || (storyboard && storyboard.scenes.length) || 0;
+      const el = $('sceneProgress');
+      if (!tot) { el.innerHTML = ''; return; }
+      let html = '';
+      for (let i = 1; i <= tot; i++) {
+        const mark = i < cur ? '✓' : i === cur ? '…' : '·';
+        const cls = i < cur ? 'color:#7ee787' : i === cur ? 'color:#9cc3ff' : 'color:#666';
+        html += `<div style="${cls}">${mark} Cena ${i} de ${tot}</div>`;
+      }
+      el.innerHTML = html;
+    }
+
+    loadConfig().catch(e => err($('formStatus'), e.message));
+  </script>
+</body>
+</html>

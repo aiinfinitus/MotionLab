@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "scene_id": "v03_comparison",
+  "canvas": {
+    "width": 1920,
+    "height": 1080
+  },
+  "fps": 30,
+  "duration_sec": 6.0,
+  "theme": "educational_cartoon_white",
+  "background": {
+    "type": "solid",
+    "value": "#FFFFFF"
+  },
+  "layout": {
+    "type": "comparison",
+    "slots": {
+      "left": [
+        "g1"
+      ],
+      "right": [
+        "g2"
+      ],
+      "labels": [
+        "vs"
+      ]
+    }
+  },
+  "elements": [
+    {
+      "id": "g1",
+      "type": "group",
+      "slot": "left",
+      "children": [
+        "g1i",
+        "g1t",
+        "g1b"
+      ],
+      "layout": "stack",
+      "gap": 16,
+      "align": "center"
+    },
+    {
+      "id": "g1i",
+      "type": "icon",
+      "asset_id": "a_sun",
+      "size": 64,
+      "color": "#F2994A"
+    },
+    {
+      "id": "g1t",
+      "type": "text",
+      "role": "subtitle",
+      "content": "Fotossíntese",
+      "align": "center"
+    },
+    {
+      "id": "g1b",
+      "type": "text",
+      "role": "body",
+      "content": "Luz + água + CO₂ → glicose + oxigênio",
+      "align": "center",
+      "max_lines": 3
+    },
+    {
+      "id": "g2",
+      "type": "group",
+      "slot": "right",
+      "children": [
+        "g2i",
+        "g2t",
+        "g2b"
+      ],
+      "layout": "stack",
+      "gap": 16,
+      "align": "center"
+    },
+    {
+      "id": "g2i",
+      "type": "icon",
+      "asset_id": "a_moon",
+      "size": 64,
+      "color": "#2D9CDB"
+    },
+    {
+      "id": "g2t",
+      "type": "text",
+      "role": "subtitle",
+      "content": "Respiração celular",
+      "align": "center"
+    },
+    {
+      "id": "g2b",
+      "type": "text",
+      "role": "body",
+      "content": "Glicose + oxigênio → energia + CO₂ + água",
+      "align": "center",
+      "max_lines": 3
+    },
+    {
+      "id": "vs",
+      "type": "text",
+      "role": "label",
+      "content": "vs",
+      "align": "center"
+    }
+  ],
+  "animations": [],
+  "assets": [
+    {
+      "asset_id": "a_sun",
+      "type": "builtin_icon",
+      "ref": "lightbulb",
+      "mime": "image/svg+xml"
+    },
+    {
+      "asset_id": "a_moon",
+      "type": "builtin_icon",
+      "ref": "clock",
+      "mime": "image/svg+xml"
+    }
+  ],
+  "metadata": {}
+}

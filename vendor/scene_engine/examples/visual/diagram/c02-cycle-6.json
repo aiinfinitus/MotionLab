@@ -1,0 +1,705 @@
+{
+  "schema_version": 1,
+  "scene_id": "c02_cycle_6",
+  "canvas": {
+    "width": 1920,
+    "height": 1080
+  },
+  "fps": 30,
+  "duration_sec": 7,
+  "theme": "professional_light",
+  "background": {
+    "type": "solid",
+    "value": "#FAFBFC"
+  },
+  "layout": {
+    "type": "title_visual",
+    "slots": {
+      "title": [
+        "title"
+      ],
+      "visual": [
+        "cyc_n0",
+        "cyc_n1",
+        "cyc_n2",
+        "cyc_n3",
+        "cyc_n4",
+        "cyc_n5",
+        "cyc_wrap"
+      ]
+    }
+  },
+  "elements": [
+    {
+      "id": "title",
+      "type": "text",
+      "role": "title",
+      "content": "Six-Step Learning Loop",
+      "align": "center"
+    },
+    {
+      "id": "cyc__flow",
+      "type": "svg",
+      "viewBox": "0 0 1620 559",
+      "paths": [
+        {
+          "d": "M 887.62 19.26 A 792 261.5 0 0 1 1448.76 124.9",
+          "fill": "transparent",
+          "stroke": "#334155",
+          "stroke_width": 3
+        },
+        {
+          "d": "M 1448.76 124.9 L 1434.77 125.26 L 1439.76 114.18 Z",
+          "fill": "#334155"
+        },
+        {
+          "d": "M 1534.89 174.15 A 792 261.5 0 0 1 1531.4 387.42",
+          "fill": "transparent",
+          "stroke": "#334155",
+          "stroke_width": 3
+        },
+        {
+          "d": "M 1531.4 387.42 L 1538.02 375.09 L 1545.17 384.91 Z",
+          "fill": "#334155"
+        },
+        {
+          "d": "M 1453.78 431.82 A 792 261.5 0 0 1 887.62 539.74",
+          "fill": "transparent",
+          "stroke": "#334155",
+          "stroke_width": 3
+        },
+        {
+          "d": "M 887.62 539.74 L 900.03 533.26 L 900.43 545.4 Z",
+          "fill": "#334155"
+        },
+        {
+          "d": "M 732.38 539.74 A 792 261.5 0 0 1 166.22 431.82",
+          "fill": "transparent",
+          "stroke": "#334155",
+          "stroke_width": 3
+        },
+        {
+          "d": "M 166.22 431.82 L 180.22 431.58 L 175.14 442.61 Z",
+          "fill": "#334155"
+        },
+        {
+          "d": "M 88.6 387.42 A 792 261.5 0 0 1 88.6 171.58",
+          "fill": "transparent",
+          "stroke": "#334155",
+          "stroke_width": 3
+        },
+        {
+          "d": "M 88.6 171.58 L 81.98 183.91 L 74.83 174.09 Z",
+          "fill": "#334155"
+        },
+        {
+          "d": "M 166.22 127.18 A 792 261.5 0 0 1 732.38 19.26",
+          "fill": "transparent",
+          "stroke": "#334155",
+          "stroke_width": 3
+        },
+        {
+          "d": "M 732.38 19.26 L 719.97 25.74 L 719.57 13.6 Z",
+          "fill": "#334155"
+        }
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 0,
+        "y": 0
+      },
+      "z_index": -1
+    },
+    {
+      "id": "cyc_n0__body",
+      "type": "svg",
+      "viewBox": "0 0 124 124",
+      "paths": [
+        {
+          "d": "M 10 0 L 111 0 Q 121 0 121 10 L 121 111 Q 121 121 111 121 L 10 121 Q 0 121 0 111 L 0 10 Q 0 0 10 0 Z",
+          "fill": "#2563EB",
+          "stroke": "#CBD5E1",
+          "stroke_width": 3
+        }
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "cyc_n0__icon",
+      "type": "icon",
+      "asset_id": "book",
+      "size": 42,
+      "color": "#FAFBFC",
+      "position": {
+        "mode": "absolute",
+        "x": 41,
+        "y": 25
+      }
+    },
+    {
+      "id": "cyc_n0__label",
+      "type": "text",
+      "role": "label",
+      "content": "Read",
+      "font_size": 36,
+      "align": "center",
+      "position": {
+        "mode": "absolute",
+        "x": 22,
+        "y": 69
+      },
+      "font_weight": 600,
+      "color": "#FAFBFC",
+      "max_lines": 2
+    },
+    {
+      "id": "cyc_n0",
+      "type": "group",
+      "layout": "free",
+      "children": [
+        "cyc_n0__body",
+        "cyc_n0__icon",
+        "cyc_n0__label"
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 898,
+        "y": 327
+      },
+      "z_index": 0
+    },
+    {
+      "id": "cyc_n1__body",
+      "type": "svg",
+      "viewBox": "0 0 141 141",
+      "paths": [
+        {
+          "d": "M 10 0 L 128 0 Q 138 0 138 10 L 138 128 Q 138 138 128 138 L 10 138 Q 0 138 0 128 L 0 10 Q 0 0 10 0 Z",
+          "fill": "#0E7490",
+          "stroke": "#CBD5E1",
+          "stroke_width": 3
+        }
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "cyc_n1__icon",
+      "type": "icon",
+      "asset_id": "star",
+      "size": 48,
+      "color": "#FAFBFC",
+      "position": {
+        "mode": "absolute",
+        "x": 47,
+        "y": 28
+      }
+    },
+    {
+      "id": "cyc_n1__label",
+      "type": "text",
+      "role": "label",
+      "content": "Practice",
+      "font_size": 28,
+      "align": "center",
+      "position": {
+        "mode": "absolute",
+        "x": 8,
+        "y": 79
+      },
+      "font_weight": 600,
+      "color": "#FAFBFC",
+      "max_lines": 2
+    },
+    {
+      "id": "cyc_n1",
+      "type": "group",
+      "layout": "free",
+      "children": [
+        "cyc_n1__body",
+        "cyc_n1__icon",
+        "cyc_n1__label"
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 1575,
+        "y": 449
+      },
+      "z_index": 0
+    },
+    {
+      "id": "cyc_n2__body",
+      "type": "svg",
+      "viewBox": "0 0 124 124",
+      "paths": [
+        {
+          "d": "M 10 0 L 111 0 Q 121 0 121 10 L 121 111 Q 121 121 111 121 L 10 121 Q 0 121 0 111 L 0 10 Q 0 0 10 0 Z",
+          "fill": "#7C3AED",
+          "stroke": "#CBD5E1",
+          "stroke_width": 3
+        }
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "cyc_n2__icon",
+      "type": "icon",
+      "asset_id": "question",
+      "size": 42,
+      "color": "#FAFBFC",
+      "position": {
+        "mode": "absolute",
+        "x": 41,
+        "y": 25
+      }
+    },
+    {
+      "id": "cyc_n2__label",
+      "type": "text",
+      "role": "label",
+      "content": "Test",
+      "font_size": 36,
+      "align": "center",
+      "position": {
+        "mode": "absolute",
+        "x": 22,
+        "y": 69
+      },
+      "font_weight": 600,
+      "color": "#FAFBFC",
+      "max_lines": 2
+    },
+    {
+      "id": "cyc_n2",
+      "type": "group",
+      "layout": "free",
+      "children": [
+        "cyc_n2__body",
+        "cyc_n2__icon",
+        "cyc_n2__label"
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 1584,
+        "y": 719
+      },
+      "z_index": 0
+    },
+    {
+      "id": "cyc_n3__body",
+      "type": "svg",
+      "viewBox": "0 0 124 124",
+      "paths": [
+        {
+          "d": "M 10 0 L 111 0 Q 121 0 121 10 L 121 111 Q 121 121 111 121 L 10 121 Q 0 121 0 111 L 0 10 Q 0 0 10 0 Z",
+          "fill": "#2563EB",
+          "stroke": "#CBD5E1",
+          "stroke_width": 3
+        }
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "cyc_n3__icon",
+      "type": "icon",
+      "asset_id": "search",
+      "size": 42,
+      "color": "#FAFBFC",
+      "position": {
+        "mode": "absolute",
+        "x": 41,
+        "y": 25
+      }
+    },
+    {
+      "id": "cyc_n3__label",
+      "type": "text",
+      "role": "label",
+      "content": "Review",
+      "font_size": 30,
+      "align": "center",
+      "position": {
+        "mode": "absolute",
+        "x": 11,
+        "y": 69
+      },
+      "font_weight": 600,
+      "color": "#FAFBFC",
+      "max_lines": 2
+    },
+    {
+      "id": "cyc_n3",
+      "type": "group",
+      "layout": "free",
+      "children": [
+        "cyc_n3__body",
+        "cyc_n3__icon",
+        "cyc_n3__label"
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 898,
+        "y": 850
+      },
+      "z_index": 0
+    },
+    {
+      "id": "cyc_n4__body",
+      "type": "svg",
+      "viewBox": "0 0 124 124",
+      "paths": [
+        {
+          "d": "M 10 0 L 111 0 Q 121 0 121 10 L 121 111 Q 121 121 111 121 L 10 121 Q 0 121 0 111 L 0 10 Q 0 0 10 0 Z",
+          "fill": "#0E7490",
+          "stroke": "#CBD5E1",
+          "stroke_width": 3
+        }
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "cyc_n4__icon",
+      "type": "icon",
+      "asset_id": "brain",
+      "size": 42,
+      "color": "#FAFBFC",
+      "position": {
+        "mode": "absolute",
+        "x": 41,
+        "y": 25
+      }
+    },
+    {
+      "id": "cyc_n4__label",
+      "type": "text",
+      "role": "label",
+      "content": "Reflect",
+      "font_size": 26,
+      "align": "center",
+      "position": {
+        "mode": "absolute",
+        "x": 11,
+        "y": 69
+      },
+      "font_weight": 600,
+      "color": "#FAFBFC",
+      "max_lines": 2
+    },
+    {
+      "id": "cyc_n4",
+      "type": "group",
+      "layout": "free",
+      "children": [
+        "cyc_n4__body",
+        "cyc_n4__icon",
+        "cyc_n4__label"
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 212,
+        "y": 719
+      },
+      "z_index": 0
+    },
+    {
+      "id": "cyc_n5__body",
+      "type": "svg",
+      "viewBox": "0 0 124 124",
+      "paths": [
+        {
+          "d": "M 10 0 L 111 0 Q 121 0 121 10 L 121 111 Q 121 121 111 121 L 10 121 Q 0 121 0 111 L 0 10 Q 0 0 10 0 Z",
+          "fill": "#7C3AED",
+          "stroke": "#CBD5E1",
+          "stroke_width": 3
+        }
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "cyc_n5__icon",
+      "type": "icon",
+      "asset_id": "check",
+      "size": 42,
+      "color": "#FAFBFC",
+      "position": {
+        "mode": "absolute",
+        "x": 41,
+        "y": 25
+      }
+    },
+    {
+      "id": "cyc_n5__label",
+      "type": "text",
+      "role": "label",
+      "content": "Apply",
+      "font_size": 36,
+      "align": "center",
+      "position": {
+        "mode": "absolute",
+        "x": 11,
+        "y": 69
+      },
+      "font_weight": 600,
+      "color": "#FAFBFC",
+      "max_lines": 2
+    },
+    {
+      "id": "cyc_n5",
+      "type": "group",
+      "layout": "free",
+      "children": [
+        "cyc_n5__body",
+        "cyc_n5__icon",
+        "cyc_n5__label"
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 212,
+        "y": 458
+      },
+      "z_index": 0
+    },
+    {
+      "id": "cyc_center__body",
+      "type": "svg",
+      "viewBox": "0 0 220 220",
+      "paths": [
+        {
+          "d": "M 3 110 A 107 107 0 1 0 217 110 A 107 107 0 1 0 3 110 Z",
+          "fill": "transparent",
+          "stroke": "#CBD5E1",
+          "stroke_width": 3
+        },
+        {
+          "d": "M 42.73 110 A 67.27 67.27 0 1 0 177.27 110 A 67.27 67.27 0 1 0 42.73 110 Z",
+          "fill": "#F1F5F9",
+          "stroke": "#CBD5E1",
+          "stroke_width": 2.0999999999999996
+        }
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "cyc_center__icon",
+      "type": "icon",
+      "asset_id": "target",
+      "size": 75,
+      "color": "#1F2937",
+      "position": {
+        "mode": "absolute",
+        "x": 73,
+        "y": 44
+      }
+    },
+    {
+      "id": "cyc_center__label",
+      "type": "text",
+      "role": "label",
+      "content": "Mastery",
+      "font_size": 36,
+      "align": "center",
+      "position": {
+        "mode": "absolute",
+        "x": 39,
+        "y": 123
+      },
+      "font_weight": 600,
+      "color": "#1F2937",
+      "max_lines": 2
+    },
+    {
+      "id": "cyc_center",
+      "type": "group",
+      "layout": "free",
+      "children": [
+        "cyc_center__body",
+        "cyc_center__icon",
+        "cyc_center__label"
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 700,
+        "y": 170
+      },
+      "z_index": 0
+    },
+    {
+      "id": "cyc_wrap",
+      "type": "group",
+      "layout": "free",
+      "children": [
+        "cyc__flow",
+        "cyc_center"
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 150,
+        "y": 371
+      },
+      "z_index": -1
+    }
+  ],
+  "animations": [
+    {
+      "id": "an_title",
+      "target": "title",
+      "effect": "fade_in",
+      "start_sec": 0,
+      "duration_sec": 0.6,
+      "easing": "ease_out"
+    },
+    {
+      "id": "an_cyc_n0",
+      "target": "cyc_n0",
+      "effect": "fade_up",
+      "start_sec": 0.35,
+      "duration_sec": 0.6,
+      "easing": "ease_out",
+      "params": {
+        "distance_px": 24
+      }
+    },
+    {
+      "id": "an_cyc_n1",
+      "target": "cyc_n1",
+      "effect": "fade_up",
+      "start_sec": 0.5,
+      "duration_sec": 0.6,
+      "easing": "ease_out",
+      "params": {
+        "distance_px": 24
+      }
+    },
+    {
+      "id": "an_cyc_n2",
+      "target": "cyc_n2",
+      "effect": "fade_up",
+      "start_sec": 0.6499999999999999,
+      "duration_sec": 0.6,
+      "easing": "ease_out",
+      "params": {
+        "distance_px": 24
+      }
+    },
+    {
+      "id": "an_cyc_n3",
+      "target": "cyc_n3",
+      "effect": "fade_up",
+      "start_sec": 0.8,
+      "duration_sec": 0.6,
+      "easing": "ease_out",
+      "params": {
+        "distance_px": 24
+      }
+    },
+    {
+      "id": "an_cyc_n4",
+      "target": "cyc_n4",
+      "effect": "fade_up",
+      "start_sec": 0.95,
+      "duration_sec": 0.6,
+      "easing": "ease_out",
+      "params": {
+        "distance_px": 24
+      }
+    },
+    {
+      "id": "an_cyc_n5",
+      "target": "cyc_n5",
+      "effect": "fade_up",
+      "start_sec": 1.0999999999999999,
+      "duration_sec": 0.6,
+      "easing": "ease_out",
+      "params": {
+        "distance_px": 24
+      }
+    },
+    {
+      "id": "an_cyc_wrap",
+      "target": "cyc_wrap",
+      "effect": "fade_in",
+      "start_sec": 1.25,
+      "duration_sec": 0.6,
+      "easing": "ease_out"
+    }
+  ],
+  "assets": [
+    {
+      "asset_id": "book",
+      "type": "builtin_icon",
+      "ref": "book",
+      "mime": "image/svg+xml"
+    },
+    {
+      "asset_id": "star",
+      "type": "builtin_icon",
+      "ref": "star",
+      "mime": "image/svg+xml"
+    },
+    {
+      "asset_id": "question",
+      "type": "builtin_icon",
+      "ref": "question",
+      "mime": "image/svg+xml"
+    },
+    {
+      "asset_id": "search",
+      "type": "builtin_icon",
+      "ref": "search",
+      "mime": "image/svg+xml"
+    },
+    {
+      "asset_id": "brain",
+      "type": "builtin_icon",
+      "ref": "brain",
+      "mime": "image/svg+xml"
+    },
+    {
+      "asset_id": "check",
+      "type": "builtin_icon",
+      "ref": "check",
+      "mime": "image/svg+xml"
+    },
+    {
+      "asset_id": "target",
+      "type": "builtin_icon",
+      "ref": "target",
+      "mime": "image/svg+xml"
+    }
+  ],
+  "metadata": {
+    "title": "Six-Step Learning Loop",
+    "tags": [
+      "diagram",
+      "phase-7c",
+      "cycle"
+    ]
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://kinetostory/schemas/geographic-acquisition.schema.json",
+  "title": "Kinetostory IBGE geometry acquisition bundle manifest",
+  "description": "Integrity and reproducibility manifest. A valid hash bundle does not authenticate or homologate the official origin.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "schema_version",
+    "evidence_type",
+    "method",
+    "classification",
+    "official_data_homologated",
+    "namespace",
+    "granularity",
+    "source",
+    "mapping",
+    "normalized_file",
+    "normalized_geojson_sha256",
+    "diagnostic_file",
+    "diagnostic_sha256",
+    "rules",
+    "rule_version",
+    "diagnostics"
+  ],
+  "properties": {
+    "schema": { "const": "https://kinetostory/schemas/geographic-acquisition.schema.json" },
+    "schema_version": { "const": "1.0" },
+    "evidence_type": { "const": "ibge_uf_geometry_acquisition_bundle" },
+    "method": { "enum": ["owner_local_import", "ibge_api_http_get"] },
+    "classification": { "enum": ["fixture_sintetica", "importada_nao_homologada"] },
+    "official_data_homologated": { "const": false },
+    "namespace": { "const": "ibge:uf" },
+    "granularity": { "const": "uf" },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "query_parameters", "original_filename", "raw_file", "raw_bytes", "raw_sha256", "edition", "license_declaration", "attribution_declaration", "acquired_at", "retrieval_method"],
+      "properties": {
+        "url": { "type": "string", "format": "uri" },
+        "query_parameters": { "type": "object", "additionalProperties": { "type": "string" } },
+        "original_filename": { "type": ["string", "null"] },
+        "raw_file": { "type": "string", "const": "source.original.geojson" },
+        "raw_bytes": { "type": "integer", "minimum": 1 },
+        "raw_sha256": { "$ref": "#/definitions/sha256" },
+        "edition": { "type": ["string", "null"] },
+        "license_declaration": { "type": ["string", "null"] },
+        "attribution_declaration": { "type": ["string", "null"] },
+        "acquired_at": { "type": "string", "format": "date-time" },
+        "retrieval_method": { "enum": ["owner_local_import", "ibge_api_http_get"] }
+      }
+    },
+    "mapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code_property", "sigla_property", "name_property"],
+      "properties": {
+        "code_property": { "type": "string", "minLength": 1 },
+        "sigla_property": { "type": "string", "minLength": 1 },
+        "name_property": { "type": "string", "minLength": 1 }
+      }
+    },
+    "normalized_file": { "type": "string", "const": "normalized.geojson" },
+    "normalized_geojson_sha256": { "$ref": "#/definitions/sha256" },
+    "diagnostic_file": { "type": "string", "const": "diagnostic.json" },
+    "diagnostic_sha256": { "$ref": "#/definitions/sha256" },
+    "rules": { "type": "object" },
+    "rule_version": { "type": "string", "minLength": 1 },
+    "diagnostics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["feature_count", "ring_count", "coordinate_count", "topology_work_units", "rejected_features"],
+      "properties": {
+        "feature_count": { "const": 27 },
+        "ring_count": { "type": "integer", "minimum": 27 },
+        "coordinate_count": { "type": "integer", "minimum": 108 },
+        "topology_work_units": { "type": "integer", "minimum": 0 },
+        "rejected_features": { "const": 0 }
+      }
+    }
+  },
+  "definitions": {
+    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+  }
+}

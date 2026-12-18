@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "scene_id": "scene_005_comparison",
+  "canvas": { "width": 1920, "height": 1080 },
+  "fps": 30,
+  "duration_sec": 8.0,
+  "theme": "educational_cartoon_white",
+  "background": { "type": "solid", "value": "#FFFFFF" },
+  "layout": {
+    "type": "comparison",
+    "slots": { "left": ["gl"], "right": ["gr"], "labels": ["mid"] }
+  },
+  "elements": [
+    {
+      "id": "gl",
+      "type": "group",
+      "children": ["hl", "bl"],
+      "layout": "stack",
+      "gap": 16,
+      "padding": 32
+    },
+    {
+      "id": "hl",
+      "type": "text",
+      "role": "subtitle",
+      "content": "Mitosis",
+      "align": "center",
+      "color": "#2D9CDB"
+    },
+    {
+      "id": "bl",
+      "type": "text",
+      "role": "body",
+      "content": "One division. Two identical daughter cells.",
+      "align": "center"
+    },
+    {
+      "id": "gr",
+      "type": "group",
+      "children": ["hr", "br"],
+      "layout": "stack",
+      "gap": 16,
+      "padding": 32
+    },
+    {
+      "id": "hr",
+      "type": "text",
+      "role": "subtitle",
+      "content": "Meiosis",
+      "align": "center",
+      "color": "#FF6B35"
+    },
+    {
+      "id": "br",
+      "type": "text",
+      "role": "body",
+      "content": "Two divisions. Four different cells.",
+      "align": "center"
+    },
+    {
+      "id": "mid",
+      "type": "connector",
+      "slot": "labels",
+      "from": { "element": "gl", "anchor": "right" },
+      "to": { "element": "gr", "anchor": "left" },
+      "kind": "straight",
+      "marker": "none",
+      "stroke": "#111111",
+      "stroke_width": 3
+    }
+  ],
+  "animations": [
+    { "id": "a1", "target": "gl", "effect": "slide_right", "start_sec": 0.2, "duration_sec": 0.7, "easing": "ease_out", "params": { "distance_px": 60 } },
+    { "id": "a2", "target": "gr", "effect": "slide_left", "start_sec": 0.2, "duration_sec": 0.7, "easing": "ease_out", "params": { "distance_px": 60 } },
+    { "id": "a3", "target": "mid", "effect": "fade_in", "start_sec": 0.9, "duration_sec": 0.4 }
+  ],
+  "assets": [],
+  "metadata": { "title": "Comparison" }
+}

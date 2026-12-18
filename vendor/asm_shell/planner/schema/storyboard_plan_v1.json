@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://animatedslidesmaker.local/schemas/asm-storyboard-plan-v1.schema.json",
+  "title": "ASMStoryboardPlan v1",
+  "description": "Único artefato estruturado que o LLM produz (Fase 10A). Descreve o QUÊ semântico de cada cena — nunca geometria, CSS, código ou paths. O compilador determinístico traduz para SceneSpec/NarrationScript/NarrationSyncPlan.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "version", "language", "title", "scenes"],
+  "properties": {
+    "format": { "const": "ASMStoryboardPlan" },
+    "version": { "const": 1 },
+    "language": {
+      "type": "string",
+      "pattern": "^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8}){0,3}$"
+    },
+    "title": { "type": "string", "minLength": 1, "maxLength": 90 },
+    "summary": { "type": "string", "maxLength": 400 },
+    "theme": {
+      "enum": [
+        "educational_cartoon_white",
+        "professional_light",
+        "dark_tech"
+      ]
+    },
+    "scenes": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 5,
+      "items": { "$ref": "#/$defs/scene" }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_-]{1,48}$"
+    },
+    "scene": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "purpose", "title", "visual_type",
+        "visual_elements", "narration_beats"
+      ],
+      "properties": {
+        "purpose": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "O que a cena comunica (1 frase curta)."
+        },
+        "title": { "type": "string", "minLength": 1, "maxLength": 90 },
+        "subtitle": { "type": "string", "maxLength": 140 },
+        "visual_type": {
+          "enum": [
+            "title", "key_points", "process", "timeline", "comparison",
+            "statistic", "quote", "split", "cause_effect", "diagram",
+            "summary"
+          ]
+        },
+        "visual_elements": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 12,
+          "items": { "$ref": "#/$defs/element" }
+        },
+        "relationships": {
+          "type": "array",
+          "maxItems": 8,
+          "items": { "$ref": "#/$defs/relationship" }
+        },
+        "narration_beats": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": { "$ref": "#/$defs/beat" }
+        }
+      }
+    },
+    "element": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "kind": {
+          "enum": [
+            "concept", "step", "statistic", "label", "callout", "icon_ref"
+          ]
+        },
+        "text": { "type": "string", "maxLength": 240 },
+        "icon": {
+          "enum": [
+            "check", "cross", "warning", "info", "question",
+            "arrow-right", "arrow-left", "arrow-up", "arrow-down",
+            "plus", "minus", "heart", "brain", "lightbulb", "book",
+            "clock", "calendar", "person", "people", "shield",
+            "star", "target", "chart", "document", "search", "gear",
+            "home", "location", "wave", "droplet", "sun", "cloud",
+            "leaf", "bolt", "lock", "key", "database", "network",
+            "server", "folder", "eye", "flame", "snowflake", "molecule"
+          ]
+        }
+      }
+    },
+    "relationship": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to", "kind"],
+      "properties": {
+        "from": { "$ref": "#/$defs/id" },
+        "to": { "$ref": "#/$defs/id" },
+        "kind": {
+          "enum": ["sequence", "cause", "contrast", "part_of"]
+        }
+      }
+    },
+    "beat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["beat_id", "text"],
+      "properties": {
+        "beat_id": {
+          "type": "string",
+          "pattern": "^beat-[0-9]{3}$"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "targets": {
+          "type": "array",
+          "maxItems": 8,
+          "items": { "$ref": "#/$defs/target" }
+        }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["element_id", "intent"],
+      "properties": {
+        "element_id": { "$ref": "#/$defs/id" },
+        "intent": {
+          "enum": ["reveal", "draw", "emphasize", "count", "highlight"]
+        }
+      }
+    }
+  }
+}

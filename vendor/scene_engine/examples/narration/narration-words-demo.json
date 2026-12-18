@@ -1,0 +1,43 @@
+{
+  "format": "ASMNarrationTiming",
+  "version": 1,
+  "scene_id": "word_sync_demo",
+  "duration_ms": 3000,
+  "language": "pt-BR",
+  "source": "manual",
+  "segments": [
+    {
+      "id": "beat-001",
+      "start_ms": 0,
+      "end_ms": 3000,
+      "text": "O cora\u00e7\u00e3o bombeia o sangue",
+      "words": [
+        {
+          "text": "O",
+          "start_ms": 0,
+          "end_ms": 300
+        },
+        {
+          "text": "cora\u00e7\u00e3o",
+          "start_ms": 300,
+          "end_ms": 1100
+        },
+        {
+          "text": "bombeia",
+          "start_ms": 1100,
+          "end_ms": 1900
+        },
+        {
+          "text": "o",
+          "start_ms": 1900,
+          "end_ms": 2100
+        },
+        {
+          "text": "sangue",
+          "start_ms": 2100,
+          "end_ms": 3000
+        }
+      ]
+    }
+  ]
+}

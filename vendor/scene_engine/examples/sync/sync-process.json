@@ -1,0 +1,69 @@
+{
+  "format": "ASMNarrationSyncPlan",
+  "version": 1,
+  "scene_id": "scene_007_process",
+  "narration_sha256": "32d52214325237cc341cf712b95e2d1270f220bd9dc777d239add7ca084e2b3c",
+  "tail_hold_ms": 400,
+  "bindings": [
+    {
+      "segment_id": "beat-001",
+      "actions": [
+        {
+          "target": "s1",
+          "effect": "fade_up",
+          "params": {
+            "distance_px": 20
+          }
+        },
+        {
+          "target": "s1t",
+          "effect": "fade_in"
+        }
+      ],
+      "sequence": "sequential"
+    },
+    {
+      "segment_id": "beat-002",
+      "actions": [
+        {
+          "target": "k12",
+          "effect": "draw",
+          "weight": 1
+        },
+        {
+          "target": "s2",
+          "effect": "fade_up",
+          "params": {
+            "distance_px": 20
+          }
+        },
+        {
+          "target": "s2t",
+          "effect": "fade_in"
+        }
+      ],
+      "sequence": "sequential"
+    },
+    {
+      "segment_id": "beat-003",
+      "actions": [
+        {
+          "target": "k23",
+          "effect": "draw"
+        },
+        {
+          "target": "s3",
+          "effect": "fade_up",
+          "params": {
+            "distance_px": 20
+          }
+        },
+        {
+          "target": "s3t",
+          "effect": "fade_in"
+        }
+      ],
+      "sequence": "sequential"
+    }
+  ]
+}

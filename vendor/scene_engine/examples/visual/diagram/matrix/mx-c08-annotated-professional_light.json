@@ -1,0 +1,502 @@
+{
+  "schema_version": 1,
+  "scene_id": "c08_annotated_professional_light",
+  "canvas": {
+    "width": 1920,
+    "height": 1080
+  },
+  "fps": 30,
+  "duration_sec": 8,
+  "theme": "professional_light",
+  "background": {
+    "type": "solid",
+    "value": "#FAFBFC"
+  },
+  "layout": {
+    "type": "title_visual",
+    "slots": {
+      "title": [
+        "title"
+      ],
+      "visual": [
+        "obj__focal",
+        "obj_c3",
+        "obj_l3",
+        "obj_c2",
+        "obj_l2",
+        "obj_c0",
+        "obj_l0",
+        "obj_c1",
+        "obj_l1",
+        "obj_c4",
+        "obj_l4"
+      ]
+    }
+  },
+  "elements": [
+    {
+      "id": "title",
+      "type": "text",
+      "role": "title",
+      "content": "Anatomy of a Cell",
+      "align": "center"
+    },
+    {
+      "id": "obj__body",
+      "type": "svg",
+      "viewBox": "0 0 543 543",
+      "paths": [
+        {
+          "d": "M 3 271.5 A 268.5 268.5 0 1 0 540 271.5 A 268.5 268.5 0 1 0 3 271.5 Z M 22 271.5 A 249.5 249.5 0 1 1 521 271.5 A 249.5 249.5 0 1 1 22 271.5 Z",
+          "fill": "#F1F5F9"
+        },
+        {
+          "d": "M 3 271.5 A 268.5 268.5 0 1 0 540 271.5 A 268.5 268.5 0 1 0 3 271.5 Z",
+          "fill": "transparent",
+          "stroke": "#CBD5E1",
+          "stroke_width": 3
+        }
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "obj__inner",
+      "type": "svg",
+      "viewBox": "0 0 391 326",
+      "paths": [
+        {
+          "d": "M 195.48 19.55 C 274.45 6.52 379.23 97.74 367.5 169.42 C 383.14 254.12 274.45 316.03 195.48 309.51 C 118.85 322.54 7.82 260.64 19.55 175.93 C 3.91 87.97 118.85 13.03 195.48 19.55 Z",
+          "fill": "transparent",
+          "stroke": "#CBD5E1",
+          "stroke_width": 2
+        }
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 76,
+        "y": 119
+      }
+    },
+    {
+      "id": "obj__core",
+      "type": "svg",
+      "viewBox": "0 0 163 117",
+      "paths": [
+        {
+          "d": "M 3 58.64 A 78.45 55.64 0 1 0 159.9 58.64 A 78.45 55.64 0 1 0 3 58.64 Z",
+          "fill": "#7C3AED",
+          "stroke": "#CBD5E1",
+          "stroke_width": 2.4000000000000004
+        }
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 190,
+        "y": 239
+      }
+    },
+    {
+      "id": "obj_il0",
+      "type": "text",
+      "role": "label",
+      "content": "nucleus",
+      "font_size": 28,
+      "align": "center",
+      "max_lines": 2,
+      "color": "#1F2937",
+      "position": {
+        "mode": "absolute",
+        "x": 216,
+        "y": 282
+      }
+    },
+    {
+      "id": "obj_il1",
+      "type": "text",
+      "role": "label",
+      "content": "cytoplasm",
+      "font_size": 28,
+      "align": "center",
+      "max_lines": 2,
+      "color": "#1F2937",
+      "position": {
+        "mode": "absolute",
+        "x": 201,
+        "y": 65
+      }
+    },
+    {
+      "id": "obj__focal",
+      "type": "group",
+      "layout": "free",
+      "children": [
+        "obj__body",
+        "obj__inner",
+        "obj__core",
+        "obj_il0",
+        "obj_il1",
+        "obj_mk0",
+        "obj_mk1",
+        "obj_mk2",
+        "obj_mk3",
+        "obj_mk4"
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 689,
+        "y": 418
+      },
+      "z_index": 0
+    },
+    {
+      "id": "obj_mk0",
+      "type": "svg",
+      "viewBox": "0 0 16 16",
+      "paths": [
+        {
+          "d": "M 1 8 A 7 7 0 1 0 15 8 A 7 7 0 1 0 1 8 Z",
+          "fill": "#334155"
+        }
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 459,
+        "y": 264
+      }
+    },
+    {
+      "id": "obj_mk1",
+      "type": "svg",
+      "viewBox": "0 0 16 16",
+      "paths": [
+        {
+          "d": "M 1 8 A 7 7 0 1 0 15 8 A 7 7 0 1 0 1 8 Z",
+          "fill": "#334155"
+        }
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 264,
+        "y": 253
+      }
+    },
+    {
+      "id": "obj_mk2",
+      "type": "svg",
+      "viewBox": "0 0 16 16",
+      "paths": [
+        {
+          "d": "M 1 8 A 7 7 0 1 0 15 8 A 7 7 0 1 0 1 8 Z",
+          "fill": "#334155"
+        }
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 101,
+        "y": 372
+      }
+    },
+    {
+      "id": "obj_mk3",
+      "type": "svg",
+      "viewBox": "0 0 16 16",
+      "paths": [
+        {
+          "d": "M 1 8 A 7 7 0 1 0 15 8 A 7 7 0 1 0 1 8 Z",
+          "fill": "#334155"
+        }
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 101,
+        "y": 155
+      }
+    },
+    {
+      "id": "obj_mk4",
+      "type": "svg",
+      "viewBox": "0 0 16 16",
+      "paths": [
+        {
+          "d": "M 1 8 A 7 7 0 1 0 15 8 A 7 7 0 1 0 1 8 Z",
+          "fill": "#334155"
+        }
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 264,
+        "y": 3
+      }
+    },
+    {
+      "id": "obj_c3",
+      "type": "text",
+      "role": "label",
+      "content": "protein assembly",
+      "font_size": 22,
+      "align": "center",
+      "position": {
+        "mode": "absolute",
+        "x": 147,
+        "y": 566
+      },
+      "font_weight": 600,
+      "max_lines": 2
+    },
+    {
+      "id": "obj_l3",
+      "type": "connector",
+      "from": {
+        "element": "obj_c3",
+        "anchor": "right"
+      },
+      "to": {
+        "element": "obj_mk3",
+        "anchor": "center"
+      },
+      "kind": "elbow",
+      "marker": "none",
+      "stroke": "#334155",
+      "stroke_width": 2.4000000000000004
+    },
+    {
+      "id": "obj_c2",
+      "type": "text",
+      "role": "label",
+      "content": "energy production\nsites",
+      "font_size": 22,
+      "align": "center",
+      "position": {
+        "mode": "absolute",
+        "x": 141,
+        "y": 762
+      },
+      "font_weight": 600,
+      "max_lines": 2
+    },
+    {
+      "id": "obj_l2",
+      "type": "connector",
+      "from": {
+        "element": "obj_c2",
+        "anchor": "right"
+      },
+      "to": {
+        "element": "obj_mk2",
+        "anchor": "center"
+      },
+      "kind": "elbow",
+      "marker": "none",
+      "stroke": "#334155",
+      "stroke_width": 2.4000000000000004
+    },
+    {
+      "id": "obj_c0",
+      "type": "text",
+      "role": "label",
+      "content": "membrane controls\npassage",
+      "font_size": 22,
+      "align": "center",
+      "position": {
+        "mode": "absolute",
+        "x": 1569,
+        "y": 664
+      },
+      "font_weight": 600,
+      "max_lines": 2
+    },
+    {
+      "id": "obj_l0",
+      "type": "connector",
+      "from": {
+        "element": "obj_c0",
+        "anchor": "left"
+      },
+      "to": {
+        "element": "obj_mk0",
+        "anchor": "center"
+      },
+      "kind": "elbow",
+      "marker": "none",
+      "stroke": "#334155",
+      "stroke_width": 2.4000000000000004
+    },
+    {
+      "id": "obj_c1",
+      "type": "text",
+      "role": "label",
+      "content": "stores genetic\nmaterial",
+      "font_size": 22,
+      "align": "center",
+      "position": {
+        "mode": "absolute",
+        "x": 592,
+        "y": 317
+      },
+      "font_weight": 600,
+      "max_lines": 2
+    },
+    {
+      "id": "obj_l1",
+      "type": "connector",
+      "from": {
+        "element": "obj_c1",
+        "anchor": "bottom"
+      },
+      "to": {
+        "element": "obj_mk1",
+        "anchor": "center"
+      },
+      "kind": "straight",
+      "marker": "none",
+      "stroke": "#334155",
+      "stroke_width": 2.4000000000000004
+    },
+    {
+      "id": "obj_c4",
+      "type": "text",
+      "role": "label",
+      "content": "rigid outer layer",
+      "font_size": 22,
+      "align": "center",
+      "position": {
+        "mode": "absolute",
+        "x": 1137,
+        "y": 317
+      },
+      "font_weight": 600,
+      "max_lines": 2
+    },
+    {
+      "id": "obj_l4",
+      "type": "connector",
+      "from": {
+        "element": "obj_c4",
+        "anchor": "bottom"
+      },
+      "to": {
+        "element": "obj_mk4",
+        "anchor": "center"
+      },
+      "kind": "straight",
+      "marker": "none",
+      "stroke": "#334155",
+      "stroke_width": 2.4000000000000004
+    }
+  ],
+  "animations": [
+    {
+      "id": "an_title",
+      "target": "title",
+      "effect": "fade_in",
+      "start_sec": 0,
+      "duration_sec": 0.6,
+      "easing": "ease_out"
+    },
+    {
+      "id": "an_obj__focal",
+      "target": "obj__focal",
+      "effect": "fade_up",
+      "start_sec": 0.35,
+      "duration_sec": 0.6,
+      "easing": "ease_out",
+      "params": {
+        "distance_px": 24
+      }
+    },
+    {
+      "id": "an_obj_c3",
+      "target": "obj_c3",
+      "effect": "fade_in",
+      "start_sec": 0.6499999999999999,
+      "duration_sec": 0.5,
+      "easing": "ease_out"
+    },
+    {
+      "id": "an_obj_l3",
+      "target": "obj_l3",
+      "effect": "draw",
+      "start_sec": 0.75,
+      "duration_sec": 0.7,
+      "easing": "ease_in_out"
+    },
+    {
+      "id": "an_obj_c2",
+      "target": "obj_c2",
+      "effect": "fade_in",
+      "start_sec": 0.95,
+      "duration_sec": 0.5,
+      "easing": "ease_out"
+    },
+    {
+      "id": "an_obj_l2",
+      "target": "obj_l2",
+      "effect": "draw",
+      "start_sec": 1.05,
+      "duration_sec": 0.7,
+      "easing": "ease_in_out"
+    },
+    {
+      "id": "an_obj_c0",
+      "target": "obj_c0",
+      "effect": "fade_in",
+      "start_sec": 1.25,
+      "duration_sec": 0.5,
+      "easing": "ease_out"
+    },
+    {
+      "id": "an_obj_l0",
+      "target": "obj_l0",
+      "effect": "draw",
+      "start_sec": 1.35,
+      "duration_sec": 0.7,
+      "easing": "ease_in_out"
+    },
+    {
+      "id": "an_obj_c1",
+      "target": "obj_c1",
+      "effect": "fade_in",
+      "start_sec": 1.5499999999999998,
+      "duration_sec": 0.5,
+      "easing": "ease_out"
+    },
+    {
+      "id": "an_obj_l1",
+      "target": "obj_l1",
+      "effect": "draw",
+      "start_sec": 1.65,
+      "duration_sec": 0.7,
+      "easing": "ease_in_out"
+    },
+    {
+      "id": "an_obj_c4",
+      "target": "obj_c4",
+      "effect": "fade_in",
+      "start_sec": 1.85,
+      "duration_sec": 0.5,
+      "easing": "ease_out"
+    },
+    {
+      "id": "an_obj_l4",
+      "target": "obj_l4",
+      "effect": "draw",
+      "start_sec": 1.95,
+      "duration_sec": 0.7,
+      "easing": "ease_in_out"
+    }
+  ],
+  "assets": [],
+  "metadata": {
+    "title": "Anatomy of a Cell",
+    "tags": [
+      "diagram",
+      "phase-7c",
+      "matrix",
+      "professional_light"
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "format": "ASMNarrationTiming",
+  "version": 1,
+  "scene_id": "demo-words",
+  "duration_ms": 4800,
+  "language": "pt-BR",
+  "source": "forced_alignment",
+  "segments": [
+    {
+      "id": "beat-001",
+      "start_ms": 200,
+      "end_ms": 2200,
+      "text": "O coração bate",
+      "words": [
+        { "text": "O", "start_ms": 200, "end_ms": 350 },
+        { "text": "coração", "start_ms": 350, "end_ms": 1250 },
+        { "text": "bate", "start_ms": 1250, "end_ms": 2200 }
+      ]
+    },
+    {
+      "id": "beat-002",
+      "start_ms": 2600,
+      "end_ms": 4800,
+      "text": "🫀 em cada batida",
+      "words": [
+        { "text": "🫀", "start_ms": 2600, "end_ms": 3100 },
+        { "text": "em", "start_ms": 3100, "end_ms": 3300 },
+        { "text": "cada", "start_ms": 3300, "end_ms": 3900 },
+        { "text": "batida", "start_ms": 3900, "end_ms": 4800 }
+      ]
+    }
+  ]
+}

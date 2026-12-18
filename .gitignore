@@ -1,0 +1,122 @@
+# MotionLab — proposta final F0.1-R1, NÃO aplicada ao repositório.
+# Objetivo: proteger segredos/artefatos sem esconder código-fonte legítimo.
+
+# Python: caches e ambientes locais
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+venv_*/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage/
+
+# Node/TypeScript: dependências e saídas geradas
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Build e empacotamento local
+build/
+InnoSetup_Output/
+*.exe
+*.dll
+*.msi
+packaging/**/runtime/
+packaging/**/bin/
+
+# Diretórios temporários, scratch e saídas de demonstração/teste.
+# Ancorados aos locais conhecidos: não usar `temp/` ou `artifacts/` global,
+# porque nomes genéricos poderiam esconder fonte legítima no futuro.
+/scratch/
+/tmp/
+/temp/
+/artifacts/
+/out/
+/out_*/
+/output/
+/outputs/
+vendor/asm_shell/scratch/
+vendor/scene_engine/.tmp/
+vendor/scene_engine/.cache/
+vendor/scene_engine/artifacts/
+*.log
+*.tmp
+*.temp
+
+# Artefatos de teste/mídia gerados pelo shell legado
+**/test_*.mp4
+**/test_*.wav
+**/frame_*.jpg
+**/out_test.mp4
+**/preview_*.mp4
+**/preview_*.mp3
+vendor/asm_shell/test_raw.mp4
+vendor/asm_shell/static/temp/
+vendor/asm_shell/docs/backups/
+# Placeholder vazio herdado; o diretório já contém assets reais versionáveis.
+vendor/asm_shell/assets/hands/.gitkeep
+
+# Scripts manuais locais do shell legado, substituídos pela suite em tests/
+# Explícitos por nome para não esconder código por glob genérico.
+vendor/asm_shell/test_batch_completo.py
+vendor/asm_shell/test_http_flow.py
+vendor/asm_shell/test_merge_async.py
+vendor/asm_shell/test_merge_debug.py
+vendor/asm_shell/test_pipeline.py
+vendor/asm_shell/test_qualidade.py
+vendor/asm_shell/test_visual_flow.py
+vendor/asm_shell/test_zoom.py
+
+# Modelos pesados e caches locais de modelos; formatos específicos, não todos os .bin
+*.onnx
+*.gguf
+**/voices-*.bin
+**/kokoro-v*.bin
+vendor/asm_shell/assets/kokoro/*.bin
+vendor/kinetostory/.local/
+
+# Segredos, chaves e configuração local
+.env
+.env.*
+!.env.example
+# Exceções herdadas explicitamente excluídas pelo Tech Lead na F0.1-R1:
+# o exemplo contém placeholder/instrução insegura e settings.py contém fallback
+# estático inseguro. São referência de vendor, não runtime homologado.
+vendor/asm_shell/.env.example
+vendor/asm_shell/config/settings.py
+*.pem
+*.key
+*.p12
+*.pfx
+**/id_rsa
+**/id_ed25519
+**/secrets.json
+**/keys.json
+*.local.json
+.local/
+*.code-workspace
+
+# Benchmark editorial externo à baseline inicial.
+# O pack permanece preservado no backup e em quarentena local fora do repo ativo;
+# não é composição viva nem runtime offline homologado.
+/reference/editorial_pack/
+
+# Mídia de usuário e saídas renderizadas. Assets procedurais pequenos (SVG/PNG)
+# não são cobertos por estas regras; mídia grande deve ser avaliada caso a caso.
+*.mp4
+*.mov
+*.wav
+*.mp3
+*.ogg
+
+# Assets legados com proveniência não autorizada para versionamento
+vendor/asm_shell/assets/hands/*-caneta.png
+
+# Sistema operacional/editor
+Thumbs.db
+.DS_Store
+Desktop.ini

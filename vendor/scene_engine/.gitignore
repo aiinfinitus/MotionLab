@@ -1,0 +1,9 @@
+node_modules/
+dist/
+coverage/
+.tmp/
+.cache/
+artifacts/
+*.log
+*.capture.__tmp__*
+*.encode.__tmp__*

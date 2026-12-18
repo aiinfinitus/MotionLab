@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "scene_id": "v11_process_adaptive",
+  "canvas": { "width": 1920, "height": 1080 },
+  "fps": 30,
+  "duration_sec": 6.0,
+  "theme": "professional_light",
+  "background": { "type": "solid", "value": "#FFFFFF" },
+  "layout": {
+    "type": "process",
+    "slots": {
+      "title": ["t1"],
+      "steps": [
+        "s1", "s1t",
+        "s2", "s2t",
+        "s3", "s3t",
+        "s4", "s4t",
+        "s5", "s5t",
+        "s6", "s6t",
+        "k12", "k23", "k34", "k45", "k56"
+      ]
+    }
+  },
+  "elements": [
+    { "id": "t1", "type": "text", "role": "title", "content": "From Idea to Release", "align": "center" },
+    { "id": "s1", "type": "shape", "shape": "rounded_rect", "stroke_width": 3 },
+    { "id": "s1t", "type": "text", "role": "label", "content": "Plan", "align": "center" },
+    { "id": "s2", "type": "shape", "shape": "rounded_rect", "stroke_width": 3 },
+    { "id": "s2t", "type": "text", "role": "label", "content": "Design", "align": "center" },
+    { "id": "s3", "type": "shape", "shape": "rounded_rect", "stroke_width": 3 },
+    { "id": "s3t", "type": "text", "role": "label", "content": "Build", "align": "center" },
+    { "id": "s4", "type": "shape", "shape": "rounded_rect", "stroke_width": 3 },
+    { "id": "s4t", "type": "text", "role": "label", "content": "Review", "align": "center" },
+    { "id": "s5", "type": "shape", "shape": "rounded_rect", "stroke_width": 3 },
+    { "id": "s5t", "type": "text", "role": "label", "content": "Test and validate the release candidate", "align": "center" },
+    { "id": "s6", "type": "shape", "shape": "rounded_rect", "stroke_width": 3 },
+    { "id": "s6t", "type": "text", "role": "label", "content": "Ship", "align": "center" },
+    { "id": "k12", "type": "connector", "from": { "element": "s1", "anchor": "right" }, "to": { "element": "s2", "anchor": "left" }, "kind": "elbow", "marker": "arrow", "stroke_width": 3 },
+    { "id": "k23", "type": "connector", "from": { "element": "s2", "anchor": "right" }, "to": { "element": "s3", "anchor": "left" }, "kind": "elbow", "marker": "arrow", "stroke_width": 3 },
+    { "id": "k34", "type": "connector", "from": { "element": "s3", "anchor": "right" }, "to": { "element": "s4", "anchor": "left" }, "kind": "elbow", "marker": "arrow", "stroke_width": 3 },
+    { "id": "k45", "type": "connector", "from": { "element": "s4", "anchor": "right" }, "to": { "element": "s5", "anchor": "left" }, "kind": "elbow", "marker": "arrow", "stroke_width": 3 },
+    { "id": "k56", "type": "connector", "from": { "element": "s5", "anchor": "right" }, "to": { "element": "s6", "anchor": "left" }, "kind": "elbow", "marker": "arrow", "stroke_width": 3 }
+  ],
+  "animations": [
+    { "id": "a0", "target": "t1", "effect": "fade_in", "start_sec": 0.0, "duration_sec": 0.5 },
+    { "id": "a1", "target": "s1", "effect": "scale_in", "start_sec": 0.4, "duration_sec": 0.4, "params": { "scale_from": 0.9 } },
+    { "id": "a2", "target": "s2", "effect": "scale_in", "start_sec": 0.8, "duration_sec": 0.4, "params": { "scale_from": 0.9 } },
+    { "id": "a3", "target": "s3", "effect": "scale_in", "start_sec": 1.2, "duration_sec": 0.4, "params": { "scale_from": 0.9 } },
+    { "id": "a4", "target": "s4", "effect": "scale_in", "start_sec": 1.6, "duration_sec": 0.4, "params": { "scale_from": 0.9 } },
+    { "id": "a5", "target": "s5", "effect": "scale_in", "start_sec": 2.0, "duration_sec": 0.4, "params": { "scale_from": 0.9 } },
+    { "id": "a6", "target": "s6", "effect": "scale_in", "start_sec": 2.4, "duration_sec": 0.4, "params": { "scale_from": 0.9 } }
+  ],
+  "assets": [],
+  "metadata": { "title": "Adaptive six-step process" }
+}

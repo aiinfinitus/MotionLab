@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "scene_id": "v09_callout_summary",
+  "canvas": {
+    "width": 1920,
+    "height": 1080
+  },
+  "fps": 30,
+  "duration_sec": 6.0,
+  "theme": "educational_cartoon_white",
+  "background": {
+    "type": "solid",
+    "value": "#FFFFFF"
+  },
+  "layout": {
+    "type": "title_visual",
+    "slots": {
+      "title": [
+        "t1"
+      ],
+      "visual": [
+        "c1",
+        "c1i",
+        "c1t",
+        "c2",
+        "c2i",
+        "c2t"
+      ]
+    }
+  },
+  "elements": [
+    {
+      "id": "t1",
+      "type": "text",
+      "role": "title",
+      "content": "Resumo: segurança digital",
+      "align": "center"
+    },
+    {
+      "id": "c1",
+      "type": "shape",
+      "shape": "rounded_rect",
+      "fill": "#E8F6EF",
+      "stroke": "#27AE60",
+      "stroke_width": 4
+    },
+    {
+      "id": "c1i",
+      "type": "icon",
+      "asset_id": "a_ok",
+      "size": 48,
+      "color": "#27AE60"
+    },
+    {
+      "id": "c1t",
+      "type": "text",
+      "role": "body",
+      "content": "Use senhas fortes e únicas para cada conta.",
+      "align": "left",
+      "max_lines": 3
+    },
+    {
+      "id": "c2",
+      "type": "shape",
+      "shape": "rounded_rect",
+      "fill": "#FDF1E7",
+      "stroke": "#F2994A",
+      "stroke_width": 4
+    },
+    {
+      "id": "c2i",
+      "type": "icon",
+      "asset_id": "a_warn",
+      "size": 48,
+      "color": "#F2994A"
+    },
+    {
+      "id": "c2t",
+      "type": "text",
+      "role": "body",
+      "content": "Desconfie de links e anexos inesperados.",
+      "align": "left",
+      "max_lines": 3
+    }
+  ],
+  "animations": [],
+  "assets": [
+    {
+      "asset_id": "a_ok",
+      "type": "builtin_icon",
+      "ref": "check",
+      "mime": "image/svg+xml"
+    },
+    {
+      "asset_id": "a_warn",
+      "type": "builtin_icon",
+      "ref": "warning",
+      "mime": "image/svg+xml"
+    }
+  ],
+  "metadata": {}
+}

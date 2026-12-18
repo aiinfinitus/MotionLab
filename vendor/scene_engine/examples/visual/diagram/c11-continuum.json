@@ -1,0 +1,409 @@
+{
+  "schema_version": 1,
+  "scene_id": "c11_continuum",
+  "canvas": {
+    "width": 1920,
+    "height": 1080
+  },
+  "fps": 30,
+  "duration_sec": 7,
+  "theme": "educational_cartoon_white",
+  "background": {
+    "type": "solid",
+    "value": "#FFFFFF"
+  },
+  "layout": {
+    "type": "title_visual",
+    "slots": {
+      "title": [
+        "title"
+      ],
+      "visual": [
+        "cont_axis",
+        "cont_l0",
+        "cont_s0",
+        "cont_l1",
+        "cont_s1",
+        "cont_l2",
+        "cont_s2",
+        "cont_l3",
+        "cont_s3",
+        "cont_l4",
+        "cont_s4",
+        "cont_min",
+        "cont_max"
+      ]
+    }
+  },
+  "elements": [
+    {
+      "id": "title",
+      "type": "text",
+      "role": "title",
+      "content": "Mastery Continuum",
+      "align": "center"
+    },
+    {
+      "id": "cont_axis",
+      "type": "svg",
+      "viewBox": "0 0 1522 56",
+      "paths": [
+        {
+          "d": "M 0 28 L 1520 28",
+          "fill": "transparent",
+          "stroke": "#111111",
+          "stroke_width": 4
+        },
+        {
+          "d": "M 1520 28 L 1509.19 33.21 L 1509.19 22.79 Z",
+          "fill": "#111111"
+        },
+        {
+          "d": "M 0 18 L 0 38",
+          "fill": "transparent",
+          "stroke": "#111111",
+          "stroke_width": 4
+        },
+        {
+          "d": "M 4 28 A 24 24 0 1 0 52 28 A 24 24 0 1 0 4 28 Z",
+          "fill": "#FFE8DE",
+          "stroke": "#111111",
+          "stroke_width": 3.2
+        },
+        {
+          "d": "M 356 28 A 24 24 0 1 0 404 28 A 24 24 0 1 0 356 28 Z",
+          "fill": "#2D9CDB",
+          "stroke": "#111111",
+          "stroke_width": 3.2
+        },
+        {
+          "d": "M 736 28 A 24 24 0 1 0 784 28 A 24 24 0 1 0 736 28 Z",
+          "fill": "#F2C94C",
+          "stroke": "#111111",
+          "stroke_width": 3.2
+        },
+        {
+          "d": "M 1116 28 A 24 24 0 1 0 1164 28 A 24 24 0 1 0 1116 28 Z",
+          "fill": "#FF6B35",
+          "stroke": "#111111",
+          "stroke_width": 3.2
+        },
+        {
+          "d": "M 1460 28 A 24 24 0 1 0 1508 28 A 24 24 0 1 0 1460 28 Z",
+          "fill": "#27AE60",
+          "stroke": "#111111",
+          "stroke_width": 3.2
+        }
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 200,
+        "y": 623
+      },
+      "z_index": -1
+    },
+    {
+      "id": "cont_l0",
+      "type": "text",
+      "role": "label",
+      "content": "Novice",
+      "font_size": 28,
+      "align": "center",
+      "position": {
+        "mode": "absolute",
+        "x": 181,
+        "y": 583
+      },
+      "font_weight": 600,
+      "max_lines": 2
+    },
+    {
+      "id": "cont_s0",
+      "type": "text",
+      "role": "caption",
+      "content": "guided",
+      "font_size": 22,
+      "align": "center",
+      "position": {
+        "mode": "absolute",
+        "x": 194,
+        "y": 554
+      },
+      "color": "#666666",
+      "max_lines": 1
+    },
+    {
+      "id": "cont_l1",
+      "type": "text",
+      "role": "label",
+      "content": "Beginner",
+      "font_size": 28,
+      "align": "center",
+      "position": {
+        "mode": "absolute",
+        "x": 517,
+        "y": 687
+      },
+      "font_weight": 600,
+      "max_lines": 2
+    },
+    {
+      "id": "cont_s1",
+      "type": "text",
+      "role": "caption",
+      "content": "rules",
+      "font_size": 22,
+      "align": "center",
+      "position": {
+        "mode": "absolute",
+        "x": 551,
+        "y": 726
+      },
+      "color": "#666666",
+      "max_lines": 1
+    },
+    {
+      "id": "cont_l2",
+      "type": "text",
+      "role": "label",
+      "content": "Competent",
+      "font_size": 28,
+      "align": "center",
+      "position": {
+        "mode": "absolute",
+        "x": 889,
+        "y": 583
+      },
+      "font_weight": 600,
+      "max_lines": 2
+    },
+    {
+      "id": "cont_s2",
+      "type": "text",
+      "role": "caption",
+      "content": "patterns",
+      "font_size": 22,
+      "align": "center",
+      "position": {
+        "mode": "absolute",
+        "x": 914,
+        "y": 554
+      },
+      "color": "#666666",
+      "max_lines": 1
+    },
+    {
+      "id": "cont_l3",
+      "type": "text",
+      "role": "label",
+      "content": "Proficient",
+      "font_size": 28,
+      "align": "center",
+      "position": {
+        "mode": "absolute",
+        "x": 1261,
+        "y": 687
+      },
+      "font_weight": 600,
+      "max_lines": 2
+    },
+    {
+      "id": "cont_s3",
+      "type": "text",
+      "role": "caption",
+      "content": "context",
+      "font_size": 22,
+      "align": "center",
+      "position": {
+        "mode": "absolute",
+        "x": 1300,
+        "y": 726
+      },
+      "color": "#666666",
+      "max_lines": 1
+    },
+    {
+      "id": "cont_l4",
+      "type": "text",
+      "role": "label",
+      "content": "Expert",
+      "font_size": 28,
+      "align": "center",
+      "position": {
+        "mode": "absolute",
+        "x": 1637,
+        "y": 583
+      },
+      "font_weight": 600,
+      "max_lines": 2
+    },
+    {
+      "id": "cont_s4",
+      "type": "text",
+      "role": "caption",
+      "content": "intuition",
+      "font_size": 22,
+      "align": "center",
+      "position": {
+        "mode": "absolute",
+        "x": 1633,
+        "y": 554
+      },
+      "color": "#666666",
+      "max_lines": 1
+    },
+    {
+      "id": "cont_min",
+      "type": "text",
+      "role": "caption",
+      "content": "first exposure",
+      "font_size": 22,
+      "align": "center",
+      "position": {
+        "mode": "absolute",
+        "x": 120,
+        "y": 689
+      },
+      "color": "#666666",
+      "max_lines": 1
+    },
+    {
+      "id": "cont_max",
+      "type": "text",
+      "role": "caption",
+      "content": "fluent practice",
+      "font_size": 22,
+      "align": "center",
+      "position": {
+        "mode": "absolute",
+        "x": 1634,
+        "y": 689
+      },
+      "color": "#666666",
+      "max_lines": 1
+    }
+  ],
+  "animations": [
+    {
+      "id": "an_title",
+      "target": "title",
+      "effect": "fade_in",
+      "start_sec": 0,
+      "duration_sec": 0.6,
+      "easing": "ease_out"
+    },
+    {
+      "id": "an_cont_axis",
+      "target": "cont_axis",
+      "effect": "fade_in",
+      "start_sec": 0.35,
+      "duration_sec": 0.6,
+      "easing": "ease_out"
+    },
+    {
+      "id": "an_cont_l0",
+      "target": "cont_l0",
+      "effect": "fade_in",
+      "start_sec": 0.6499999999999999,
+      "duration_sec": 0.5,
+      "easing": "ease_out"
+    },
+    {
+      "id": "an_cont_s0",
+      "target": "cont_s0",
+      "effect": "fade_in",
+      "start_sec": 0.7999999999999999,
+      "duration_sec": 0.5,
+      "easing": "ease_out"
+    },
+    {
+      "id": "an_cont_l1",
+      "target": "cont_l1",
+      "effect": "fade_in",
+      "start_sec": 0.95,
+      "duration_sec": 0.5,
+      "easing": "ease_out"
+    },
+    {
+      "id": "an_cont_s1",
+      "target": "cont_s1",
+      "effect": "fade_in",
+      "start_sec": 1.1,
+      "duration_sec": 0.5,
+      "easing": "ease_out"
+    },
+    {
+      "id": "an_cont_l2",
+      "target": "cont_l2",
+      "effect": "fade_in",
+      "start_sec": 1.25,
+      "duration_sec": 0.5,
+      "easing": "ease_out"
+    },
+    {
+      "id": "an_cont_s2",
+      "target": "cont_s2",
+      "effect": "fade_in",
+      "start_sec": 1.4,
+      "duration_sec": 0.5,
+      "easing": "ease_out"
+    },
+    {
+      "id": "an_cont_l3",
+      "target": "cont_l3",
+      "effect": "fade_in",
+      "start_sec": 1.5499999999999998,
+      "duration_sec": 0.5,
+      "easing": "ease_out"
+    },
+    {
+      "id": "an_cont_s3",
+      "target": "cont_s3",
+      "effect": "fade_in",
+      "start_sec": 1.6999999999999997,
+      "duration_sec": 0.5,
+      "easing": "ease_out"
+    },
+    {
+      "id": "an_cont_l4",
+      "target": "cont_l4",
+      "effect": "fade_in",
+      "start_sec": 1.85,
+      "duration_sec": 0.5,
+      "easing": "ease_out"
+    },
+    {
+      "id": "an_cont_s4",
+      "target": "cont_s4",
+      "effect": "fade_in",
+      "start_sec": 2,
+      "duration_sec": 0.5,
+      "easing": "ease_out"
+    },
+    {
+      "id": "an_cont_min",
+      "target": "cont_min",
+      "effect": "fade_in",
+      "start_sec": 2.15,
+      "duration_sec": 0.5,
+      "easing": "ease_out"
+    },
+    {
+      "id": "an_cont_max",
+      "target": "cont_max",
+      "effect": "fade_in",
+      "start_sec": 2.3,
+      "duration_sec": 0.5,
+      "easing": "ease_out"
+    }
+  ],
+  "assets": [],
+  "metadata": {
+    "title": "Mastery Continuum",
+    "tags": [
+      "diagram",
+      "phase-7c",
+      "continuum"
+    ]
+  }
+}

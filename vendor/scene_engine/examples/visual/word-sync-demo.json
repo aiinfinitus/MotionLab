@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "scene_id": "word_sync_demo",
+  "canvas": {
+    "width": 1280,
+    "height": 720
+  },
+  "fps": 30,
+  "duration_sec": 6,
+  "theme": "educational_cartoon_white",
+  "background": {
+    "type": "solid",
+    "value": "#FFFFFF"
+  },
+  "layout": {
+    "type": "process",
+    "slots": {
+      "steps": [
+        "h",
+        "d",
+        "flow"
+      ],
+      "title": [
+        "lbl"
+      ]
+    }
+  },
+  "elements": [
+    {
+      "id": "lbl",
+      "type": "text",
+      "role": "title",
+      "content": "O cora\u00e7\u00e3o bombeia o sangue",
+      "align": "center"
+    },
+    {
+      "id": "h",
+      "type": "shape",
+      "shape": "ellipse",
+      "fill": "#D64550",
+      "stroke": "#7A1F28",
+      "stroke_width": 4
+    },
+    {
+      "id": "d",
+      "type": "shape",
+      "shape": "ellipse",
+      "fill": "#3B7DD8",
+      "stroke": "#1E4E9E",
+      "stroke_width": 4
+    },
+    {
+      "id": "flow",
+      "type": "connector",
+      "from": {
+        "element": "h",
+        "anchor": "right"
+      },
+      "to": {
+        "element": "d",
+        "anchor": "left"
+      },
+      "kind": "straight",
+      "marker": "arrow",
+      "stroke": "#444444",
+      "stroke_width": 4
+    }
+  ],
+  "animations": [
+    {
+      "id": "a_lbl",
+      "target": "lbl",
+      "effect": "fade_in",
+      "start_sec": 0,
+      "duration_sec": 0.5
+    }
+  ],
+  "assets": [],
+  "metadata": {
+    "title": "word sync demo"
+  }
+}

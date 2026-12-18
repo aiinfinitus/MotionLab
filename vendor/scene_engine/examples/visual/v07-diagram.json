@@ -1,0 +1,170 @@
+{
+  "schema_version": 1,
+  "scene_id": "v07_diagram",
+  "canvas": {
+    "width": 1920,
+    "height": 1080
+  },
+  "fps": 30,
+  "duration_sec": 6.0,
+  "theme": "educational_cartoon_white",
+  "background": {
+    "type": "solid",
+    "value": "#FFFFFF"
+  },
+  "layout": {
+    "type": "diagram",
+    "slots": {
+      "main": [
+        "h1",
+        "c1",
+        "c1t",
+        "c2",
+        "c2t",
+        "c3",
+        "c3t",
+        "c4",
+        "c4t",
+        "k1",
+        "k2",
+        "k3",
+        "k4"
+      ]
+    }
+  },
+  "elements": [
+    {
+      "id": "h1",
+      "type": "icon",
+      "asset_id": "a_heart",
+      "size": 260,
+      "color": "#EB5757"
+    },
+    {
+      "id": "c1",
+      "type": "shape",
+      "shape": "rounded_rect",
+      "fill": "#FFE8DE",
+      "stroke": "#111111",
+      "stroke_width": 4
+    },
+    {
+      "id": "c1t",
+      "type": "text",
+      "role": "label",
+      "content": "Átrio direito",
+      "align": "center"
+    },
+    {
+      "id": "c2",
+      "type": "shape",
+      "shape": "rounded_rect",
+      "fill": "#FFE8DE",
+      "stroke": "#111111",
+      "stroke_width": 4
+    },
+    {
+      "id": "c2t",
+      "type": "text",
+      "role": "label",
+      "content": "Átrio esquerdo",
+      "align": "center"
+    },
+    {
+      "id": "c3",
+      "type": "shape",
+      "shape": "rounded_rect",
+      "fill": "#FFE8DE",
+      "stroke": "#111111",
+      "stroke_width": 4
+    },
+    {
+      "id": "c3t",
+      "type": "text",
+      "role": "label",
+      "content": "Ventrículos",
+      "align": "center"
+    },
+    {
+      "id": "c4",
+      "type": "shape",
+      "shape": "rounded_rect",
+      "fill": "#FFE8DE",
+      "stroke": "#111111",
+      "stroke_width": 4
+    },
+    {
+      "id": "c4t",
+      "type": "text",
+      "role": "label",
+      "content": "Valvas",
+      "align": "center"
+    },
+    {
+      "id": "k1",
+      "type": "connector",
+      "from": {
+        "element": "c1",
+        "anchor": "right"
+      },
+      "to": {
+        "element": "h1",
+        "anchor": "left"
+      },
+      "marker": "none",
+      "stroke_width": 3
+    },
+    {
+      "id": "k2",
+      "type": "connector",
+      "from": {
+        "element": "c2",
+        "anchor": "left"
+      },
+      "to": {
+        "element": "h1",
+        "anchor": "right"
+      },
+      "marker": "none",
+      "stroke_width": 3
+    },
+    {
+      "id": "k3",
+      "type": "connector",
+      "from": {
+        "element": "c3",
+        "anchor": "bottom"
+      },
+      "to": {
+        "element": "h1",
+        "anchor": "top"
+      },
+      "marker": "none",
+      "stroke_width": 3
+    },
+    {
+      "id": "k4",
+      "type": "connector",
+      "from": {
+        "element": "c4",
+        "anchor": "top"
+      },
+      "to": {
+        "element": "h1",
+        "anchor": "bottom"
+      },
+      "marker": "none",
+      "stroke_width": 3
+    }
+  ],
+  "animations": [],
+  "assets": [
+    {
+      "asset_id": "a_heart",
+      "type": "builtin_icon",
+      "ref": "heart",
+      "mime": "image/svg+xml"
+    }
+  ],
+  "metadata": {}
+}

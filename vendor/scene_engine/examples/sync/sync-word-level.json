@@ -1,0 +1,35 @@
+{
+  "format": "ASMNarrationSyncPlan",
+  "version": 1,
+  "scene_id": "word_sync_demo",
+  "narration_sha256": "d968d34e44fd245a4d3dbb4d8c95bcd8affcfb192e5e7015d634bfe3db8e57d2",
+  "tail_hold_ms": 500,
+  "bindings": [
+    {
+      "segment_id": "beat-001",
+      "actions": [
+        {
+          "target": "h",
+          "effect": "scale_in",
+          "mode": "word_span",
+          "word_start_index": 1,
+          "word_end_index": 1
+        },
+        {
+          "target": "flow",
+          "effect": "draw",
+          "mode": "word_span",
+          "word_start_index": 2,
+          "word_end_index": 2
+        },
+        {
+          "target": "d",
+          "effect": "scale_in",
+          "mode": "word_span",
+          "word_start_index": 4,
+          "word_end_index": 4
+        }
+      ]
+    }
+  ]
+}

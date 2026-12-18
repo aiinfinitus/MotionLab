@@ -1,0 +1,62 @@
+[
+  {
+    "id": "golden-01-process",
+    "mode": "topic",
+    "category": "process",
+    "text": "Como o coração bombeia sangue pelo corpo."
+  },
+  {
+    "id": "golden-02-comparison",
+    "mode": "topic",
+    "category": "comparison",
+    "text": "Diferenças entre energia solar e energia eólica."
+  },
+  {
+    "id": "golden-03-timeline",
+    "mode": "source_text",
+    "category": "timeline",
+    "text": "A imprensa escrita surgiu em 1450 com Gutenberg. Em 1844 veio o telégrafo. Em 1876, Bell patenteou o telefone. Em 1969 nasceu a ARPANET, embrião da internet."
+  },
+  {
+    "id": "golden-04-statistic",
+    "mode": "source_text",
+    "category": "statistic",
+    "text": "O corpo humano adulto tem cerca de 5 litros de sangue. O coração bate em média 100 mil vezes por dia e bombeia aproximadamente 7500 litros diários."
+  },
+  {
+    "id": "golden-05-cause-effect",
+    "mode": "topic",
+    "category": "cause_effect",
+    "text": "Por que o derretimento das geleiras eleva o nível do mar?"
+  },
+  {
+    "id": "golden-06-hierarchy",
+    "mode": "source_text",
+    "category": "hierarchy",
+    "text": "O sistema tributário brasileiro organiza impostos em três esferas: federal, com IR e IPI; estadual, com ICMS; e municipal, com IPTU e ISS."
+  },
+  {
+    "id": "golden-07-system",
+    "mode": "topic",
+    "category": "system",
+    "text": "Como funciona um sistema de fretamento por aplicativo, do pedido ao pagamento."
+  },
+  {
+    "id": "golden-08-definition",
+    "mode": "source_text",
+    "category": "definition",
+    "text": "Fotossíntese é o processo pelo qual plantas convertem luz solar, água e gás carbônico em glicose e oxigênio. Ocorre nos cloroplastos, organelas que contêm clorofila."
+  },
+  {
+    "id": "golden-09-sequence",
+    "mode": "topic",
+    "category": "sequence",
+    "text": "Etapas para lavar as mãos corretamente segundo orientações de saúde."
+  },
+  {
+    "id": "golden-10-summary",
+    "mode": "source_text",
+    "category": "summary",
+    "text": "A renda fixa paga juros previsíveis com risco menor. Ações oferecem participação nos lucros com mais volatilidade. Fundos imobiliários geram renda mensal de aluguéis. Diversificar reduz riscos sem eliminá-los."
+  }
+]

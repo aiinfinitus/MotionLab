@@ -1,0 +1,51 @@
+{
+    "schema_version": 1,
+    "comment": "Phase 9D — packaged ASM Scene Engine runtime pins. All binaries fetched from pinned archives verified by SHA-256 before staging. Never auto-download at runtime.",
+    "node": {
+        "version": "22.22.2",
+        "platform": "windows",
+        "arch": "x64",
+        "archive_filename": "node-v22.22.2-win-x64.zip",
+        "archive_url": "https://nodejs.org/dist/v22.22.2/node-v22.22.2-win-x64.zip",
+        "archive_sha256": "7c93e9d92bf68c07182b471aa187e35ee6cd08ef0f24ab060dfff605fcc1c57c",
+        "archive_node_path": "node-v22.22.2-win-x64/node.exe",
+        "node_sha256": "ae1a50511be58e987483fdbc12125407443926d2d394669ade2352776e920dd3",
+        "provenance": "nodejs.org official dist; sha256 verified against dist/v22.22.2/SHASUMS256.txt",
+        "license": "MIT (Node.js) — see nodejs.org LICENSE"
+    },
+    "browser": {
+        "kind": "chromium-headless-shell",
+        "playwright_version": "1.63.x",
+        "registry_revision": "1243",
+        "browser_version": "153.0.8010.12",
+        "registry_dir": "chromium_headless_shell-1243",
+        "registry_root_dir": "chrome-headless-shell-win64",
+        "archive_filename": "chrome-headless-shell-win64-153.0.8010.12.zip",
+        "archive_url": "https://cdn.playwright.dev/builds/cft/153.0.8010.12/win64/chrome-headless-shell-win64.zip",
+        "archive_fallback_urls": [
+            "https://playwright.download.prss.microsoft.com/dbazure/download/playwright/builds/cft/153.0.8010.12/win64/chrome-headless-shell-win64.zip",
+            "https://cdn.playwright.dev/dbazure/download/playwright/builds/cft/153.0.8010.12/win64/chrome-headless-shell-win64.zip"
+        ],
+        "archive_sha256": "7aec872f3090e639c4237467624ea863c20fe2878914c93a6556bdbb52aa6c4c",
+        "exe_member": "chrome-headless-shell-win64/chrome-headless-shell.exe",
+        "exe_sha256": "addfa79abb060e1e514e155ed745d4bf96140bca402735958bb4e223aea0b98c",
+        "provenance": "Microsoft Playwright CDN — Chrome for Testing build pinned by playwright-core 1.63 registry (revision 1243)",
+        "installation_marker": "INSTALLATION_COMPLETE"
+    },
+    "engine": {
+        "repo_name": "ASM-Scene-Engine",
+        "required_entrypoints": [
+            "dist/src/cli/generate-narrated-scene.js",
+            "dist/src/cli/describe-providers.js"
+        ],
+        "runtime_import_roots": [
+            "ajv",
+            "playwright",
+            "playwright-core"
+        ],
+        "bridge_member": "providers/tts-bridge.py",
+        "protocol": "asm-scene-generation",
+        "protocol_version": 1,
+        "expected_commit": "e663ad83d7a2487caef1e69bedd2eb59be2e5c02"
+    }
+}

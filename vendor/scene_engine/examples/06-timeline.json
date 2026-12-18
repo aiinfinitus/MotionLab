@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "scene_id": "scene_006_timeline",
+  "canvas": { "width": 1920, "height": 1080 },
+  "fps": 30,
+  "duration_sec": 10.0,
+  "theme": "educational_cartoon_white",
+  "background": { "type": "solid", "value": "#FFFFFF" },
+  "layout": {
+    "type": "timeline",
+    "slots": { "title": ["t1"], "events": ["e1", "e2", "e3", "e4", "c12", "c23", "c34"] }
+  },
+  "elements": [
+    { "id": "t1", "type": "text", "slot": "title", "role": "title", "content": "History of Flight", "align": "center" },
+    { "id": "e1", "type": "text", "role": "label", "content": "1783 — Balloon", "align": "center" },
+    { "id": "e2", "type": "text", "role": "label", "content": "1903 — Wright Flyer", "align": "center" },
+    { "id": "e3", "type": "text", "role": "label", "content": "1969 — Moon landing", "align": "center" },
+    { "id": "e4", "type": "text", "role": "label", "content": "2020s — Reusable rockets", "align": "center" },
+    {
+      "id": "c12", "type": "connector",
+      "from": { "element": "e1", "anchor": "right" },
+      "to": { "element": "e2", "anchor": "left" },
+      "kind": "straight", "marker": "arrow", "stroke_width": 4
+    },
+    {
+      "id": "c23", "type": "connector",
+      "from": { "element": "e2", "anchor": "right" },
+      "to": { "element": "e3", "anchor": "left" },
+      "kind": "straight", "marker": "arrow", "stroke_width": 4
+    },
+    {
+      "id": "c34", "type": "connector",
+      "from": { "element": "e3", "anchor": "right" },
+      "to": { "element": "e4", "anchor": "left" },
+      "kind": "straight", "marker": "arrow", "stroke_width": 4
+    }
+  ],
+  "animations": [
+    { "id": "a0", "target": "t1", "effect": "fade_in", "start_sec": 0.0, "duration_sec": 0.5 },
+    { "id": "a1", "target": "e1", "effect": "reveal", "start_sec": 0.5, "duration_sec": 0.5, "params": { "direction": "left" } },
+    { "id": "a2", "target": "c12", "effect": "draw", "start_sec": 1.0, "duration_sec": 0.4, "params": { "direction": "forward" } },
+    { "id": "a3", "target": "e2", "effect": "reveal", "start_sec": 1.4, "duration_sec": 0.5, "params": { "direction": "left" } },
+    { "id": "a4", "target": "c23", "effect": "draw", "start_sec": 1.9, "duration_sec": 0.4, "params": { "direction": "forward" } },
+    { "id": "a5", "target": "e3", "effect": "reveal", "start_sec": 2.3, "duration_sec": 0.5, "params": { "direction": "left" } },
+    { "id": "a6", "target": "c34", "effect": "draw", "start_sec": 2.8, "duration_sec": 0.4, "params": { "direction": "forward" } },
+    { "id": "a7", "target": "e4", "effect": "reveal", "start_sec": 3.2, "duration_sec": 0.5, "params": { "direction": "left" } }
+  ],
+  "assets": [],
+  "metadata": { "title": "Timeline" }
+}

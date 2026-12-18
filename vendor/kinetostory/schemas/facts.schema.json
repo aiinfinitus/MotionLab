@@ -1,0 +1,156 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://kinetostory/schemas/facts.schema.json",
+  "title": "{f}.json",
+  "description": "Saida deterministica do data_agent. Numeros que o LLM pode citar, com fonte. Produced by code, never by an LLM.",
+  "type": "object",
+  "required": ["fatos", "metadados", "fonte"],
+  "properties": {
+    "classificacao_dados": {
+      "type": "string",
+      "enum": ["fixture_sintetica"],
+      "description": "Classificação explícita opcional usada somente para identificar fixtures sintéticas. A ausência não implica dado oficial nem outra classificação."
+    },
+    "fontes": {
+      "type": "array",
+      "description": "Fontes adicionais usadas por indicadores que não derivam da fonte principal.",
+      "items": {
+        "type": "object",
+        "required": ["id", "nome", "citacao"],
+        "properties": {
+          "id": { "type": "string" },
+          "nome": { "type": "string" },
+          "citacao": { "type": "string" },
+          "url": { "type": "string" },
+          "licenca": { "type": "string" }
+        }
+      }
+    },
+    "fonte": {
+      "type": "object",
+      "required": ["id", "nome", "citacao"],
+      "properties": {
+        "id": { "type": "string", "description": "Ex: ibge-sidra-2654" },
+        "nome": { "type": "string", "description": "Ex: 'IBGE/SIDRA - Obitos por UF'" },
+        "citacao": { "type": "string", "description": "Texto citavel na tela de creditos. Ex: 'Ministerio da Saude (SIM) + IBGE, 2024'" },
+        "url": { "type": "string", "description": "URL da consulta, para auditoria" },
+        "licenca": { "type": "string", "description": "Ex: 'livre', 'IBGE - uso livre'" }
+      }
+    },
+    "metadados": {
+      "type": "object",
+      "required": ["geometria", "min", "max", "unidade"],
+      "properties": {
+        "geometria": { "type": "string", "enum": ["ufs_br", "municipios_br", "countries_world", "custom"], "description": "Qual arquivo de geometria usar no template" },
+        "geografia": {
+          "type": "object",
+          "description": "Namespace e granularidade explícitos para junções territoriais auditáveis.",
+          "required": ["namespace", "granularity"],
+          "properties": {
+            "namespace": { "type": "string", "minLength": 1 },
+            "granularity": { "type": "string", "minLength": 1 }
+          },
+          "additionalProperties": false
+        },
+        "ano": { "type": "string" },
+        "periodo": { "type": "string", "description": "Período de referência completo, por exemplo 2020-2024." },
+        "periodo_referencia": { "type": "string" },
+        "unidade": { "type": "string", "description": "Ex: '%', 'por mil', 'anos'" },
+        "indicador_id": { "type": "string", "description": "ID estável do indicador principal do contrato legado." },
+        "variavel_secundaria": { "type": "string" },
+        "indicador_secundario_id": { "type": "string" },
+        "unidade_secundaria": { "type": "string" },
+        "periodo_secundario": { "type": "string" },
+        "locale": { "type": "string", "enum": ["pt-BR", "en-US"], "description": "Locale usado para formatar valores sem ambiguidade." },
+        "min": { "type": "number" },
+        "max": { "type": "number" },
+        "media": { "type": "number" },
+        "total": { "type": "number", "description": "Total agregavel, quando aplicavel" },
+        "total_rotulo": { "type": "string", "description": "Ex: 'mortes em domicilio'" },
+        "classificacao": { "type": "string", "description": "Nome da classificacao usada, Ex: 'Local de ocorrencia = Domicilio'" },
+        "variavel": { "type": "string", "description": "Nome da variavel, Ex: 'Numero de obitos ocorridos no ano'" }
+      }
+    },
+    "indicadores": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Catálogo explícito para facts.fatos[].valores. Cada alegação deve citar um destes indicadores.",
+      "items": {
+        "type": "object",
+        "required": ["id", "nome", "unidade", "periodo"],
+        "properties": {
+          "id": { "type": "string" },
+          "nome": { "type": "string" },
+          "aliases": { "type": "array", "items": { "type": "string" } },
+          "unidade": { "type": "string" },
+          "periodo": { "type": "string" },
+          "fonte_id": { "type": "string", "description": "Omitido: usa a fonte principal." },
+          "locale": { "type": "string", "enum": ["pt-BR", "en-US"] },
+          "derivacao": {
+            "type": "object",
+            "required": ["tipo", "numerador_id", "denominador_id"],
+            "properties": {
+              "tipo": { "type": "string", "enum": ["razao_percentual"] },
+              "numerador_id": { "type": "string" },
+              "denominador_id": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "fatos": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "required": ["id", "label"],
+        "properties": {
+          "id": { "type": "string", "description": "ID canônico do fato territorial, Ex: 'AP' ou código IBGE textual; a junção valida namespace, granularidade e aliases." },
+          "label": { "type": "string", "description": "Nome exibido, Ex: 'Amapa'" },
+          "codigo_ibge": { "type": "string", "description": "Código territorial canônico; deve concordar com id quando ambos forem usados." },
+          "codarea": { "type": "string" },
+          "codigo": { "type": "string" },
+          "territory_code": { "type": "string" },
+          "territory_id": { "type": "string" },
+          "namespace": { "type": "string" },
+          "granularity": { "type": "string" },
+          "nome": { "type": "string" },
+          "sigla": { "type": "string" },
+          "value": { "type": "number" },
+          "value_formatado": { "type": "string", "description": "Como mostrar na tela. Ex: '28,1%'. Derivado, nao escrito a mao." },
+          "valores": {
+            "type": "object",
+            "description": "Valores numéricos indexados pelos IDs de facts.indicadores.",
+            "additionalProperties": { "type": "number" }
+          },
+          "rank": { "type": "integer", "description": "1 = maior valor" },
+          "grupo": { "type": "string", "description": "Agrupamento opcional (Ex: 'regiao', 'faixa etaria')" },
+          "secundario": { "type": "number", "description": "Segundo indicador para correlacao (Ex: taxa bruta)" },
+          "secundario_label": { "type": "string" }
+        },
+        "anyOf": [
+          { "required": ["value"] },
+          { "required": ["valores"], "properties": { "valores": { "minProperties": 1 } } }
+        ]
+      }
+    },
+    "comparacoes": {
+      "type": "array",
+      "description": "Pares calculados deterministicamente. O agente de pauta usa ISTO, nao os numeros crus.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": ["correlacao_fraca", "inversao_de_rank", "outlier", "max_min", "cluster"],
+            "description": "Inversao de rank: duas entidades em posicoes opostas em dois indicadores - o tipo de gancho mais forte."
+          },
+          "a": { "type": "string", "description": "id do fato A" },
+          "b": { "type": "string", "description": "id do fato B" },
+          "valor": { "type": "number", "description": "Coeficiente ou medida. Ex: -0.05" },
+          "descricao": { "type": "string", "description": "Frase pronta, em portugues, sem numero inventado" }
+        }
+      }
+    }
+  }
+}

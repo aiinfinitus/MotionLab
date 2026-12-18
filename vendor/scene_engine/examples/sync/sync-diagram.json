@@ -1,0 +1,109 @@
+{
+  "format": "ASMNarrationSyncPlan",
+  "version": 1,
+  "scene_id": "c08_annotated",
+  "narration_sha256": "27cd09e539714d9b9a3ecb3770af9c71b5d5f0defb37501d6ee728623ccfc9a4",
+  "tail_hold_ms": 400,
+  "bindings": [
+    {
+      "segment_id": "beat-001",
+      "actions": [
+        {
+          "target": "obj__focal",
+          "effect": "fade_up",
+          "mode": "intro"
+        },
+        {
+          "target": "title",
+          "effect": "fade_in",
+          "mode": "intro"
+        },
+        {
+          "target": "obj_il0",
+          "effect": "fade_in",
+          "mode": "intro"
+        },
+        {
+          "target": "obj_il1",
+          "effect": "fade_in",
+          "mode": "intro"
+        }
+      ]
+    },
+    {
+      "segment_id": "beat-002",
+      "actions": [
+        {
+          "target": "obj_l0",
+          "effect": "draw",
+          "mode": "full_segment"
+        },
+        {
+          "target": "obj_c0",
+          "effect": "fade_in",
+          "mode": "outro"
+        }
+      ]
+    },
+    {
+      "segment_id": "beat-003",
+      "actions": [
+        {
+          "target": "obj_l1",
+          "effect": "draw",
+          "mode": "full_segment"
+        },
+        {
+          "target": "obj_c1",
+          "effect": "fade_in",
+          "mode": "outro"
+        }
+      ]
+    },
+    {
+      "segment_id": "beat-004",
+      "actions": [
+        {
+          "target": "obj_l2",
+          "effect": "draw",
+          "mode": "full_segment"
+        },
+        {
+          "target": "obj_c2",
+          "effect": "fade_in",
+          "mode": "outro"
+        }
+      ]
+    },
+    {
+      "segment_id": "beat-005",
+      "actions": [
+        {
+          "target": "obj_l3",
+          "effect": "draw",
+          "mode": "full_segment"
+        },
+        {
+          "target": "obj_c3",
+          "effect": "fade_in",
+          "mode": "outro"
+        }
+      ]
+    },
+    {
+      "segment_id": "beat-006",
+      "actions": [
+        {
+          "target": "obj_l4",
+          "effect": "draw",
+          "mode": "full_segment"
+        },
+        {
+          "target": "obj_c4",
+          "effect": "fade_in",
+          "mode": "outro"
+        }
+      ]
+    }
+  ]
+}

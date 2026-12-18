@@ -1,0 +1,139 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://kinetostory/schemas/storyboard.schema.json",
+  "title": "{f}.json",
+  "description": "Contrato entre os agentes e o motor de render. Formato-agnostico: o mesmo storyboard gera 9:16 e 16:9.",
+  "type": "object",
+  "required": ["formato", "beats", "cta", "credito"],
+  "properties": {
+    "formato": { "type": "string", "enum": ["9:16", "16:9"], "description": "Alvo. O mesmo beat list serve aos dois." },
+    "duracao_total": { "type": "number", "description": "Estimativa da soma dos beats. Em modo com áudio, a duração real é recalculada com FFprobe." },
+    "referencias_numericas": {
+      "type": "array",
+      "description": "Evidência explícita para cada número publicado. Alvos usam caminhos JSON, por exemplo beats[0].naracao, beats[0].numero ou titulo. Anos temporais são verificados separadamente pelos metadados.",
+      "items": {
+        "type": "object",
+        "required": ["alvo", "fact_id", "indicador_id"],
+        "properties": {
+          "alvo": { "type": "string" },
+          "token": { "type": "string", "description": "Token numérico exato no campo textual. Omitido para valores numéricos estruturados." },
+          "fact_id": { "type": "string" },
+          "indicador_id": { "type": "string" },
+          "locale": { "type": "string", "enum": ["pt-BR", "en-US"] }
+        },
+        "additionalProperties": false
+      }
+    },
+    "beats": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "required": ["id", "tipo", "duracao", "naracao"],
+        "properties": {
+          "id": { "type": "integer", "minimum": 1 },
+          "tipo": {
+            "type": "string",
+            "enum": ["mapa", "numero", "grafico", "texto", "foto"],
+            "description": "mapa = coroplético com foco; numero = cifra grande; grafico = barras/linha; texto = cartela; foto = imagem real"
+          },
+          "duracao": { "type": "number", "minimum": 0.5, "description": "Duração estimada em segundos. Em modo com áudio, a duração medida pelo FFprobe define a linha do tempo." },
+          "audio": {
+            "type": "object",
+            "description": "Áudio local deste beat. arquivo é relativo ao diretório do storyboard; apenas WAV e MP3 são aceitos. A síntese acontece antes do renderer e utiliza somente modelos locais verificados.",
+            "required": ["arquivo"],
+            "properties": {
+              "arquivo": { "type": "string", "minLength": 1, "description": "Caminho relativo a um arquivo WAV ou MP3 local." },
+              "legenda_modo": {
+            "type": "string",
+            "enum": ["palavras", "beat", "karaoke"],
+            "description": "palavras exige tempos fiéis fornecidos. beat exibe naracao original pelo intervalo medido do áudio. karaoke exige alinhamento ASR local, hashes de áudio/texto/timings verificados e palavras[] com fragmentos originais e intervalos medidos. Ausente mantém o contrato legado estrito de palavras[]."
+          },
+          "provedor": { "type": "string", "description": "Identificador do provedor que gerou o áudio, quando aplicável." },
+          "voz": { "type": "string", "description": "Voz selecionada, quando aplicável." },
+          "idioma": { "type": "string", "description": "Idioma do TTS, quando aplicável." },
+          "velocidade": { "type": "number", "minimum": 0.8, "maximum": 1.2 },
+          "modelo": { "type": "string" },
+          "modelo_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "pacote_vozes_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "arquivo_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "duracao_segundos": { "type": "number", "exclusiveMinimum": 0 },
+          "sample_rate": { "type": "integer", "minimum": 1 },
+          "alinhamento": {
+            "type": "object",
+            "description": "Proveniência e hashes do alinhamento local; obrigatório em runtime para legenda_modo=karaoke.",
+            "required": ["audio_sha256", "texto_sha256", "timings_sha256", "relatorio_sha256", "relatorio", "modelo", "modelo_revisao"],
+            "properties": {
+              "audio_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+              "texto_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+              "timings_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+              "relatorio_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+              "relatorio": { "type": "string", "pattern": "^alignment/beat-[0-9]{3}\\.json$" },
+              "modelo": { "type": "string" },
+              "modelo_revisao": { "type": "string" }
+            },
+            "additionalProperties": false
+          }
+            },
+            "additionalProperties": false
+          },
+          "foco": { "type": "string", "description": "id da entidade em foco (Ex: 'AP'). Usado para zoom e destaque." },
+          "zoom": { "type": "number", "description": "Fator de zoom da camera. Ausente = visao geral." },
+          "suave": { "type": "boolean", "default": true, "description": "true = movimento continuo; false = corte seco" },
+          "texto_titulo": { "type": "string", "description": "Titulo grande. Max 3 palavras." },
+          "texto_subtitulo": { "type": "string", "description": "Subtitulo. Max 8 palavras." },
+          "texto_nota": { "type": "string", "description": "Linha de apoio, menor." },
+          "texto_kicker": { "type": "string", "description": "Etiqueta pequena acima do titulo. Ex: 'DADO OFICIAL'" },
+          "numero": { "type": "number", "description": "Para tipo=numero. Exige referência numérica para beats[index].numero." },
+          "numero_formatado": { "type": "string", "description": "Ex: '293.685'. O token formatado também exige referência explícita." },
+          "graficos": {
+            "type": "array",
+            "description": "Para tipo=grafico",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": { "type": "string" },
+                "value": { "type": "number", "description": "Exige referência para beats[index].graficos[index].value; a evidência deve corresponder ao label, indicador e unidade." },
+                "serie": { "type": "string" }
+              }
+            }
+          },
+          "naracao": { "type": "string", "description": "Texto falado. Todo numero aqui precisa existir em facts.json." },
+          "palavras": {
+            "type": "array",
+            "description": "Timing de palavras/fragmentos contíguos do texto original da naracao, em segundos relativos ao início do beat. Deve reconstruir fielmente naracao. Em karaoke, fragmentos podem agrupar vários tokens quando o ASR fornece apenas um span conjunto; não inventar subtempos.",
+            "items": {
+              "type": "object",
+              "required": ["t", "s", "e"],
+              "properties": {
+                "t": { "type": "string", "minLength": 1, "description": "Palavra original, preservando texto e pontuação." },
+                "s": { "type": "number", "minimum": 0, "description": "Início da palavra, em segundos desde o início do áudio do beat." },
+                "e": { "type": "number", "exclusiveMinimum": 0, "description": "Fim da palavra, em segundos desde o início do áudio do beat." }
+              },
+              "additionalProperties": false
+            }
+          }
+        }
+      }
+    },
+    "cta": {
+      "type": "object",
+      "required": ["texto"],
+      "properties": {
+        "texto": { "type": "string" },
+        "duracao": { "type": "number" }
+      }
+    },
+    "credito": {
+      "type": "object",
+      "required": ["texto"],
+      "properties": {
+        "texto": { "type": "string", "description": "Ex: 'Dados do Ministerio da Saude (SIM) + IBGE, 2024'" },
+        "duracao": { "type": "number" }
+      }
+    },
+    "titulo": { "type": "string", "description": "Titulo para YouTube/IG" },
+    "descricao": { "type": "string" },
+    "hashtags": { "type": "array", "items": { "type": "string" } }
+  }
+}

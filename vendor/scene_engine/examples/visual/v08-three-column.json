@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "scene_id": "v08_three_column",
+  "canvas": {
+    "width": 1920,
+    "height": 1080
+  },
+  "fps": 30,
+  "duration_sec": 6.0,
+  "theme": "educational_cartoon_white",
+  "background": {
+    "type": "solid",
+    "value": "#FFFFFF"
+  },
+  "layout": {
+    "type": "three_column",
+    "slots": {
+      "left": [
+        "g1"
+      ],
+      "center": [
+        "g2"
+      ],
+      "right": [
+        "g3"
+      ]
+    }
+  },
+  "elements": [
+    {
+      "id": "g1",
+      "type": "group",
+      "slot": "left",
+      "children": [
+        "g1i",
+        "g1t",
+        "g1b"
+      ],
+      "layout": "stack",
+      "gap": 16,
+      "align": "center"
+    },
+    {
+      "id": "g1i",
+      "type": "icon",
+      "asset_id": "a_shield",
+      "size": 72,
+      "color": "#27AE60"
+    },
+    {
+      "id": "g1t",
+      "type": "text",
+      "role": "subtitle",
+      "content": "Confidencialidade",
+      "align": "center"
+    },
+    {
+      "id": "g1b",
+      "type": "text",
+      "role": "body",
+      "content": "Só quem deve, acessa.",
+      "align": "center",
+      "max_lines": 3
+    },
+    {
+      "id": "g2",
+      "type": "group",
+      "slot": "center",
+      "children": [
+        "g2i",
+        "g2t",
+        "g2b"
+      ],
+      "layout": "stack",
+      "gap": 16,
+      "align": "center"
+    },
+    {
+      "id": "g2i",
+      "type": "icon",
+      "asset_id": "a_check",
+      "size": 72,
+      "color": "#2D9CDB"
+    },
+    {
+      "id": "g2t",
+      "type": "text",
+      "role": "subtitle",
+      "content": "Integridade",
+      "align": "center"
+    },
+    {
+      "id": "g2b",
+      "type": "text",
+      "role": "body",
+      "content": "Dados não são alterados sem permissão.",
+      "align": "center",
+      "max_lines": 3
+    },
+    {
+      "id": "g3",
+      "type": "group",
+      "slot": "right",
+      "children": [
+        "g3i",
+        "g3t",
+        "g3b"
+      ],
+      "layout": "stack",
+      "gap": 16,
+      "align": "center"
+    },
+    {
+      "id": "g3i",
+      "type": "icon",
+      "asset_id": "a_clock",
+      "size": 72,
+      "color": "#FF6B35"
+    },
+    {
+      "id": "g3t",
+      "type": "text",
+      "role": "subtitle",
+      "content": "Disponibilidade",
+      "align": "center"
+    },
+    {
+      "id": "g3b",
+      "type": "text",
+      "role": "body",
+      "content": "Sistemas acessíveis quando necessário.",
+      "align": "center",
+      "max_lines": 3
+    }
+  ],
+  "animations": [],
+  "assets": [
+    {
+      "asset_id": "a_shield",
+      "type": "builtin_icon",
+      "ref": "shield",
+      "mime": "image/svg+xml"
+    },
+    {
+      "asset_id": "a_check",
+      "type": "builtin_icon",
+      "ref": "check",
+      "mime": "image/svg+xml"
+    },
+    {
+      "asset_id": "a_clock",
+      "type": "builtin_icon",
+      "ref": "clock",
+      "mime": "image/svg+xml"
+    }
+  ],
+  "metadata": {}
+}

@@ -1,0 +1,32 @@
+# AnimatedSlidesMaker Desktop — Dependências
+#
+# Derivado da base WhiteboardMaker; sem servidor de licença nesta fase.
+
+# Web framework local
+flask>=3.0.0
+waitress>=3.0.0
+
+# Render de vídeo
+opencv-python>=4.8.0
+numpy>=2.0.2
+Pillow>=10.0.0
+pypdfium2>=4.30.0
+
+# TTS
+edge-tts>=6.1.0
+kokoro-onnx>=0.4.7
+onnxruntime>=1.20.1
+soundfile>=0.13.1
+# NOTA: pydub removido — incompatível com Python 3.13+ (audioop removido do stdlib)
+# Duração/inspeção de mídia via ffprobe, conversão via ffmpeg direto
+
+# Áudio/vídeo merge
+moviepy>=1.0.3
+
+# License client
+requests>=2.31.0
+cryptography>=42.0.0
+python-jose[cryptography]>=3.3.0
+
+# Utilitários
+python-dotenv>=1.0.0

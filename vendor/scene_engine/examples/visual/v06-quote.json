@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "scene_id": "v06_quote",
+  "canvas": {
+    "width": 1920,
+    "height": 1080
+  },
+  "fps": 30,
+  "duration_sec": 6.0,
+  "theme": "educational_cartoon_white",
+  "background": {
+    "type": "solid",
+    "value": "#FFFFFF"
+  },
+  "layout": {
+    "type": "quote",
+    "slots": {
+      "quote": [
+        "q1"
+      ],
+      "attribution": [
+        "a1"
+      ]
+    }
+  },
+  "elements": [
+    {
+      "id": "q1",
+      "type": "text",
+      "role": "quote",
+      "content": "A educação é a arma mais poderosa para mudar o mundo.",
+      "align": "center"
+    },
+    {
+      "id": "a1",
+      "type": "text",
+      "role": "caption",
+      "content": "— atribuição educacional",
+      "align": "center"
+    }
+  ],
+  "animations": [],
+  "assets": [],
+  "metadata": {}
+}

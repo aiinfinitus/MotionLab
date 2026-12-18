@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scene_id": "v12_diagram_callouts",
+  "canvas": { "width": 1920, "height": 1080 },
+  "fps": 30,
+  "duration_sec": 6.0,
+  "theme": "dark_tech",
+  "background": { "type": "solid", "value": "#0B1220" },
+  "layout": {
+    "type": "diagram",
+    "slots": {
+      "main": ["heart", "lv", "rv", "ao", "pulse",
+        "c_lv", "c_rv", "c_ao", "c_pulse"]
+    }
+  },
+  "elements": [
+    {
+      "id": "heart",
+      "type": "svg",
+      "viewBox": "0 0 400 400",
+      "paths": [
+        { "d": "M 200 340 C 120 280 60 220 60 140 C 60 90 100 60 140 60 C 170 60 190 75 200 95 C 210 75 230 60 260 60 C 300 60 340 90 340 140 C 340 220 280 280 200 340 Z", "fill": "#1E2B44", "stroke": "#E8EEF8", "stroke_width": 6 },
+        { "d": "M 160 140 L 240 140 L 240 230 L 160 230 Z", "fill": "#38BDF8" }
+      ]
+    },
+    { "id": "lv", "type": "text", "role": "label", "content": "Left ventricle", "align": "center" },
+    { "id": "rv", "type": "text", "role": "label", "content": "Right ventricle", "align": "center" },
+    { "id": "ao", "type": "text", "role": "label", "content": "Aorta", "align": "center" },
+    { "id": "pulse", "type": "text", "role": "label", "content": "Pulse point", "align": "center" },
+    { "id": "c_lv", "type": "connector", "from": { "element": "lv", "anchor": "right" }, "to": { "element": "heart", "anchor": "left" }, "kind": "elbow", "marker": "dot", "stroke_width": 3 },
+    { "id": "c_rv", "type": "connector", "from": { "element": "rv", "anchor": "left" }, "to": { "element": "heart", "anchor": "right" }, "kind": "elbow", "marker": "dot", "stroke_width": 3 },
+    { "id": "c_ao", "type": "connector", "from": { "element": "ao", "anchor": "bottom" }, "to": { "element": "heart", "anchor": "top" }, "kind": "straight", "marker": "arrow", "stroke_width": 3 },
+    { "id": "c_pulse", "type": "connector", "from": { "element": "pulse", "anchor": "top" }, "to": { "element": "heart", "anchor": "bottom" }, "kind": "elbow", "marker": "dot", "stroke_width": 3 }
+  ],
+  "animations": [
+    { "id": "a1", "target": "heart", "effect": "fade_in", "start_sec": 0.0, "duration_sec": 0.6 },
+    { "id": "a2", "target": "c_ao", "effect": "draw", "start_sec": 0.7, "duration_sec": 0.4 },
+    { "id": "a3", "target": "ao", "effect": "fade_in", "start_sec": 1.1, "duration_sec": 0.3 },
+    { "id": "a4", "target": "c_lv", "effect": "draw", "start_sec": 1.4, "duration_sec": 0.4 },
+    { "id": "a5", "target": "lv", "effect": "fade_in", "start_sec": 1.8, "duration_sec": 0.3 },
+    { "id": "a6", "target": "c_rv", "effect": "draw", "start_sec": 2.1, "duration_sec": 0.4 },
+    { "id": "a7", "target": "rv", "effect": "fade_in", "start_sec": 2.5, "duration_sec": 0.3 },
+    { "id": "a8", "target": "c_pulse", "effect": "draw", "start_sec": 2.8, "duration_sec": 0.4 },
+    { "id": "a9", "target": "pulse", "effect": "fade_in", "start_sec": 3.2, "duration_sec": 0.3 }
+  ],
+  "assets": [],
+  "metadata": { "title": "Four-lane diagram callouts" }
+}

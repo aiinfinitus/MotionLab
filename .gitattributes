@@ -1,0 +1,66 @@
+# MotionLab — proposta final F0.1-R1, NÃO aplicada ao repositório.
+# Objetivo: blobs textuais canonicalmente LF, independentemente da configuração
+# local de core.autocrlf; formatos Windows que exigem CRLF recebem exceção explícita.
+
+# Fallback: Git detecta texto/binário para extensões novas. As regras abaixo
+# cobrem todos os formatos presentes na baseline candidata.
+* text=auto
+
+# Texto fonte/documentação/configuração: canonical LF no blob e no checkout.
+*.py text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.cjs text eol=lf
+*.ts text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.svg text eol=lf
+*.txt text eol=lf
+*.csv text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.toml text eol=lf
+*.ini text eol=lf
+*.cfg text eol=lf
+*.spec text eol=lf
+*.example text eol=lf
+*.lock text eol=lf
+*.sh text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf
+/vendor/asm_shell/VERSION text eol=lf
+/vendor/kinetostory/scripts text eol=lf
+
+# Formatos Windows que tradicionalmente exigem CRLF no checkout.
+# O blob permanece LF; a conversão para CRLF acontece somente no working tree.
+*.bat text eol=crlf
+*.iss text eol=crlf
+
+# Patches/diffs podem carregar diferenças de line ending significativas;
+# preservar bytes exatamente se algum for versionado futuramente.
+*.diff -text
+
+# Binários: nunca normalizar.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.gif binary
+*.pdf binary
+*.mp4 binary
+*.mov binary
+*.mp3 binary
+*.wav binary
+*.ogg binary
+*.woff binary
+*.woff2 binary
+*.zip binary
+*.exe binary
+*.dll binary
+*.msi binary
+*.onnx binary
+*.gguf binary
+*.bin binary
+*.pyc binary

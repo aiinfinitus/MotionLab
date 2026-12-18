@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "scene_id": "v05_timeline",
+  "canvas": {
+    "width": 1920,
+    "height": 1080
+  },
+  "fps": 30,
+  "duration_sec": 6.0,
+  "theme": "educational_cartoon_white",
+  "background": {
+    "type": "solid",
+    "value": "#FFFFFF"
+  },
+  "layout": {
+    "type": "timeline",
+    "slots": {
+      "title": [
+        "t1"
+      ],
+      "events": [
+        "e1",
+        "e2",
+        "e3",
+        "e4"
+      ]
+    }
+  },
+  "elements": [
+    {
+      "id": "t1",
+      "type": "text",
+      "role": "title",
+      "content": "Linha do tempo da internet",
+      "align": "center"
+    },
+    {
+      "id": "e1",
+      "type": "text",
+      "role": "label",
+      "content": "1969\nARPANET",
+      "align": "center"
+    },
+    {
+      "id": "e2",
+      "type": "text",
+      "role": "label",
+      "content": "1983\nTCP/IP",
+      "align": "center"
+    },
+    {
+      "id": "e3",
+      "type": "text",
+      "role": "label",
+      "content": "1991\nWeb pública",
+      "align": "center"
+    },
+    {
+      "id": "e4",
+      "type": "text",
+      "role": "label",
+      "content": "2007\nMobile",
+      "align": "center"
+    }
+  ],
+  "animations": [],
+  "assets": [],
+  "metadata": {}
+}

@@ -1,0 +1,35 @@
+{
+  "name": "asm-scene-engine",
+  "version": "0.0.1",
+  "description": "Deterministic visual scene generation from declarative SceneSpec JSON. Contract-only phase (0B): schema, types, validators.",
+  "license": "UNLICENSED",
+  "private": true,
+  "type": "module",
+  "main": "dist/src/index.js",
+  "types": "dist/src/index.d.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src tests",
+    "test": "vitest run",
+    "build": "tsc -p tsconfig.build.json",
+    "render:static": "tsx src/cli/render-static.ts",
+    "capture:frames": "tsx src/cli/capture-frames.ts",
+    "encode:video": "tsx src/cli/encode-video.ts",
+    "export:package": "tsx src/cli/export-package.ts",
+    "generate:narrated-scene": "tsx src/cli/generate-narrated-scene.ts",
+    "describe:providers": "tsx src/cli/describe-providers.ts"
+  },
+  "dependencies": {
+    "ajv": "^8.17.1",
+    "playwright": "^1.63.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.13.0",
+    "@types/node": "^22.7.5",
+    "eslint": "^9.13.0",
+    "tsx": "^4.19.1",
+    "typescript": "^5.6.3",
+    "typescript-eslint": "^8.11.0",
+    "vitest": "^2.1.3"
+  }
+}

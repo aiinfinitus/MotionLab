@@ -1,0 +1,523 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://asm-scene-engine.local/schemas/scene-spec-v1.schema.json",
+  "title": "SceneSpec v1",
+  "description": "Declarative, deterministic, versioned contract for a single animated visual scene consumed by ASM Scene Engine. Strict keys: unknown properties are rejected.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "scene_id",
+    "canvas",
+    "fps",
+    "duration_sec",
+    "theme",
+    "background",
+    "layout",
+    "elements",
+    "animations",
+    "assets",
+    "metadata"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "scene_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9_.-]+$"
+    },
+    "canvas": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width", "height"],
+      "properties": {
+        "width": { "type": "integer", "minimum": 320, "maximum": 3840 },
+        "height": { "type": "integer", "minimum": 240, "maximum": 2160 }
+      }
+    },
+    "fps": { "enum": [24, 25, 30, 50, 60] },
+    "duration_sec": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 120
+    },
+    "theme": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[A-Za-z0-9_-]+$" },
+    "theme_overrides": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "palette": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "background": { "$ref": "#/$defs/color" },
+            "ink": { "$ref": "#/$defs/color" },
+            "accent1": { "$ref": "#/$defs/color" },
+            "accent2": { "$ref": "#/$defs/color" },
+            "accent3": { "$ref": "#/$defs/color" },
+            "muted": { "$ref": "#/$defs/color" },
+            "surface": { "$ref": "#/$defs/color" }
+          }
+        },
+        "fonts": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "title": { "$ref": "#/$defs/fontOverride" },
+            "subtitle": { "$ref": "#/$defs/fontOverride" },
+            "body": { "$ref": "#/$defs/fontOverride" },
+            "caption": { "$ref": "#/$defs/fontOverride" },
+            "label": { "$ref": "#/$defs/fontOverride" },
+            "quote": { "$ref": "#/$defs/fontOverride" },
+            "number": { "$ref": "#/$defs/fontOverride" }
+          }
+        }
+      }
+    },
+    "background": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "value"],
+      "properties": {
+        "type": { "const": "solid" },
+        "value": { "$ref": "#/$defs/color" }
+      }
+    },
+    "layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "slots"],
+      "properties": {
+        "type": {
+          "enum": [
+            "title_center",
+            "title_visual",
+            "split",
+            "comparison",
+            "timeline",
+            "process",
+            "statistic",
+            "quote",
+            "diagram",
+            "image_focus",
+            "three_column"
+          ]
+        },
+        "slots": {
+          "type": "object",
+          "propertyNames": { "pattern": "^[a-z0-9_]+$", "maxLength": 32 },
+          "additionalProperties": {
+            "type": "array",
+            "items": { "$ref": "#/$defs/id" },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "bottom_reserve_px": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2160
+        }
+      }
+    },
+    "elements": {
+      "type": "array",
+      "maxItems": 100,
+      "items": { "$ref": "#/$defs/element" }
+    },
+    "animations": {
+      "type": "array",
+      "maxItems": 200,
+      "items": { "$ref": "#/$defs/animation" }
+    },
+    "assets": {
+      "type": "array",
+      "maxItems": 100,
+      "items": { "$ref": "#/$defs/assetRef" }
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string", "maxLength": 64 },
+          "maxItems": 32
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9_.-]+$"
+    },
+    "color": {
+      "type": "string",
+      "pattern": "^(#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})|transparent)$"
+    },
+    "anchor": { "enum": ["top", "bottom", "left", "right", "center", "auto"] },
+    "fontOverride": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["size_scale"],
+      "properties": {
+        "size_scale": { "type": "number", "exclusiveMinimum": 0, "maximum": 4 }
+      }
+    },
+    "endpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["element", "anchor"],
+      "properties": {
+        "element": { "$ref": "#/$defs/id" },
+        "anchor": { "$ref": "#/$defs/anchor" }
+      }
+    },
+    "elementBase": {
+      "type": "object",
+      "required": ["id", "type"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "type": {},
+        "slot": { "type": "string", "pattern": "^[a-z0-9_]+$", "maxLength": 32 },
+        "z_index": { "type": "integer", "minimum": -1000, "maximum": 1000 },
+        "visibility": { "enum": ["visible", "hidden"] },
+        "position": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["mode"],
+              "properties": { "mode": { "const": "slot" } }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["mode", "x", "y"],
+              "properties": {
+                "mode": { "const": "relative" },
+                "x": { "type": "number", "minimum": 0, "maximum": 1 },
+                "y": { "type": "number", "minimum": 0, "maximum": 1 }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["mode", "x", "y"],
+              "properties": {
+                "mode": { "const": "absolute" },
+                "x": { "type": "number", "minimum": 0 },
+                "y": { "type": "number", "minimum": 0 }
+              }
+            }
+          ]
+        },
+        "style": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "opacity": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        }
+      }
+    },
+    "element": {
+      "anyOf": [
+        { "$ref": "#/$defs/textElement" },
+        { "$ref": "#/$defs/imageElement" },
+        { "$ref": "#/$defs/shapeElement" },
+        { "$ref": "#/$defs/svgElement" },
+        { "$ref": "#/$defs/iconElement" },
+        { "$ref": "#/$defs/connectorElement" },
+        { "$ref": "#/$defs/chartElement" },
+        { "$ref": "#/$defs/groupElement" }
+      ]
+    },
+    "textElement": {
+      "type": "object",
+      "unevaluatedProperties": false,
+      "allOf": [
+        { "$ref": "#/$defs/elementBase" },
+        {
+          "type": "object",
+          "required": ["content", "role"],
+          "properties": {
+            "type": { "const": "text" },
+            "content": { "type": "string", "maxLength": 2000 },
+            "role": {
+              "enum": ["title", "subtitle", "body", "caption", "label", "quote", "number"]
+            },
+            "fit": { "enum": ["shrink", "ellipsis", "error"] },
+            "font_family": { "type": "string", "maxLength": 64 },
+            "font_size": { "type": "number", "exclusiveMinimum": 0, "maximum": 512 },
+            "font_weight": { "enum": [400, 500, 600, 700, 800, 900] },
+            "line_height": { "type": "number", "exclusiveMinimum": 0, "maximum": 10 },
+            "align": { "enum": ["left", "center", "right"] },
+            "color": { "$ref": "#/$defs/color" },
+            "max_lines": { "type": "integer", "minimum": 1, "maximum": 20 }
+          }
+        }
+      ]
+    },
+    "imageElement": {
+      "type": "object",
+      "unevaluatedProperties": false,
+      "allOf": [
+        { "$ref": "#/$defs/elementBase" },
+        {
+          "type": "object",
+          "required": ["asset_id", "fit"],
+          "properties": {
+            "type": { "const": "image" },
+            "asset_id": { "$ref": "#/$defs/id" },
+            "fit": { "enum": ["contain", "cover"] },
+            "crop": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["x", "y", "width", "height"],
+              "properties": {
+                "x": { "type": "number", "minimum": 0, "maximum": 1 },
+                "y": { "type": "number", "minimum": 0, "maximum": 1 },
+                "width": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+                "height": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }
+              }
+            },
+            "mask": { "enum": ["none", "circle", "rounded"] },
+            "border_radius": { "type": "number", "minimum": 0, "maximum": 256 },
+            "opacity": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        }
+      ]
+    },
+    "shapeElement": {
+      "type": "object",
+      "unevaluatedProperties": false,
+      "allOf": [
+        { "$ref": "#/$defs/elementBase" },
+        {
+          "type": "object",
+          "required": ["shape"],
+          "properties": {
+            "type": { "const": "shape" },
+            "shape": { "enum": ["rect", "rounded_rect", "circle", "ellipse", "line"] },
+            "fill": { "$ref": "#/$defs/color" },
+            "stroke": { "$ref": "#/$defs/color" },
+            "stroke_width": { "type": "number", "minimum": 0, "maximum": 64 }
+          }
+        }
+      ]
+    },
+    "svgElement": {
+      "type": "object",
+      "unevaluatedProperties": false,
+      "allOf": [
+        { "$ref": "#/$defs/elementBase" },
+        {
+          "type": "object",
+          "required": ["viewBox", "paths"],
+          "properties": {
+            "type": { "const": "svg" },
+            "viewBox": {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "^-?\\d+(\\.\\d+)? -?\\d+(\\.\\d+)? \\d+(\\.\\d+)? \\d+(\\.\\d+)?$"
+            },
+            "paths": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 100,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["d"],
+                "properties": {
+                  "d": { "type": "string", "minLength": 1, "maxLength": 10000 },
+                  "fill": { "$ref": "#/$defs/color" },
+                  "stroke": { "$ref": "#/$defs/color" },
+                  "stroke_width": { "type": "number", "minimum": 0, "maximum": 64 }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "iconElement": {
+      "type": "object",
+      "unevaluatedProperties": false,
+      "allOf": [
+        { "$ref": "#/$defs/elementBase" },
+        {
+          "type": "object",
+          "required": ["asset_id"],
+          "properties": {
+            "type": { "const": "icon" },
+            "asset_id": { "$ref": "#/$defs/id" },
+            "size": { "type": "number", "exclusiveMinimum": 0, "maximum": 1024 },
+            "color": { "$ref": "#/$defs/color" }
+          }
+        }
+      ]
+    },
+    "connectorElement": {
+      "type": "object",
+      "unevaluatedProperties": false,
+      "allOf": [
+        { "$ref": "#/$defs/elementBase" },
+        {
+          "type": "object",
+          "required": ["from", "to"],
+          "properties": {
+            "type": { "enum": ["arrow", "connector"] },
+            "from": { "$ref": "#/$defs/endpoint" },
+            "to": { "$ref": "#/$defs/endpoint" },
+            "kind": { "enum": ["straight", "elbow", "curve"] },
+            "marker": { "enum": ["arrow", "dot", "none"] },
+            "stroke": { "$ref": "#/$defs/color" },
+            "stroke_width": { "type": "number", "minimum": 0, "maximum": 64 }
+          }
+        }
+      ]
+    },
+    "chartElement": {
+      "type": "object",
+      "unevaluatedProperties": false,
+      "allOf": [
+        { "$ref": "#/$defs/elementBase" },
+        {
+          "type": "object",
+          "required": ["chart", "labels", "series"],
+          "properties": {
+            "type": { "const": "chart" },
+            "chart": { "enum": ["bar", "line", "donut", "progress", "big_number"] },
+            "labels": {
+              "type": "array",
+              "items": { "type": "string", "maxLength": 64 },
+              "maxItems": 64
+            },
+            "series": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["name", "values"],
+                "properties": {
+                  "name": { "type": "string", "maxLength": 64 },
+                  "values": {
+                    "type": "array",
+                    "items": { "type": "number" },
+                    "minItems": 1,
+                    "maxItems": 64
+                  }
+                }
+              }
+            },
+            "axis": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "x_label": { "type": "string", "maxLength": 64 },
+                "y_label": { "type": "string", "maxLength": 64 }
+              }
+            },
+            "legend": { "type": "boolean" },
+            "format": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "decimals": { "type": "integer", "minimum": 0, "maximum": 6 },
+                "prefix": { "type": "string", "maxLength": 8 },
+                "suffix": { "type": "string", "maxLength": 8 }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "groupElement": {
+      "type": "object",
+      "unevaluatedProperties": false,
+      "allOf": [
+        { "$ref": "#/$defs/elementBase" },
+        {
+          "type": "object",
+          "required": ["children"],
+          "properties": {
+            "type": { "const": "group" },
+            "children": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/id" },
+              "minItems": 1,
+              "maxItems": 100
+            },
+            "layout": { "enum": ["stack", "hstack", "free"] },
+            "gap": { "type": "number", "minimum": 0, "maximum": 512 },
+            "padding": { "type": "number", "minimum": 0, "maximum": 512 },
+            "align": { "enum": ["start", "center", "end", "stretch"] }
+          }
+        }
+      ]
+    },
+    "animation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "target", "effect", "start_sec", "duration_sec"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "target": { "$ref": "#/$defs/id" },
+        "effect": {
+          "enum": [
+            "fade_in", "fade_out", "fade_up", "fade_down",
+            "slide_left", "slide_right", "scale_in", "scale_out",
+            "draw", "reveal", "typewriter", "count_up", "path_motion"
+          ]
+        },
+        "start_sec": { "type": "number", "minimum": 0 },
+        "duration_sec": { "type": "number", "exclusiveMinimum": 0 },
+        "easing": {
+          "enum": ["linear", "ease", "ease_in", "ease_out", "ease_in_out"]
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "distance_px": { "type": "number", "minimum": 0, "maximum": 2048 },
+            "scale_from": { "type": "number", "exclusiveMinimum": 0, "maximum": 10 },
+            "direction": { "enum": ["forward", "reverse", "left", "right", "up", "down"] },
+            "from": { "type": "number" },
+            "to": { "type": "number" },
+            "decimals": { "type": "integer", "minimum": 0, "maximum": 6 },
+            "prefix": { "type": "string", "maxLength": 8 },
+            "suffix": { "type": "string", "maxLength": 8 },
+            "d": { "type": "string", "minLength": 1, "maxLength": 10000 },
+            "rotate": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "assetRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["asset_id", "type", "ref", "mime"],
+      "properties": {
+        "asset_id": { "$ref": "#/$defs/id" },
+        "type": {
+          "enum": ["local_file", "generated_image", "generated_svg", "builtin_icon"]
+        },
+        "ref": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "mime": {
+          "enum": ["image/png", "image/jpeg", "image/webp", "image/svg+xml"]
+        },
+        "sha256": { "type": "string", "pattern": "^[0-9A-Fa-f]{64}$" }
+      }
+    }
+  }
+}

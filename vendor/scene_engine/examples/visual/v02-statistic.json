@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "scene_id": "v02_statistic",
+  "canvas": {
+    "width": 1920,
+    "height": 1080
+  },
+  "fps": 30,
+  "duration_sec": 6.0,
+  "theme": "educational_cartoon_white",
+  "background": {
+    "type": "solid",
+    "value": "#FFFFFF"
+  },
+  "layout": {
+    "type": "statistic",
+    "slots": {
+      "stat": [
+        "c1"
+      ],
+      "label": [
+        "l1",
+        "i1"
+      ]
+    }
+  },
+  "elements": [
+    {
+      "id": "c1",
+      "type": "chart",
+      "chart": "big_number",
+      "labels": [
+        "dos oceanos vêm da evaporação"
+      ],
+      "series": [
+        {
+          "name": "evap",
+          "values": [
+            86
+          ]
+        }
+      ],
+      "format": {
+        "decimals": 0,
+        "suffix": "%"
+      }
+    },
+    {
+      "id": "l1",
+      "type": "text",
+      "role": "subtitle",
+      "content": "Evaporação em números",
+      "align": "center"
+    },
+    {
+      "id": "i1",
+      "type": "icon",
+      "asset_id": "a_info",
+      "size": 56,
+      "color": "#2D9CDB"
+    }
+  ],
+  "animations": [],
+  "assets": [
+    {
+      "asset_id": "a_info",
+      "type": "builtin_icon",
+      "ref": "info",
+      "mime": "image/svg+xml"
+    }
+  ],
+  "metadata": {}
+}

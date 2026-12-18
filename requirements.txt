@@ -1,0 +1,29 @@
+# MotionLab — dependencias do nucleo novo.
+#
+# REGRA: o PoC (`tools/demo_brief_to_scene.py`) roda com a STDLIB apenas.
+# Nada aqui e obrigatorio para o nucleo novo; as dependencias abaixo sao do
+# shell vendorizado (F1+),Copie de `vendor/asm_shell/requirements.txt`.
+
+# --- shell (vendor/asm_shell) ---
+flask>=3.0.0
+waitress>=3.0.0
+opencv-python>=4.8.0
+numpy>=2.0.2
+Pillow>=10.0.0
+pypdfium2>=4.30.0
+edge-tts>=6.1.0
+kokoro-onnx>=0.4.7
+onnxruntime>=1.20.1
+soundfile>=0.13.1
+moviepy>=1.0.3
+requests>=2.31.0
+cryptography>=42.0.0
+python-jose[cryptography]>=3.3.0
+python-dotenv>=1.0.0
+
+# --- opcional: alinhamento local (F3) ---
+# faster-whisper roda em CPU (small/int8); modelo baixado com hash.
+# faster-whisper>=1.0.3
+
+# --- opcional: modelo local do diretor (F2) ---
+# llama.cpp nao e dependencia Python: e um sidecar (llama-server) empacotado.

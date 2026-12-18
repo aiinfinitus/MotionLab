@@ -1,0 +1,28 @@
+{
+  "format": "ASMNarrationTiming",
+  "version": 1,
+  "scene_id": "demo-cell",
+  "duration_ms": 9000,
+  "language": "en-US",
+  "source": "manual",
+  "segments": [
+    {
+      "id": "beat-001",
+      "start_ms": 500,
+      "end_ms": 3200,
+      "text": "The cell is surrounded by a membrane."
+    },
+    {
+      "id": "beat-002",
+      "start_ms": 3600,
+      "end_ms": 6400,
+      "text": "Inside, the nucleus contains genetic material."
+    },
+    {
+      "id": "beat-003",
+      "start_ms": 7000,
+      "end_ms": 9000,
+      "text": "Other structures perform specialized functions."
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "format": "ASMNarrationTiming",
+  "version": 1,
+  "scene_id": "c08_annotated",
+  "duration_ms": 14000,
+  "language": "en-US",
+  "source": "manual",
+  "segments": [
+    {
+      "id": "beat-001",
+      "start_ms": 0,
+      "end_ms": 2200,
+      "text": "This is the main object we will examine."
+    },
+    {
+      "id": "beat-002",
+      "start_ms": 2500,
+      "end_ms": 4700,
+      "text": "The first feature connects here."
+    },
+    {
+      "id": "beat-003",
+      "start_ms": 5000,
+      "end_ms": 7200,
+      "text": "The second feature extends outward."
+    },
+    {
+      "id": "beat-004",
+      "start_ms": 7500,
+      "end_ms": 9700,
+      "text": "A third feature sits opposite."
+    },
+    {
+      "id": "beat-005",
+      "start_ms": 10000,
+      "end_ms": 12200,
+      "text": "The fourth anchors the structure."
+    },
+    {
+      "id": "beat-006",
+      "start_ms": 12500,
+      "end_ms": 14000,
+      "text": "And the fifth completes the picture."
+    }
+  ]
+}

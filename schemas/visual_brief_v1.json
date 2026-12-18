@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://motionlab.local/schemas/visual_brief_v1.json",
+  "title": "VisualBrief v1",
+  "description": "Artefato unico produzido pelo Diretor. Nenhum campo carrega codigo executavel: apenas decisoes de conteudo e layout dentro de um vocabulario fechado.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "language", "theme", "format", "scenes"],
+  "properties": {
+    "version": { "const": "1" },
+    "language": { "enum": ["pt-BR", "en-US", "es-ES"] },
+    "theme": { "enum": ["editorial-forest", "dossier", "noir"] },
+    "format": { "enum": ["16:9", "9:16", "1:1"] },
+    "title": { "type": "string", "maxLength": 120 },
+    "scenes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 24,
+      "items": { "$ref": "#/$defs/scene" }
+    }
+  },
+  "$defs": {
+    "scene": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "layout", "narration"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9_-]{1,48}$" },
+        "layout": {
+          "enum": ["title", "cards_row", "big_stat", "process", "quote", "summary", "comparison"]
+        },
+        "narration": { "type": "string", "minLength": 1, "maxLength": 900 },
+        "headline": { "type": "string", "maxLength": 90 },
+        "subhead": { "type": "string", "maxLength": 140 },
+        "blocks": {
+          "type": "array",
+          "maxItems": 8,
+          "items": { "$ref": "#/$defs/block" }
+        },
+        "steps": {
+          "type": "array",
+          "maxItems": 6,
+          "items": { "$ref": "#/$defs/step" }
+        },
+        "stat": { "$ref": "#/$defs/stat" },
+        "objects": {
+          "type": "array",
+          "maxItems": 4,
+          "items": { "$ref": "#/$defs/object_ref" }
+        },
+        "reveals": {
+          "type": "array",
+          "maxItems": 12,
+          "items": { "$ref": "#/$defs/reveal" }
+        },
+        "source_ref": { "type": "string", "maxLength": 200 }
+      }
+    },
+    "block": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9_-]{1,48}$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "meta": { "type": "string", "maxLength": 60 },
+        "index": { "type": "string", "maxLength": 6 },
+        "object": { "type": "string", "maxLength": 32 }
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9_-]{1,48}$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "meta": { "type": "string", "maxLength": 60 }
+      }
+    },
+    "stat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "label"],
+      "properties": {
+        "value": { "type": "string", "minLength": 1, "maxLength": 12 },
+        "label": { "type": "string", "minLength": 1, "maxLength": 70 },
+        "delta": { "type": "string", "maxLength": 20 }
+      }
+    },
+    "object_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9_-]{1,48}$" },
+        "kind": {
+          "enum": ["clock", "coin", "chart", "people", "scales", "document", "device", "shield", "rocket", "building", "bulb", "gear", "brain", "map"]
+        },
+        "variant": { "type": "string", "maxLength": 24 }
+      }
+    },
+    "reveal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["target", "keyword"],
+      "properties": {
+        "target": { "type": "string", "maxLength": 48 },
+        "keyword": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "intent": { "enum": ["reveal", "emphasize", "count", "highlight"] }
+      }
+    }
+  }
+}

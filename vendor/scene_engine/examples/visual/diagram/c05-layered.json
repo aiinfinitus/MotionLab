@@ -1,0 +1,404 @@
+{
+  "schema_version": 1,
+  "scene_id": "c05_layered",
+  "canvas": {
+    "width": 1920,
+    "height": 1080
+  },
+  "fps": 30,
+  "duration_sec": 6,
+  "theme": "professional_light",
+  "background": {
+    "type": "solid",
+    "value": "#FAFBFC"
+  },
+  "layout": {
+    "type": "title_visual",
+    "slots": {
+      "title": [
+        "title"
+      ],
+      "visual": [
+        "lay_n0",
+        "lay_n1",
+        "lay_n2",
+        "lay_n3",
+        "lay_br"
+      ]
+    }
+  },
+  "elements": [
+    {
+      "id": "title",
+      "type": "text",
+      "role": "title",
+      "content": "Abstraction Layers",
+      "align": "center"
+    },
+    {
+      "id": "lay_n0__body",
+      "type": "svg",
+      "viewBox": "0 0 1508 152",
+      "paths": [
+        {
+          "d": "M 10 0 L 1495 0 Q 1505 0 1505 10 L 1505 139 Q 1505 149 1495 149 L 10 149 Q 0 149 0 139 L 0 10 Q 0 0 10 0 Z",
+          "fill": "#F1F5F9",
+          "stroke": "#CBD5E1",
+          "stroke_width": 3
+        }
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "lay_n0__icon",
+      "type": "icon",
+      "asset_id": "folder",
+      "size": 52,
+      "color": "#1F2937",
+      "position": {
+        "mode": "absolute",
+        "x": 728,
+        "y": 30
+      }
+    },
+    {
+      "id": "lay_n0__label",
+      "type": "text",
+      "role": "label",
+      "content": "Application",
+      "font_size": 36,
+      "align": "center",
+      "position": {
+        "mode": "absolute",
+        "x": 643,
+        "y": 85
+      },
+      "font_weight": 600,
+      "color": "#1F2937",
+      "max_lines": 2
+    },
+    {
+      "id": "lay_n0",
+      "type": "group",
+      "layout": "free",
+      "children": [
+        "lay_n0__body",
+        "lay_n0__icon",
+        "lay_n0__label"
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 96,
+        "y": 317
+      },
+      "z_index": 0
+    },
+    {
+      "id": "lay_n1__body",
+      "type": "svg",
+      "viewBox": "0 0 1508 152",
+      "paths": [
+        {
+          "d": "M 10 0 L 1495 0 Q 1505 0 1505 10 L 1505 139 Q 1505 149 1495 149 L 10 149 Q 0 149 0 139 L 0 10 Q 0 0 10 0 Z",
+          "fill": "#F1F5F9",
+          "stroke": "#CBD5E1",
+          "stroke_width": 3
+        }
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "lay_n1__icon",
+      "type": "icon",
+      "asset_id": "gear",
+      "size": 52,
+      "color": "#1F2937",
+      "position": {
+        "mode": "absolute",
+        "x": 728,
+        "y": 30
+      }
+    },
+    {
+      "id": "lay_n1__label",
+      "type": "text",
+      "role": "label",
+      "content": "Service",
+      "font_size": 36,
+      "align": "center",
+      "position": {
+        "mode": "absolute",
+        "x": 683,
+        "y": 85
+      },
+      "font_weight": 600,
+      "color": "#1F2937",
+      "max_lines": 2
+    },
+    {
+      "id": "lay_n1",
+      "type": "group",
+      "layout": "free",
+      "children": [
+        "lay_n1__body",
+        "lay_n1__icon",
+        "lay_n1__label"
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 96,
+        "y": 489
+      },
+      "z_index": 0
+    },
+    {
+      "id": "lay_n2__body",
+      "type": "svg",
+      "viewBox": "0 0 1508 152",
+      "paths": [
+        {
+          "d": "M 10 0 L 1495 0 Q 1505 0 1505 10 L 1505 139 Q 1505 149 1495 149 L 10 149 Q 0 149 0 139 L 0 10 Q 0 0 10 0 Z",
+          "fill": "#F1F5F9",
+          "stroke": "#CBD5E1",
+          "stroke_width": 3
+        }
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "lay_n2__icon",
+      "type": "icon",
+      "asset_id": "database",
+      "size": 52,
+      "color": "#1F2937",
+      "position": {
+        "mode": "absolute",
+        "x": 728,
+        "y": 30
+      }
+    },
+    {
+      "id": "lay_n2__label",
+      "type": "text",
+      "role": "label",
+      "content": "Data",
+      "font_size": 36,
+      "align": "center",
+      "position": {
+        "mode": "absolute",
+        "x": 714,
+        "y": 85
+      },
+      "font_weight": 600,
+      "color": "#1F2937",
+      "max_lines": 2
+    },
+    {
+      "id": "lay_n2",
+      "type": "group",
+      "layout": "free",
+      "children": [
+        "lay_n2__body",
+        "lay_n2__icon",
+        "lay_n2__label"
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 96,
+        "y": 661
+      },
+      "z_index": 0
+    },
+    {
+      "id": "lay_n3__body",
+      "type": "svg",
+      "viewBox": "0 0 1508 152",
+      "paths": [
+        {
+          "d": "M 10 0 L 1495 0 Q 1505 0 1505 10 L 1505 139 Q 1505 149 1495 149 L 10 149 Q 0 149 0 139 L 0 10 Q 0 0 10 0 Z",
+          "fill": "#F1F5F9",
+          "stroke": "#CBD5E1",
+          "stroke_width": 3
+        }
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "lay_n3__icon",
+      "type": "icon",
+      "asset_id": "server",
+      "size": 52,
+      "color": "#1F2937",
+      "position": {
+        "mode": "absolute",
+        "x": 728,
+        "y": 30
+      }
+    },
+    {
+      "id": "lay_n3__label",
+      "type": "text",
+      "role": "label",
+      "content": "Infrastructure",
+      "font_size": 36,
+      "align": "center",
+      "position": {
+        "mode": "absolute",
+        "x": 612,
+        "y": 85
+      },
+      "font_weight": 600,
+      "color": "#1F2937",
+      "max_lines": 2
+    },
+    {
+      "id": "lay_n3",
+      "type": "group",
+      "layout": "free",
+      "children": [
+        "lay_n3__body",
+        "lay_n3__icon",
+        "lay_n3__label"
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 96,
+        "y": 833
+      },
+      "z_index": 0
+    },
+    {
+      "id": "lay_br",
+      "type": "svg",
+      "viewBox": "0 0 60 668",
+      "paths": [
+        {
+          "d": "M 42 0 L 60 0 L 60 668 L 42 668",
+          "fill": "transparent",
+          "stroke": "#5B6B7E",
+          "stroke_width": 3
+        }
+      ],
+      "position": {
+        "mode": "absolute",
+        "x": 1654,
+        "y": 317
+      }
+    }
+  ],
+  "animations": [
+    {
+      "id": "an_title",
+      "target": "title",
+      "effect": "fade_in",
+      "start_sec": 0,
+      "duration_sec": 0.6,
+      "easing": "ease_out"
+    },
+    {
+      "id": "an_lay_n0",
+      "target": "lay_n0",
+      "effect": "fade_up",
+      "start_sec": 0.35,
+      "duration_sec": 0.6,
+      "easing": "ease_out",
+      "params": {
+        "distance_px": 24
+      }
+    },
+    {
+      "id": "an_lay_n1",
+      "target": "lay_n1",
+      "effect": "fade_up",
+      "start_sec": 0.5,
+      "duration_sec": 0.6,
+      "easing": "ease_out",
+      "params": {
+        "distance_px": 24
+      }
+    },
+    {
+      "id": "an_lay_n2",
+      "target": "lay_n2",
+      "effect": "fade_up",
+      "start_sec": 0.6499999999999999,
+      "duration_sec": 0.6,
+      "easing": "ease_out",
+      "params": {
+        "distance_px": 24
+      }
+    },
+    {
+      "id": "an_lay_n3",
+      "target": "lay_n3",
+      "effect": "fade_up",
+      "start_sec": 0.8,
+      "duration_sec": 0.6,
+      "easing": "ease_out",
+      "params": {
+        "distance_px": 24
+      }
+    },
+    {
+      "id": "an_lay_br",
+      "target": "lay_br",
+      "effect": "fade_up",
+      "start_sec": 0.95,
+      "duration_sec": 0.6,
+      "easing": "ease_out",
+      "params": {
+        "distance_px": 24
+      }
+    }
+  ],
+  "assets": [
+    {
+      "asset_id": "folder",
+      "type": "builtin_icon",
+      "ref": "folder",
+      "mime": "image/svg+xml"
+    },
+    {
+      "asset_id": "gear",
+      "type": "builtin_icon",
+      "ref": "gear",
+      "mime": "image/svg+xml"
+    },
+    {
+      "asset_id": "database",
+      "type": "builtin_icon",
+      "ref": "database",
+      "mime": "image/svg+xml"
+    },
+    {
+      "asset_id": "server",
+      "type": "builtin_icon",
+      "ref": "server",
+      "mime": "image/svg+xml"
+    }
+  ],
+  "metadata": {
+    "title": "Abstraction Layers",
+    "tags": [
+      "diagram",
+      "phase-7c",
+      "layered"
+    ]
+  }
+}

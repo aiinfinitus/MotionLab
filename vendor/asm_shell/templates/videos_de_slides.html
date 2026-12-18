@@ -1,0 +1,2388 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ app_name }} — Vídeos de Slides</title>
+  <style>
+    :root { --bg: #111; --panel: #1a1a1a; --text: #eee; --accent: #4caf50; --danger: #f44336; --warn: #ff9800; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+    header { background: #222; padding: 1rem 1.5rem; display: flex; align-items: center; justify-content: space-between; }
+    header a { color: #9cf; text-decoration: none; }
+    main { max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+    h1 { margin: 1rem 0; font-size: 1.5rem; }
+    .panel { background: var(--panel); border-radius: 8px; padding: 1.25rem; margin-bottom: 1.5rem; }
+    label { display: block; margin: 0.75rem 0 0.25rem; font-weight: 600; }
+    input[type="file"], textarea, select { width: 100%; padding: 0.6rem; border-radius: 4px; border: 1px solid #444; background: #222; color: var(--text); }
+    textarea { min-height: 80px; resize: vertical; }
+    .scene { border: 1px solid #333; border-radius: 6px; padding: 1rem; margin-bottom: 1rem; }
+    .scene-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+    .scene-title { font-weight: 600; }
+    .audio-source { margin: 0.5rem 0; display: flex; gap: 1rem; align-items: center; }
+    .audio-source label { display: inline; margin: 0; font-weight: normal; }
+    .audio-file-name { font-size: 0.9rem; color: #aaa; margin-top: 0.25rem; }
+    .actions { display: flex; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap; }
+    button { padding: 0.65rem 1.1rem; border: none; border-radius: 4px; cursor: pointer; font-weight: 600; }
+    .primary { background: var(--accent); color: #000; }
+    .secondary { background: #444; color: #fff; }
+    .danger { background: var(--danger); color: #fff; }
+    .warn { color: var(--warn); }
+    #progressBar { width: 100%; height: 20px; background: #333; border-radius: 4px; overflow: hidden; display: none; margin-top: 1rem; }
+    #progressBar > div { height: 100%; width: 0%; background: var(--accent); transition: width 0.2s; }
+    .status { margin-top: 0.75rem; font-weight: 600; }
+    .error { color: var(--danger); }
+    .success { color: var(--accent); }
+    .hidden { display: none; }
+    .project-bar { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+    .project-bar .proj-name { font-weight: 600; }
+    .project-bar .dirty-mark { color: var(--warn); font-weight: 700; }
+    .project-bar button { padding: 0.4rem 0.8rem; font-size: 0.85rem; }
+    .missing-badge { color: var(--warn); font-size: 0.85rem; display: block; margin-top: 0.35rem; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; z-index: 100; }
+    .modal-overlay.hidden { display: none; }
+    .modal { background: var(--panel); border-radius: 8px; padding: 1.5rem; max-width: 480px; width: 90%; }
+    .modal h3 { margin-top: 0; }
+    .modal .actions { justify-content: flex-end; }
+    .proj-row { display: flex; justify-content: space-between; align-items: center; padding: 0.5rem; border-bottom: 1px solid #333; }
+    .proj-row .meta { font-size: 0.8rem; color: #aaa; }
+    .scene-title-wrap { display: flex; align-items: center; }
+    .drag-handle { cursor: grab; color: #888; font-size: 1.15rem; padding-right: 0.5rem; user-select: none; }
+    .drag-handle:active { cursor: grabbing; }
+    .scene.dragging { opacity: 0.45; }
+    .scene.drag-over-before { box-shadow: 0 -3px 0 var(--accent); }
+    .scene.drag-over-after { box-shadow: 0 3px 0 var(--accent); }
+    .preview-row { display: flex; align-items: center; gap: 0.5rem; margin: 0.25rem 0 0.5rem; }
+    .preview-row button { padding: 0.35rem 0.8rem; font-size: 0.85rem; }
+    .preview-hint { font-size: 0.8rem; color: #aaa; }
+    .narr-badge { display: inline-block; background: #24401f; color: #b7e2b7; border: 1px solid #3d6b34; border-radius: 10px; padding: 0.05rem 0.55rem; font-size: 0.75rem; font-weight: 600; margin-left: 0.5rem; }
+    .narr-badge.hidden { display: none; }
+    .gen-badge { font-size: 0.8rem; color: #aaa; font-weight: normal; }
+    .gen-badge.ok { color: var(--accent); }
+    .gen-badge.off { color: var(--warn); }
+    .beat-row { display: flex; gap: 0.5rem; align-items: flex-start; margin-top: 0.4rem; }
+    .beat-id { font-size: 0.8rem; color: #888; min-width: 4.5rem; padding-top: 0.7rem; font-family: monospace; }
+    .beat-row textarea { flex: 1; min-height: 40px; }
+    .beat-row button { padding: 0.3rem 0.6rem; font-size: 0.8rem; }
+    .narr-info { font-size: 0.8rem; color: #9ccf9c; margin: 0.15rem 0 0.4rem; }
+    .video-wrap { margin: 0.35rem 0 0.6rem; }
+    .video-wrap video { width: 100%; max-width: 560px; border-radius: 6px; background: #000; display: block; }
+  </style>
+</head>
+<body>
+  <header>
+    <div><strong>{{ app_name }}</strong> <span style="color:#aaa">v{{ app_version }}</span></div>
+    <nav><a href="/home">← Início</a></nav>
+  </header>
+
+  <main>
+    <h1>Vídeos de Slides</h1>
+
+    <div class="panel">
+      <div class="project-bar">
+        <span class="proj-name">Projeto: <span id="projectName">—</span></span><span id="dirtyMark" class="dirty-mark"></span>
+        <span style="flex:1"></span>
+        <button class="secondary" id="newProjBtn">Novo</button>
+        <button class="secondary" id="openProjBtn">Abrir</button>
+        <button class="secondary" id="saveProjBtn">Salvar</button>
+        <button class="secondary" id="saveAsProjBtn">Salvar como</button>
+        <button class="secondary" id="exportProjBtn">Exportar</button>
+      </div>
+      <input type="file" id="openProjectFile" accept=".asmproj" class="hidden">
+      <input type="file" id="relinkFile" class="hidden">
+    </div>
+
+    <div class="panel">
+      <label for="videosInput">1. Selecione um ou vários MP4</label>
+      <input type="file" id="videosInput" accept=".mp4,video/mp4" multiple>
+
+      <div class="actions">
+        <button class="secondary" id="importBtn">Importar e ordenar</button>
+        <button class="secondary" id="importPackageBtn" type="button">Importar pacote de cenas</button>
+      </div>
+      <input type="file" id="scenePackageInput" webkitdirectory directory multiple class="hidden">
+    </div>
+
+    <!-- Phase 9C2 — geração de cena narrada via ASM Scene Engine.
+         O SceneSpec chega como arquivo já validado pelo engine; a UI nunca
+         edita o spec. Provider/voz vêm do boundary de descoberta. -->
+    <div class="panel" id="genPanel">
+      <div class="project-bar">
+        <strong>Gerar cena animada</strong>
+        <span class="gen-badge" id="genEngineBadge">verificando…</span>
+        <span class="preview-hint">avançado — prefira <a href="/novo-video-ia" style="color:#9cf">Novo vídeo com IA</a></span>
+        <span style="flex:1"></span>
+        <button class="secondary" id="genToggleBtn" type="button" disabled>Expandir</button>
+      </div>
+      <div id="genBody" class="hidden">
+        <label for="genSpecFile">Arquivo da cena (SceneSpec .json)</label>
+        <input type="file" id="genSpecFile" accept=".json,application/json">
+        <div class="preview-hint" id="genSpecName"></div>
+
+        <label for="genPlanFile">Plano de sincronização (.json, opcional)</label>
+        <input type="file" id="genPlanFile" accept=".json,application/json">
+        <div class="preview-hint" id="genPlanName"></div>
+
+        <label for="genTitle">Título da cena (opcional)</label>
+        <input type="text" id="genTitle" maxlength="200" style="width:100%;padding:0.6rem;border-radius:4px;border:1px solid #444;background:#222;color:var(--text)">
+
+        <label>Trechos de narração</label>
+        <div id="genBeats"></div>
+        <button class="secondary" id="genAddBeatBtn" type="button" style="margin-top:0.4rem;padding:0.4rem 0.8rem;font-size:0.85rem">+ Adicionar trecho</button>
+
+        <label for="genLanguage">Idioma da narração</label>
+        <select id="genLanguage">
+          <option value="pt-BR" selected>Português (Brasil)</option>
+          <option value="en-US">English (US)</option>
+          <option value="en-GB">English (UK)</option>
+          <option value="es">Español</option>
+          <option value="it">Italiano</option>
+        </select>
+
+        <label for="genProvider">Motor de narração</label>
+        <select id="genProvider"></select>
+        <div class="preview-hint" id="genProviderInfo"></div>
+
+        <label for="genVoice">Voz</label>
+        <select id="genVoice"></select>
+        <div class="preview-hint" id="genVoiceInfo"></div>
+
+        <label for="genLeadIn">Pausa inicial (ms)</label>
+        <input type="number" id="genLeadIn" min="0" max="60000" step="100" value="0" style="width:100%;padding:0.4rem;border-radius:4px;border:1px solid #444;background:#222;color:var(--text)">
+        <label for="genTailHold">Pausa final (ms)</label>
+        <input type="number" id="genTailHold" min="0" max="60000" step="100" value="400" style="width:100%;padding:0.4rem;border-radius:4px;border:1px solid #444;background:#222;color:var(--text)">
+
+        <div class="actions">
+          <button class="primary" id="genStartBtn" type="button" disabled>Gerar cena</button>
+          <button class="danger" id="genCancelBtn" type="button" disabled>Cancelar geração</button>
+        </div>
+        <div class="preview-hint" id="genProgress"></div>
+      </div>
+    </div>
+
+    <div class="panel" id="scenesPanel" style="display:none">
+      <h2>Cenas</h2>
+      <div id="scenesList"></div>
+
+      <label for="musicSource">Música de fundo</label>
+      <select id="musicSource">
+        <option value="none">Nenhuma</option>
+        <option value="library" disabled>Biblioteca</option>
+        <option value="imported">Importar arquivo</option>
+      </select>
+      <div id="musicLibraryControls" class="hidden">
+        <label for="musicLibraryId">Faixa</label>
+        <select id="musicLibraryId"></select>
+        <button type="button" class="secondary" id="musicPreviewBtn" style="margin-top:0.4rem">Ouvir faixa</button>
+        <div class="missing-slot" id="musicLibraryMissing"></div>
+      </div>
+      <div id="musicImportControls" class="hidden">
+        <label for="musicFileInput">Arquivo de música</label>
+        <input type="file" id="musicFileInput" accept=".mp3,.wav,.m4a,.aac,.ogg,audio/*">
+        <div class="audio-file-name" id="musicFileName"></div>
+        <div class="missing-slot" id="musicMissing"></div>
+      </div>
+      <div id="musicParams" style="opacity:0.5">
+        <label for="musicVolume">Volume: <span id="musicVolumeVal">50%</span></label>
+        <input type="range" id="musicVolume" min="0" max="100" value="50" disabled style="width:100%">
+        <label><input type="checkbox" id="musicDucking" checked disabled> Ducking automático (reduz a música durante a fala)</label>
+        <label for="musicFadeIn">Fade-in (s)</label>
+        <input type="number" id="musicFadeIn" min="0" max="10" step="0.1" value="1.0" disabled style="width:100%;padding:0.4rem;border-radius:4px;border:1px solid #444;background:#222;color:var(--text)">
+        <label for="musicFadeOut">Fade-out (s)</label>
+        <input type="number" id="musicFadeOut" min="0" max="10" step="0.1" value="2.0" disabled style="width:100%;padding:0.4rem;border-radius:4px;border:1px solid #444;background:#222;color:var(--text)">
+      </div>
+
+      <label style="margin-top:1rem"><input type="checkbox" id="normalizeNarration" checked> Normalizar volume da narração</label>
+      <label><input type="checkbox" id="trimSilence" checked> Reduzir silêncio no final</label>
+
+      <label style="margin-top:1rem"><input type="checkbox" id="subtitlesEnabled"> Legendas</label>
+      <div id="subtitleGlobalControls" style="opacity:0.5">
+        <label for="subtitlePosition">Posição</label>
+        <select id="subtitlePosition" disabled>
+          <option value="bottom">Inferior</option>
+        </select>
+        <label for="subtitleSize">Tamanho</label>
+        <select id="subtitleSize" disabled>
+          <option value="small">Pequeno</option>
+          <option value="medium" selected>Médio</option>
+          <option value="large">Grande</option>
+        </select>
+        <label><input type="checkbox" id="subtitleBackground" checked disabled> Caixa de fundo</label>
+      </div>
+
+      <div class="actions">
+        <button class="primary" id="renderBtn">Renderizar vídeo</button>
+        <button class="danger" id="cancelBtn" disabled>Cancelar</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div id="progressBar"><div></div></div>
+      <div class="status" id="status"></div>
+      <div id="downloadArea" class="hidden">
+        <a id="downloadLink" href="#" download class="secondary" style="display:inline-block; margin-top:0.5rem; text-decoration:none">Baixar vídeo final</a>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal-overlay hidden" id="unsavedModal">
+    <div class="modal">
+      <h3>Alterações não salvas</h3>
+      <p>Existem alterações não salvas no projeto atual.</p>
+      <div class="actions">
+        <button class="primary" id="unsavedSave">Salvar</button>
+        <button class="danger" id="unsavedDiscard">Descartar</button>
+        <button class="secondary" id="unsavedCancel">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay hidden" id="openModal">
+    <div class="modal">
+      <h3>Abrir projeto</h3>
+      <div id="projectList"></div>
+      <div class="actions">
+        <button class="secondary" id="openExternalBtn">Abrir arquivo externo…</button>
+        <button class="secondary" id="openModalCancel">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay hidden" id="saveAsModal">
+    <div class="modal">
+      <h3>Salvar projeto como</h3>
+      <label for="saveAsName">Nome do projeto</label>
+      <input type="text" id="saveAsName" style="width:100%;padding:0.6rem;border-radius:4px;border:1px solid #444;background:#222;color:var(--text)">
+      <div class="actions">
+        <button class="primary" id="saveAsConfirm">Salvar</button>
+        <button class="secondary" id="saveAsCancel">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const scenes = [];
+    let currentJobId = null;
+    let pollInterval = null;
+
+    // ── Estado do projeto (.asmproj) ──
+    const project = { id: null, name: '', created_at: '', updated_at: '' };
+    let projectDirty = false;
+    let projectSaved = false;   // já foi persistido em disco nesta sessão
+    let pendingAction = null;   // ação adiada pelo modal de alterações não salvas
+    let relinkTarget = null;    // {idx, field}
+    // Estado da música de fundo (bloco 'music' do .asmproj v3)
+    const musicState = {
+      source: 'none', library_id: null,
+      asset_path: null, asset_ref: null, asset_filename: '',
+      music_missing: false, expected_music_path: '',
+    };
+    let musicLibrary = [];      // faixas do manifesto do servidor
+    let musicLibraryLoaded = false; // true após a 1ª resposta do endpoint
+    let _musicAudio = null;     // player simples de preview da faixa
+    let draggedSceneId = null;  // id da cena em arrasto (DnD nativo)
+    // Preview de áudio por cena (Fase 7): um único player global.
+    let scenePreviewAudio = null;
+    let scenePreviewBlobUrl = null;
+    let activePreviewSceneId = null;   // cena tocando agora (scene.id)
+    let previewLoadingSceneId = null;  // cena gerando/carregando prévia (scene.id)
+    let previewContextVersion = 0;     // +1 a cada troca de contexto de projeto
+    let previewRequestSeq = 0;         // token monotônico por request de preview
+    let activePreviewRequest = null;   // {token, sceneId, projectId, contextVersion, controller}
+    // Preview de vídeo por cena (Fase 9C1): um único player; cena narrada
+    // sincroniza a narração importada em currentTime − lead_in.
+    let scenePreviewVideoEl = null;
+    let scenePreviewVideoUrl = null;
+    let scenePreviewNarrAudio = null;
+    let scenePreviewNarrUrl = null;
+    let activeVideoSceneId = null;       // cena com prévia de vídeo ativa
+    let videoLoadingSceneId = null;      // cena carregando prévia de vídeo
+
+    const $ = id => document.getElementById(id);
+
+    function markDirty() {
+      projectDirty = true;
+      updateProjectBar();
+    }
+
+    function updateProjectBar() {
+      $('projectName').textContent = project.name || '—';
+      $('dirtyMark').textContent = projectDirty ? ' *' : '';
+    }
+
+    async function api(url, opts) {
+      const res = await fetch(url, opts);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Erro ${res.status}`);
+      return data;
+    }
+
+    async function newProject(name) {
+      const data = await api('/api/slide-project/new', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({name: name || 'Novo Projeto'})
+      });
+      invalidateScenePreviewContext();
+      project.id = data.project.id;
+      project.name = data.project.name;
+      project.created_at = data.project.created_at;
+      project.updated_at = data.project.updated_at;
+      projectDirty = false;
+      projectSaved = false;
+      updateProjectBar();
+    }
+
+    function collectMusicBlock() {
+      return {
+        source: musicState.source,
+        library_id: musicState.source === 'library' ? (musicState.library_id || $('musicLibraryId').value || null) : null,
+        asset_path: musicState.source === 'imported' ? (musicState.asset_path || null) : null,
+        asset_ref: musicState.source === 'imported' ? (musicState.asset_ref || null) : null,
+        asset_filename: musicState.source === 'imported' ? (musicState.asset_filename || '') : '',
+        volume: parseInt($('musicVolume').value, 10) / 100.0,
+        ducking_enabled: $('musicDucking').checked,
+        fade_in_sec: parseFloat($('musicFadeIn').value) || 0,
+        fade_out_sec: parseFloat($('musicFadeOut').value) || 0,
+      };
+    }
+
+    function collectProjectPayload() {
+      // Canonicalização na borda de serialização: garante cut/0 mesmo
+      // se um evento tardio de DOM tiver poluído o modelo da última cena.
+      enforceLastSceneTransition();
+      return {
+        id: project.id,
+        name: project.name,
+        created_at: project.created_at,
+        music: collectMusicBlock(),
+        settings: {
+          normalize_narration: $('normalizeNarration').checked,
+          trim_trailing_silence: $('trimSilence').checked,
+          subtitles_enabled: $('subtitlesEnabled').checked,
+          subtitle_position: $('subtitlePosition').value,
+          subtitle_size: $('subtitleSize').value,
+          subtitle_background: $('subtitleBackground').checked,
+        },
+        scenes: scenes.map((s, idx) => {
+          const source = (document.querySelector(`input[name="audioSource_${idx}"]:checked`) || {}).value || 'tts';
+          const smode = ($(`subtitleMode_${idx}`) || {}).value || 'inherit';
+          return {
+            id: s.id,
+            order: idx + 1,
+            video_path: s.path || null,
+            video_filename: s.original_name || '',
+            playback_mode: $(`playback_${idx}`).value,
+            audio_source: source === 'import' ? 'imported' : source,
+            narration_text: source === 'tts' ? ($(`text_${idx}`).value.trim() || null) : null,
+            narration_voice: source === 'tts' ? $(`voice_${idx}`).value : null,
+            audio_path: source === 'import' ? (s.imported_audio_path || null) : null,
+            audio_filename: source === 'import' ? (s.imported_audio_name || '') : '',
+            video_ref: s.video_ref || null,
+            audio_ref: s.audio_ref || null,
+            subtitle_mode: smode,
+            subtitle_text: ($(`subtitleText_${idx}`) || {}).value || null,
+            transition_type: s.transition_type || 'cut',
+            transition_duration_sec: typeof s.transition_duration_sec === 'number' ? s.transition_duration_sec : 0.0,
+            motion_effect: s.motion_effect || 'none',
+            color_effect: s.color_effect || 'none',
+            narration: s.narration || null,
+          };
+        })
+      };
+    }
+
+    async function saveProject(forceSaveAs) {
+      if (forceSaveAs || !projectSaved) {
+        $('saveAsName').value = project.name;
+        $('saveAsModal').classList.remove('hidden');
+        return false;
+      }
+      const data = await api('/api/slide-project/save', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({project: collectProjectPayload()})
+      });
+      project.updated_at = data.updated_at;
+      projectDirty = false;
+      projectSaved = true;
+      updateProjectBar();
+      setStatus('Projeto salvo.');
+      return true;
+    }
+
+    async function confirmSaveAs() {
+      const name = $('saveAsName').value.trim();
+      if (!name) { alert('Informe um nome para o projeto.'); return false; }
+      const data = await api('/api/slide-project/save-as', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({project: collectProjectPayload(), name})
+      });
+      // O backend retorna o projeto com paths resolvidos — assets locais do
+      // projeto de origem foram copiados para o novo projeto; reaplicar para
+      // que as cenas apontem para as cópias (FASE4-PROJ-02).
+      applyProject(data.project);
+      $('saveAsModal').classList.add('hidden');
+      setStatus('Projeto salvo como ' + name + '.');
+      return true;
+    }
+
+    function applyProject(p) {
+      invalidateScenePreviewContext();
+      project.id = p.id;
+      project.name = p.name;
+      project.created_at = p.created_at;
+      project.updated_at = p.updated_at;
+      const st = p.settings || {};
+      if ('normalize_narration' in st) $('normalizeNarration').checked = !!st.normalize_narration;
+      if ('trim_trailing_silence' in st) $('trimSilence').checked = !!st.trim_trailing_silence;
+      if ('subtitles_enabled' in st) $('subtitlesEnabled').checked = !!st.subtitles_enabled;
+      if (st.subtitle_position) $('subtitlePosition').value = st.subtitle_position;
+      if (st.subtitle_size) $('subtitleSize').value = st.subtitle_size;
+      if ('subtitle_background' in st) $('subtitleBackground').checked = !!st.subtitle_background;
+      updateSubtitleGlobalControls();
+
+      // Música (bloco v3)
+      const m = p.music || {};
+      musicState.source = ['none', 'library', 'imported'].includes(m.source) ? m.source : 'none';
+      musicState.asset_path = m.asset_path || null;
+      musicState.asset_ref = m.asset_ref || null;
+      musicState.asset_filename = m.asset_filename || '';
+      musicState.music_missing = !!m.music_missing;
+      musicState.expected_music_path = m.expected_music_path || '';
+      $('musicSource').value = musicState.source;
+      // musicState.library_id é a fonte de verdade — sobrevive ao select
+      // ainda não populado pela resposta assíncrona da biblioteca.
+      musicState.library_id = musicState.source === 'library' ? (m.library_id || null) : null;
+      if (musicState.library_id) {
+        $('musicLibraryId').value = musicState.library_id;
+      }
+      $('musicVolume').value = Math.round((typeof m.volume === 'number' ? m.volume : 0.5) * 100);
+      $('musicDucking').checked = m.ducking_enabled !== false;
+      $('musicFadeIn').value = typeof m.fade_in_sec === 'number' ? m.fade_in_sec : 1.0;
+      $('musicFadeOut').value = typeof m.fade_out_sec === 'number' ? m.fade_out_sec : 2.0;
+      updateMusicControls();
+
+      scenes.length = 0;
+      (p.scenes || []).forEach(s => scenes.push({
+        id: s.id,
+        path: s.video_path,
+        original_name: s.video_filename,
+        duration_sec: null,
+        playback_mode: s.playback_mode || 'loop',
+        transition_type: s.transition_type || 'cut',
+        transition_duration_sec: typeof s.transition_duration_sec === 'number' ? s.transition_duration_sec : 0.0,
+        motion_effect: s.motion_effect || 'none',
+        color_effect: s.color_effect || 'none',
+        narration_text: s.narration_text || '',
+        narration_voice: s.narration_voice || 'pt-BR-FranciscaNeural',
+        audio_source: s.audio_source === 'imported' ? 'import' : (s.audio_source || 'tts'),
+        subtitle_mode: s.subtitle_mode || 'inherit',
+        subtitle_text: s.subtitle_text || '',
+        imported_audio_path: s.audio_path || null,
+        imported_audio_name: s.audio_filename || '',
+        imported_audio_id: null,
+        video_ref: s.video_ref || null,
+        audio_ref: s.audio_ref || null,
+        video_missing: !!s.video_missing,
+        audio_missing: !!s.audio_missing,
+        expected_video_path: s.expected_video_path || '',
+        expected_audio_path: s.expected_audio_path || '',
+        narration: s.narration || null,
+        narration_info: _narrationInfoFromBlock(s.narration),
+      }));
+      enforceLastSceneTransition();
+      renderScenes();
+      $('scenesPanel').style.display = scenes.length ? 'block' : 'none';
+      projectDirty = false;
+      projectSaved = true;
+      updateProjectBar();
+    }
+
+    function guardDirty(action) {
+      if (!projectDirty) { action(); return; }
+      pendingAction = action;
+      $('unsavedModal').classList.remove('hidden');
+    }
+
+    $('unsavedSave').addEventListener('click', async () => {
+      try {
+        const saved = await saveProject(false);
+        if (!saved) { // save-as modal aberto — ação segue após salvar
+          $('unsavedModal').classList.add('hidden');
+          return;
+        }
+        $('unsavedModal').classList.add('hidden');
+        if (pendingAction) { pendingAction(); pendingAction = null; }
+      } catch (e) { setStatus(e.message, true); }
+    });
+    $('unsavedDiscard').addEventListener('click', () => {
+      $('unsavedModal').classList.add('hidden');
+      projectDirty = false;
+      updateProjectBar();
+      if (pendingAction) { pendingAction(); pendingAction = null; }
+    });
+    $('unsavedCancel').addEventListener('click', () => {
+      $('unsavedModal').classList.add('hidden');
+      pendingAction = null;
+    });
+
+    $('newProjBtn').addEventListener('click', () => guardDirty(async () => {
+      try {
+        await newProject();
+        scenes.length = 0;
+        renderScenes();
+        $('scenesPanel').style.display = 'none';
+        setStatus('Novo projeto criado.');
+      } catch (e) { setStatus(e.message, true); }
+    }));
+
+    $('openProjBtn').addEventListener('click', () => guardDirty(async () => {
+      try {
+        const data = await api('/api/slide-project/list');
+        const list = $('projectList');
+        list.innerHTML = '';
+        if (!data.projects.length) {
+          list.innerHTML = '<p style="color:#aaa">Nenhum projeto salvo.</p>';
+        }
+        data.projects.forEach(p => {
+          const row = document.createElement('div');
+          row.className = 'proj-row';
+          // name/updated_at vêm do manifesto — entrada não confiável: textContent
+          const info = document.createElement('span');
+          info.textContent = p.name;
+          info.appendChild(document.createElement('br'));
+          const meta = document.createElement('span');
+          meta.className = 'meta';
+          meta.textContent = p.updated_at || '';
+          info.appendChild(meta);
+          row.appendChild(info);
+          const btn = document.createElement('button');
+          btn.className = 'secondary';
+          btn.textContent = 'Abrir';
+          btn.onclick = () => openManaged(p.project_id);
+          row.appendChild(btn);
+          list.appendChild(row);
+        });
+        $('openModal').classList.remove('hidden');
+      } catch (e) { setStatus(e.message, true); }
+    }));
+
+    async function openManaged(pid) {
+      try {
+        const data = await api('/api/slide-project/open', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({project_id: pid})
+        });
+        applyProject(data.project);
+        $('openModal').classList.add('hidden');
+        setStatus(data.missing_assets
+          ? `Projeto aberto — ${data.missing_assets} cena(s) com arquivo ausente.`
+          : 'Projeto aberto.');
+      } catch (e) { setStatus(e.message, true); }
+    }
+
+    $('openExternalBtn').addEventListener('click', () => $('openProjectFile').click());
+    $('openModalCancel').addEventListener('click', () => $('openModal').classList.add('hidden'));
+
+    $('openProjectFile').addEventListener('change', async () => {
+      const input = $('openProjectFile');
+      if (!input.files.length) return;
+      const fd = new FormData();
+      fd.append('project', input.files[0]);
+      try {
+        const res = await fetch('/api/slide-project/open', {method: 'POST', body: fd});
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Erro ao abrir projeto.');
+        applyProject(data.project);
+        $('openModal').classList.add('hidden');
+        projectSaved = false; // projeto externo: próximo salvar pede nome
+        updateProjectBar();
+        setStatus(data.missing_assets
+          ? `Projeto aberto — ${data.missing_assets} cena(s) com arquivo ausente.`
+          : 'Projeto aberto.');
+      } catch (e) { setStatus(e.message, true); }
+      input.value = '';
+    });
+
+    $('saveProjBtn').addEventListener('click', async () => {
+      try { await saveProject(false); } catch (e) { setStatus(e.message, true); }
+    });
+    $('saveAsProjBtn').addEventListener('click', () => {
+      $('saveAsName').value = project.name;
+      $('saveAsModal').classList.remove('hidden');
+    });
+    $('saveAsConfirm').addEventListener('click', async () => {
+      try {
+        if (await confirmSaveAs() && pendingAction) { pendingAction(); pendingAction = null; }
+      } catch (e) { setStatus(e.message, true); }
+    });
+    $('saveAsCancel').addEventListener('click', () => {
+      $('saveAsModal').classList.add('hidden');
+      pendingAction = null; // Save As adiado cancelado — não executar Novo/Abrir depois
+    });
+
+    $('exportProjBtn').addEventListener('click', () => {
+      if (!projectSaved) { alert('Salve o projeto antes de exportar.'); return; }
+      window.location = `/api/slide-project/export/${project.id}`;
+    });
+
+    $('relinkFile').addEventListener('change', async () => {
+      const input = $('relinkFile');
+      if (!input.files.length || !relinkTarget) return;
+      const {idx, field} = relinkTarget;
+      const fd = new FormData();
+      fd.append('scene_id', field === 'music' ? 'music' : scenes[idx].id);
+      fd.append('field', field);
+      fd.append('project_id', project.id || '');
+      fd.append('file', input.files[0]);
+      setStatus('Localizando arquivo...');
+      try {
+        const res = await fetch('/api/slide-project/relink', {method: 'POST', body: fd});
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Erro ao localizar arquivo.');
+        if (field === 'music') {
+          musicState.asset_path = data.path;
+          musicState.asset_filename = data.filename;
+          musicState.asset_ref = null; // ref será reconstruída no próximo save
+          musicState.music_missing = false;
+          musicState.expected_music_path = '';
+          updateMusicControls();
+          markDirty();
+          renderScenes();
+          setStatus('Música localizada e referência atualizada.');
+          relinkTarget = null;
+          input.value = '';
+          return;
+        }
+        if (field === 'video') {
+          scenes[idx].path = data.path;
+          scenes[idx].original_name = data.filename;
+          scenes[idx].video_missing = false;
+          scenes[idx].expected_video_path = '';
+        } else {
+          scenes[idx].imported_audio_path = data.path;
+          scenes[idx].imported_audio_name = data.filename;
+          scenes[idx].audio_missing = false;
+          scenes[idx].expected_audio_path = '';
+        }
+        markDirty();
+        renderScenes();
+        setStatus('Arquivo localizado e referência atualizada.');
+      } catch (e) { setStatus(e.message, true); }
+      relinkTarget = null;
+      input.value = '';
+    });
+
+    window.addEventListener('beforeunload', (e) => {
+      if (projectDirty) { e.preventDefault(); e.returnValue = ''; }
+    });
+
+    window.startRelink = (idx, field, accept) => {
+      relinkTarget = {idx, field};
+      $('relinkFile').accept = accept;
+      $('relinkFile').click();
+    };
+
+    // ── Fim do bloco de projeto ──
+
+    $('importBtn').addEventListener('click', async () => {
+      const input = $('videosInput');
+      if (!input.files.length) { alert('Selecione ao menos um MP4.'); return; }
+      const fd = new FormData();
+      for (const f of input.files) fd.append('videos', f);
+      setStatus('Importando...');
+      const res = await fetch('/api/slide-video/import', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!res.ok) { setStatus(data.error || 'Erro ao importar.', true); return; }
+      scenes.length = 0;
+      scenes.push(...data.scenes);
+      // Campos visuais v4 nascem com defaults (cenas importadas via
+      // /api/slide-video/import não trazem esses campos).
+      scenes.forEach(s => {
+        if (!s.transition_type) s.transition_type = 'cut';
+        if (typeof s.transition_duration_sec !== 'number') s.transition_duration_sec = 0.0;
+        if (!s.motion_effect) s.motion_effect = 'none';
+        if (!s.color_effect) s.color_effect = 'none';
+      });
+      enforceLastSceneTransition();
+      renderScenes();
+      $('scenesPanel').style.display = 'block';
+      markDirty();
+      setStatus(`${scenes.length} cena(s) importada(s).`);
+    });
+
+    // ── Fase 9C — AnimatedScenePackage v1 ──
+    // A UI lê o manifest apenas para selecionar os MP4s a enviar; o backend
+    // é a autoridade (reconstrói staging, valida e importa via core).
+    $('importPackageBtn').addEventListener('click', () => {
+      $('scenePackageInput').click();
+    });
+
+    let packageImporting = false;
+    $('scenePackageInput').addEventListener('change', () => {
+      const input = $('scenePackageInput');
+      const files = Array.from(input.files || []);
+      input.value = '';  // reset imediato: mesma pasta pode ser re-selecionada
+      if (!files.length) return;
+      guardDirty(() => doPackageImport(files));
+    });
+
+    const PKG_MAX_MANIFEST_BYTES = 1024 * 1024;  // espelha o core; backend é autoridade
+    async function doPackageImport(files) {
+      const btn = $('importPackageBtn');
+      const input = $('scenePackageInput');
+      if (packageImporting) return;
+      // Single-flight: trava ANTES de qualquer await — duas chamadas
+      // concorrentes não podem passar do guard.
+      packageImporting = true;
+      btn.disabled = true;
+      input.disabled = true;
+      try {
+
+        // Um único diretório raiz; remove só o primeiro segmento.
+        const roots = new Set(files.map(f =>
+          (f.webkitRelativePath || f.name).split('/')[0]));
+        if (roots.size !== 1) {
+          setStatus('Selecione um único diretório de pacote.', true);
+          return;
+        }
+        const rel = f => (f.webkitRelativePath || f.name)
+          .split('/').slice(1).join('/');
+
+        const manifest = files.find(f => rel(f) === 'manifest.json');
+        if (!manifest) {
+          setStatus('manifest.json não encontrado na raiz do pacote.', true);
+          return;
+        }
+        if (manifest.size > PKG_MAX_MANIFEST_BYTES) {
+          setStatus('manifest.json excede o limite de 1 MiB.', true);
+          return;
+        }
+        let data;
+        try { data = JSON.parse(await manifest.text()); }
+        catch (e) {
+          setStatus('manifest.json inválido.', true);
+          return;
+        }
+        const wanted = Array.isArray(data.scenes)
+          ? data.scenes.map(s => s && s.video).filter(v => typeof v === 'string')
+          : [];
+        const byRel = new Map(files.map(f => [rel(f), f]));
+        const picked = [];
+        const missing = [];
+        for (const v of wanted) {
+          const file = byRel.get(v);
+          if (file) picked.push([v, file]); else missing.push(v);
+        }
+        // Fase 9C1 — pacote v2: recursos de narração referenciados pelo
+        // manifest (narration/*.{audio,timing,attachment}) também são
+        // enviados; o backend continua sendo a autoridade de validação.
+        const extras = [];
+        const seenExtra = new Set();
+        for (const sc of (Array.isArray(data.scenes) ? data.scenes : [])) {
+          const n = sc && sc.narration;
+          if (!n || typeof n !== 'object') continue;
+          for (const k of ['audio', 'timing', 'attachment']) {
+            const p = n[k];
+            if (typeof p !== 'string' || !p || seenExtra.has(p)) continue;
+            const file = byRel.get(p);
+            if (file) { seenExtra.add(p); extras.push([p, file]); }
+            else missing.push(p);
+          }
+        }
+        if (missing.length) {
+          setStatus('Arquivos referenciados ausentes no pacote: ' +
+            missing.join(', '), true);
+          return;
+        }
+        if (!picked.length) {
+          setStatus('Pacote sem cenas válidas.', true);
+          return;
+        }
+
+        const fd = new FormData();
+        fd.append('manifest', manifest, 'manifest.json');
+        fd.append('video_count', String(picked.length));
+        picked.forEach(([relp, file], i) => {
+          fd.append(`video_${i}`, file);
+          fd.append(`video_path_${i}`, relp);
+        });
+        fd.append('extra_count', String(extras.length));
+        extras.forEach(([relp, file], i) => {
+          fd.append(`extra_${i}`, file);
+          fd.append(`extra_path_${i}`, relp);
+        });
+
+        setStatus('Importando pacote...');
+        const res = await fetch('/api/slide-video/import-scene-package',
+          { method: 'POST', body: fd });
+        const out = await res.json();
+        if (!res.ok) {
+          setStatus(out.error || 'Erro ao importar pacote.', true);
+          return;
+        }
+        scenes.length = 0;
+        scenes.push(...out.scenes);
+        scenes.forEach(s => {
+          if (!s.transition_type) s.transition_type = 'cut';
+          if (typeof s.transition_duration_sec !== 'number') s.transition_duration_sec = 0.0;
+          if (!s.motion_effect) s.motion_effect = 'none';
+          if (!s.color_effect) s.color_effect = 'none';
+          // Fase 9C1: cena narrada do pacote v2 usa a fonte 'import'
+          // apontando para o áudio de narração copiado para o projeto.
+          _applyNarratedImport(s);
+        });
+        enforceLastSceneTransition();
+        renderScenes();
+        $('scenesPanel').style.display = 'block';
+        markDirty();
+        // producer/title só chegam à UI via textContent — nunca innerHTML.
+        setStatus(out.producer
+          ? `${out.scene_count} cena(s) importada(s) (${out.producer}).`
+          : `${out.scene_count} cena(s) importada(s).`);
+      } finally {
+        packageImporting = false;
+        btn.disabled = false;
+        input.disabled = false;
+      }
+    }
+
+    // ── Phase 9C2 — geração in-app via ASM Scene Engine ──
+    // A UI envia apenas: arquivo SceneSpec, plano opcional e metadados de
+    // narração. O pacote gerado volta já importado (mesmo importer do
+    // upload manual); a mutação do projeto acontece só aqui, no append.
+    const genState = {
+      configured: false, providers: [], generating: false,
+      jobId: null, projectKey: null, poll: null, beatSeq: 0, voiceSeq: 0,
+    };
+    const genBeats = [];   // {id, text} — ids determinísticos beat-NNN
+
+    function genProjectKey() { return project.id || 'unsaved'; }
+
+    function genSetBadge(text, cls) {
+      const b = $('genEngineBadge');
+      b.textContent = text;
+      b.className = 'gen-badge ' + (cls || '');
+    }
+
+    function genProviderInfo() {
+      const p = genState.providers.find(x => x.adapter_id === $('genProvider').value);
+      if (!p) { $('genProviderInfo').textContent = ''; return; }
+      const parts = [];
+      if (p.available) {
+        parts.push('disponível');
+      } else {
+        parts.push('indisponível' + (p.reason ? ` (${p.reason})` : ''));
+      }
+      parts.push(p.requires_network ? 'online' : 'offline');
+      parts.push('sem chave de API');
+      parts.push(p.supports_word_timing ? 'timing por palavra' : 'timing por trecho');
+      $('genProviderInfo').textContent = parts.join(' · ');
+    }
+
+    async function loadGenVoices() {
+      const provider = $('genProvider').value;
+      const language = $('genLanguage').value;
+      const seq = ++genState.voiceSeq;   // resposta lenta de seleção antiga não sobrescreve
+      const sel = $('genVoice');
+      sel.innerHTML = '';
+      $('genVoiceInfo').textContent = '';
+      if (!provider) return;
+      try {
+        const data = await api(`/api/scene-engine/voices?provider=${encodeURIComponent(provider)}&language=${encodeURIComponent(language)}`);
+        if (seq !== genState.voiceSeq) return;
+        const voices = data.voices || [];
+        voices.forEach(v => {
+          const opt = document.createElement('option');
+          opt.value = v.voice_id;
+          opt.textContent = v.label || v.voice_id;
+          sel.appendChild(opt);
+        });
+        if (!voices.length) {
+          $('genVoiceInfo').textContent = 'Nenhuma voz para este idioma.';
+        }
+      } catch (e) {
+        if (seq === genState.voiceSeq) {
+          $('genVoiceInfo').textContent = 'Falha ao listar vozes.';
+        }
+      }
+      genUpdateStartBtn();
+    }
+
+    function genUpdateStartBtn() {
+      const provider = $('genProvider').value;
+      const p = genState.providers.find(x => x.adapter_id === provider);
+      const ok = genState.configured && !genState.generating &&
+        p && p.available && $('genVoice').value &&
+        $('genSpecFile').files.length > 0 &&
+        genBeats.length > 0 && genBeats.every(b => b.text.trim().length > 0);
+      $('genStartBtn').disabled = !ok;
+    }
+
+    function renderGenBeats() {
+      const wrap = $('genBeats');
+      wrap.innerHTML = '';
+      genBeats.forEach((b, i) => {
+        const row = document.createElement('div');
+        row.className = 'beat-row';
+        const idEl = document.createElement('span');
+        idEl.className = 'beat-id';
+        idEl.textContent = b.id;
+        const ta = document.createElement('textarea');
+        ta.value = b.text;
+        ta.maxLength = 1000;
+        ta.setAttribute('aria-label', `Trecho ${b.id}`);
+        ta.addEventListener('input', () => { b.text = ta.value; genUpdateStartBtn(); });
+        const rm = document.createElement('button');
+        rm.type = 'button';
+        rm.className = 'danger';
+        rm.textContent = '×';
+        rm.title = 'Remover trecho';
+        rm.disabled = genBeats.length <= 1;
+        rm.addEventListener('click', () => {
+          genBeats.splice(i, 1);
+          renderGenBeats();
+          genUpdateStartBtn();
+        });
+        row.appendChild(idEl);
+        row.appendChild(ta);
+        row.appendChild(rm);
+        wrap.appendChild(row);
+      });
+    }
+
+    function addGenBeat() {
+      if (genBeats.length >= 50) return;
+      genState.beatSeq += 1;
+      genBeats.push({ id: `beat-${String(genState.beatSeq).padStart(3, '0')}`, text: '' });
+      renderGenBeats();
+      genUpdateStartBtn();
+    }
+
+    async function initSceneGeneration() {
+      try {
+        const data = await api('/api/scene-engine/status');
+        if (!data.configured) {
+          genSetBadge('não configurado', 'off');
+          return;
+        }
+        genState.configured = true;
+        genState.providers = data.providers || [];
+        const sel = $('genProvider');
+        sel.innerHTML = '';
+        genState.providers.forEach(p => {
+          const opt = document.createElement('option');
+          opt.value = p.adapter_id;
+          opt.textContent = p.adapter_id +
+            (p.available ? '' : ' (indisponível)');
+          opt.disabled = !p.available;
+          sel.appendChild(opt);
+        });
+        const any = genState.providers.some(p => p.available);
+        genSetBadge(any ? 'disponível' : 'indisponível', any ? 'ok' : 'off');
+        $('genToggleBtn').disabled = false;
+        genProviderInfo();
+        await loadGenVoices();
+      } catch (e) {
+        genSetBadge('indisponível', 'off');
+      }
+    }
+
+    $('genToggleBtn').addEventListener('click', () => {
+      const body = $('genBody');
+      const show = body.classList.contains('hidden');
+      body.classList.toggle('hidden', !show);
+      $('genToggleBtn').textContent = show ? 'Recolher' : 'Expandir';
+    });
+    $('genProvider').addEventListener('change', () => {
+      genProviderInfo(); loadGenVoices();
+    });
+    $('genLanguage').addEventListener('change', loadGenVoices);
+    $('genVoice').addEventListener('change', genUpdateStartBtn);
+    $('genSpecFile').addEventListener('change', () => {
+      const f = $('genSpecFile').files[0];
+      $('genSpecName').textContent = f ? f.name : '';
+      genUpdateStartBtn();
+    });
+    $('genPlanFile').addEventListener('change', () => {
+      const f = $('genPlanFile').files[0];
+      $('genPlanName').textContent = f ? f.name : '';
+    });
+    $('genAddBeatBtn').addEventListener('click', addGenBeat);
+
+    async function startSceneGeneration() {
+      if (genState.generating) return;
+      const specFile = $('genSpecFile').files[0];
+      const planFile = $('genPlanFile').files[0];
+      if (!specFile) { setStatus('Selecione o arquivo da cena.', true); return; }
+      if (!genBeats.length || genBeats.some(b => !b.text.trim())) {
+        setStatus('Todos os trechos de narração precisam de texto.', true);
+        return;
+      }
+      genState.generating = true;
+      genState.projectKey = genProjectKey();
+      $('genStartBtn').disabled = true;
+      $('genCancelBtn').disabled = false;
+      $('genProgress').textContent = 'Enviando…';
+      try {
+        const meta = {
+          title: $('genTitle').value.trim() || null,
+          project_key: genState.projectKey,
+          narration: {
+            language: $('genLanguage').value,
+            segments: genBeats.map(b => ({ id: b.id, text: b.text.trim() })),
+            lead_in_ms: parseInt($('genLeadIn').value, 10) || 0,
+            tail_hold_ms: parseInt($('genTailHold').value, 10) || 0,
+          },
+          tts: {
+            provider: $('genProvider').value,
+            voice: $('genVoice').value,
+          },
+        };
+        const fd = new FormData();
+        fd.append('scene_spec', specFile);
+        if (planFile) fd.append('sync_plan', planFile);
+        fd.append('meta', JSON.stringify(meta));
+        const res = await fetch('/api/scene-engine/generate',
+          { method: 'POST', body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Falha ao iniciar geração.');
+        genState.jobId = data.job_id;
+        pollSceneGeneration();
+      } catch (e) {
+        genState.generating = false;
+        $('genCancelBtn').disabled = true;
+        $('genProgress').textContent = '';
+        setStatus(e.message, true);
+        genUpdateStartBtn();
+      }
+    }
+
+    function pollSceneGeneration() {
+      const jobId = genState.jobId;
+      genState.poll = setInterval(async () => {
+        try {
+          const res = await fetch(`/api/slide-video/status/${jobId}`);
+          const data = await res.json();
+          if (!res.ok) return;
+          const label = (data.params && data.params.gen_phase_label) ||
+            data.status_texto || data.status;
+          $('genProgress').textContent = `${label} ${data.progress || 0}%`;
+          if (data.status === 'completed') {
+            stopSceneGeneration();
+            await applyGeneratedScenes(data.result || {});
+          } else if (data.status === 'failed') {
+            stopSceneGeneration();
+            $('genProgress').textContent = '';
+            setStatus(data.error || 'A geração falhou.', true);
+          } else if (data.status === 'cancelled') {
+            stopSceneGeneration();
+            $('genProgress').textContent = '';
+            setStatus('Geração cancelada.');
+          }
+        } catch (e) { /* mantém polling */ }
+      }, 1000);
+    }
+
+    function stopSceneGeneration() {
+      if (genState.poll) clearInterval(genState.poll);
+      genState.poll = null;
+      genState.jobId = null;
+      genState.generating = false;
+      $('genCancelBtn').disabled = true;
+      genUpdateStartBtn();
+    }
+
+    async function applyGeneratedScenes(result) {
+      // Projeto trocou durante a geração? Descarta a mídia importada —
+      // a cena pertence ao contexto em que foi pedida.
+      if (result.project_key && result.project_key !== genProjectKey()) {
+        if (result.import_dir) {
+          try {
+            await api('/api/scene-engine/discard-import', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ import_dir: result.import_dir }),
+            });
+          } catch (e) { /* cleanup best-effort */ }
+        }
+        $('genProgress').textContent = '';
+        setStatus('A cena foi gerada, mas o projeto mudou — resultado descartado.', true);
+        return;
+      }
+      const list = Array.isArray(result.scenes) ? result.scenes : [];
+      if (!list.length) {
+        $('genProgress').textContent = '';
+        setStatus('A geração não produziu cenas.', true);
+        return;
+      }
+      list.forEach(s => {
+        if (!s.transition_type) s.transition_type = 'cut';
+        if (typeof s.transition_duration_sec !== 'number') s.transition_duration_sec = 0.0;
+        if (!s.motion_effect) s.motion_effect = 'none';
+        if (!s.color_effect) s.color_effect = 'none';
+        _applyNarratedImport(s);
+        s.order = scenes.length + 1;
+        scenes.push(s);
+      });
+      enforceLastSceneTransition();
+      renderScenes();
+      $('scenesPanel').style.display = 'block';
+      markDirty();
+      $('genProgress').textContent = '';
+      const eng = result.scene_engine || {};
+      setStatus(`Cena gerada e adicionada ao projeto` +
+        (eng.precision ? ` (timing por ${eng.precision === 'word' ? 'palavra' : 'trecho'})` : '') + `.`);
+    }
+
+    // Geração é aditiva (append ao final) — não destrói estado, então
+    // não passa por guardDirty (diferente do import de pacote, que
+    // substitui a lista de cenas).
+    $('genStartBtn').addEventListener('click', startSceneGeneration);
+    $('genCancelBtn').addEventListener('click', async () => {
+      const jobId = genState.jobId;
+      if (!jobId) return;
+      try {
+        await api(`/api/scene-engine/cancel/${jobId}`, { method: 'POST' });
+      } catch (e) { /* status via polling */ }
+      $('genProgress').textContent = 'Cancelando…';
+    });
+
+    addGenBeat();
+    initSceneGeneration();
+
+    // RLB-02: cena usa áudio original quando audio_source==='original'
+    // (radio atual) ou keep_original_audio persistido em projeto legado
+    // ainda não editado pelo usuário.
+    function sceneUsesOriginalAudio(s) {
+      return !!s && (s.audio_source === 'original' || s.keep_original_audio === true);
+    }
+
+    // RLB-02/R2C: boundaries adjacentes a cena com áudio original só
+    // aceitam 'cut'. Aplicado somente em edições explícitas do usuário
+    // (troca de fonte de áudio, reorder) — NUNCA no Open/Save, para
+    // preservar estado persistido de projetos legados.
+    function canonicalizeOriginalAudioBoundaries() {
+      let changed = false;
+      for (let i = 0; i < scenes.length - 1; i++) {
+        if (sceneUsesOriginalAudio(scenes[i]) || sceneUsesOriginalAudio(scenes[i + 1])) {
+          if (scenes[i].transition_type !== 'cut' || scenes[i].transition_duration_sec !== 0.0) {
+            scenes[i].transition_type = 'cut';
+            scenes[i].transition_duration_sec = 0.0;
+            changed = true;
+          }
+        }
+      }
+      return changed;
+    }
+
+    // Rotina compartilhada pós-reorder (botão e drag-and-drop): a última
+    // cena perde transição e boundaries com áudio original viram cut/0.
+    function afterScenesReordered() {
+      enforceLastSceneTransition();
+      if (canonicalizeOriginalAudioBoundaries()) {
+        setStatus("Transições adjacentes a áudio original foram ajustadas para 'Corte'.", true);
+      }
+      renderScenes();
+      markDirty();
+    }
+
+    // ── Fase 9C1 — narração de pacote v2 ──
+    // Estado derivado para exibição; nunca serializado ao projeto (o bloco
+    // narration em s.narration é a fonte de verdade persistida).
+    function _applyNarratedImport(s) {
+      if (!s || !s.narration) return;
+      s.audio_source = 'import';
+      s.imported_audio_path = s.narration.audio_path || null;
+      s.imported_audio_name = s.imported_audio_name || 'Narração do pacote';
+    }
+
+    // Metadados neutros do bloco embedded salvo no .asmproj (formas do
+    // descritor de import também funcionam: lê timing quando presente).
+    function _narrationInfoFromBlock(n) {
+      if (!n || typeof n !== 'object') return null;
+      const t = n.timing && typeof n.timing === 'object' ? n.timing : null;
+      const segs = t && Array.isArray(t.segments) ? t.segments : null;
+      return {
+        language: t && typeof t.language === 'string' ? t.language : null,
+        duration_ms: t && typeof t.duration_ms === 'number'
+          ? t.duration_ms
+          : (typeof n.duration_ms === 'number' ? n.duration_ms : null),
+        segment_count: segs ? segs.length : null,
+        has_word_timing: !!(segs && segs.some(
+          sg => Array.isArray(sg.words) && sg.words.length > 0)),
+        lead_in_ms: typeof n.lead_in_ms === 'number' ? n.lead_in_ms : 0,
+        tail_hold_ms: typeof n.tail_hold_ms === 'number' ? n.tail_hold_ms : 0,
+      };
+    }
+
+    // Linha de informação neutra: idioma, duração, precisão, segmentos,
+    // lead-in/espera — sem paths, SHAs nem origem de geração (Fase 9C1).
+    function _narrationInfoText(s) {
+      const n = s && s.narration_info;
+      if (!s || !s.narration || !n) return '';
+      const parts = [];
+      if (n.language) parts.push(n.language);
+      if (typeof n.duration_ms === 'number')
+        parts.push((n.duration_ms / 1000).toFixed(1) + 's de narração');
+      if (n.has_word_timing) parts.push('Precisão por palavra');
+      else if (typeof n.segment_count === 'number')
+        parts.push('Precisão por segmento');
+      if (typeof n.segment_count === 'number')
+        parts.push(n.segment_count + (n.segment_count === 1 ? ' segmento' : ' segmentos'));
+      if (n.lead_in_ms) parts.push('início em ' + (n.lead_in_ms / 1000).toFixed(1) + 's');
+      if (n.tail_hold_ms) parts.push('espera ' + (n.tail_hold_ms / 1000).toFixed(1) + 's');
+      return 'Narração importada — ' + parts.join(' · ');
+    }
+
+    function renderScenes() {
+      const container = $('scenesList');
+      container.innerHTML = '';
+      scenes.forEach((s, idx) => {
+        const importedName = s.imported_audio_name || '';
+        const hasImported = !!(s.imported_audio_id || s.imported_audio_path);
+        let audioSource = s.audio_source || (hasImported ? 'import' : 'tts');
+        if (s.keep_original_audio) audioSource = 'original';
+        if (!['tts', 'import', 'original', 'silent'].includes(audioSource)) audioSource = 'tts';
+        // Estrutura estática: apenas valores internos (idx) são interpolados.
+        // Dados do projeto são entrada não confiável — aplicados abaixo via
+        // textContent/value, nunca interpolados aqui (FASE4-SEC-01).
+        const div = document.createElement('div');
+        div.className = 'scene';
+        div.innerHTML = `
+          <div class="scene-header">
+            <span class="scene-title-wrap">
+              <span class="drag-handle" draggable="true" title="Arrastar para reordenar" aria-label="Arrastar para reordenar a cena" role="button">☰</span>
+              <span class="scene-title"></span>
+              <span class="narr-badge hidden" id="narrBadge_${idx}">🎙 Narração</span>
+            </span>
+            <span>
+              <button class="secondary" ${idx === 0 ? 'disabled' : ''} onclick="moveScene(${idx}, -1)" title="Mover cena para cima" aria-label="Mover cena para cima">↑</button>
+              <button class="secondary" ${idx === scenes.length - 1 ? 'disabled' : ''} onclick="moveScene(${idx}, 1)" title="Mover cena para baixo" aria-label="Mover cena para baixo">↓</button>
+              <button class="secondary" onclick="deleteScene(${idx})" title="Excluir cena" aria-label="Excluir a cena">✕</button>
+            </span>
+          </div>
+          <div class="missing-slot" id="videoMissing_${idx}"></div>
+          <label>Fonte de áudio</label>
+          <div class="audio-source">
+            <label><input type="radio" name="audioSource_${idx}" value="tts"> TTS</label>
+            <label><input type="radio" name="audioSource_${idx}" value="import"> Importar áudio</label>
+            <label><input type="radio" name="audioSource_${idx}" value="original"> Áudio original</label>
+            <label><input type="radio" name="audioSource_${idx}" value="silent"> Sem áudio</label>
+          </div>
+          <div class="preview-row">
+            <button class="secondary" type="button" id="previewBtn_${idx}" onclick="toggleScenePreview(${idx})">▶ Ouvir</button>
+            <button class="secondary" type="button" id="watchBtn_${idx}" onclick="toggleVideoPreview(${idx})">▶ Assistir</button>
+            <span class="preview-hint" id="previewHint_${idx}"></span>
+          </div>
+          <div class="video-wrap hidden" id="videoWrap_${idx}">
+            <video id="videoEl_${idx}" controls playsinline></video>
+          </div>
+          <div id="ttsControls_${idx}">
+            <label>Voz</label>
+            <select id="voice_${idx}">
+              <option value="pt-BR-FranciscaNeural">Francisca (pt-BR)</option>
+              <option value="pt-BR-AntonioNeural">Antonio (pt-BR)</option>
+              <option value="pt-PT-RaquelNeural">Raquel (pt-PT)</option>
+            </select>
+            <label>Narração</label>
+            <textarea id="text_${idx}" placeholder="Digite o texto da narração..."></textarea>
+          </div>
+          <div id="importControls_${idx}" class="hidden">
+            <div class="narr-info" id="narrInfo_${idx}"></div>
+            <label>Arquivo de áudio</label>
+            <input type="file" id="audioInput_${idx}" accept="audio/*">
+            <div class="audio-file-name" id="audioName_${idx}"></div>
+            <div class="missing-slot" id="audioMissing_${idx}"></div>
+            <button type="button" class="secondary" onclick="removeImportedAudio(${idx})">Remover áudio importado</button>
+          </div>
+          <label>Comportamento do vídeo</label>
+          <select id="playback_${idx}">
+            <option value="loop">Repetir vídeo até o fim da narração</option>
+            <option value="freeze_last">Reproduzir uma vez e congelar</option>
+            <option value="trim">Cortar na duração da narração</option>
+          </select>
+          <div style="font-size:0.85rem;color:#aaa;margin-top:0.25rem" id="playbackHelp_${idx}">Indicado para animações em loop.</div>
+          <label>Legenda</label>
+          <select id="subtitleMode_${idx}">
+            <option value="inherit">Herdar do projeto</option>
+            <option value="auto">Automática</option>
+            <option value="custom">Personalizada</option>
+            <option value="none">Desativada</option>
+          </select>
+          <div id="subtitleWrap_${idx}" class="hidden">
+            <label>Texto da legenda</label>
+            <textarea id="subtitleText_${idx}" placeholder="Digite o texto da legenda..."></textarea>
+          </div>
+          <label>Transição para próxima</label>
+          <select id="transition_${idx}" ${idx === scenes.length - 1 ? 'disabled' : ''}>
+            <option value="cut">Corte</option>
+            <option value="fade">Fade</option>
+            <option value="slide_left">Slide para esquerda</option>
+            <option value="slide_right">Slide para direita</option>
+            <option value="zoom">Zoom suave</option>
+          </select>
+          <div id="transitionDurWrap_${idx}">
+            <label>Duração da transição (s)</label>
+            <input type="number" id="transitionDur_${idx}" min="0.1" max="0.5" step="0.1" ${idx === scenes.length - 1 ? 'disabled' : ''}>
+          </div>
+          <label>Efeito de movimento</label>
+          <select id="motion_${idx}">
+            <option value="none">Nenhum</option>
+            <option value="zoom_in">Zoom in</option>
+            <option value="zoom_out">Zoom out</option>
+            <option value="pan_left">Pan esquerda</option>
+            <option value="pan_right">Pan direita</option>
+            <option value="ken_burns">Ken Burns</option>
+          </select>
+          <label>Efeito de cor</label>
+          <select id="color_${idx}">
+            <option value="none">Nenhum</option>
+            <option value="grayscale">Preto e branco</option>
+            <option value="warm">Quente</option>
+            <option value="cool">Frio</option>
+          </select>
+        `;
+        container.appendChild(div);
+
+        // Drag-and-drop nativo: somente o handle inicia o arrasto; a cena
+        // move como objeto completo no array (identidade por scene.id).
+        const handle = div.querySelector('.drag-handle');
+        handle.addEventListener('dragstart', (e) => {
+          draggedSceneId = s.id;
+          div.classList.add('dragging');
+          e.dataTransfer.effectAllowed = 'move';
+          try { e.dataTransfer.setData('text/plain', String(s.id)); } catch (_) {}
+        });
+        handle.addEventListener('dragend', () => {
+          draggedSceneId = null;
+          container.querySelectorAll('.scene').forEach(el =>
+            el.classList.remove('dragging', 'drag-over-before', 'drag-over-after'));
+        });
+        div.addEventListener('dragover', (e) => {
+          if (draggedSceneId === null) return;
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'move';
+          const r = div.getBoundingClientRect();
+          const before = e.clientY < r.top + r.height / 2;
+          div.classList.toggle('drag-over-before', before);
+          div.classList.toggle('drag-over-after', !before);
+        });
+        div.addEventListener('dragleave', () => {
+          div.classList.remove('drag-over-before', 'drag-over-after');
+        });
+        div.addEventListener('drop', (e) => {
+          if (draggedSceneId === null) return;
+          e.preventDefault();
+          const from = scenes.findIndex(sc => sc.id === draggedSceneId);
+          const targetIdx = scenes.findIndex(sc => sc.id === s.id);
+          if (from === -1 || targetIdx === -1) return;
+          const r = div.getBoundingClientRect();
+          let insertAt = e.clientY < r.top + r.height / 2 ? targetIdx : targetIdx + 1;
+          if (insertAt === from || insertAt === from + 1) return; // no-op
+          const [moved] = scenes.splice(from, 1);
+          if (insertAt > from) insertAt -= 1;
+          scenes.splice(insertAt, 0, moved);
+          afterScenesReordered();
+        });
+
+        const dur = typeof s.duration_sec === 'number' ? s.duration_sec.toFixed(2) + 's' : '?';
+        div.querySelector('.scene-title').textContent = `${idx + 1}. ${s.original_name} (${dur})`;
+        $(`text_${idx}`).value = s.narration_text || '';
+        $(`audioName_${idx}`).textContent = importedName ? 'Selecionado: ' + importedName : '';
+        const radio = div.querySelector(`input[name="audioSource_${idx}"][value="${audioSource}"]`);
+        if (radio) radio.checked = true;
+
+        if (s.video_missing) {
+          const slot = $(`videoMissing_${idx}`);
+          const badge = document.createElement('span');
+          badge.className = 'missing-badge';
+          badge.textContent = '⚠ Arquivo ausente: ' + (s.expected_video_path || s.original_name);
+          slot.appendChild(badge);
+          const btn = document.createElement('button');
+          btn.className = 'secondary';
+          btn.textContent = 'Localizar arquivo';
+          btn.onclick = () => startRelink(idx, 'video', '.mp4,video/mp4');
+          slot.appendChild(btn);
+        }
+        if (s.audio_missing) {
+          const slot = $(`audioMissing_${idx}`);
+          const badge = document.createElement('span');
+          badge.className = 'missing-badge';
+          badge.textContent = '⚠ Áudio ausente: ' + (s.expected_audio_path || '');
+          slot.appendChild(badge);
+          const btn = document.createElement('button');
+          btn.className = 'secondary';
+          btn.textContent = 'Localizar áudio';
+          btn.onclick = () => startRelink(idx, 'audio', 'audio/*');
+          slot.appendChild(btn);
+        }
+
+        // Restaura valores persistidos do projeto (se houver)
+        if (s.playback_mode) {
+          $(`playback_${idx}`).value = s.playback_mode;
+          updatePlaybackHelp(idx, s.playback_mode);
+        }
+        if (s.narration_voice) $(`voice_${idx}`).value = s.narration_voice;
+
+        // Legenda: subtitle_text é entrada não confiável — aplicado via .value
+        // (nunca innerHTML), mantendo a garantia da Fase 4D.
+        const smode = ['inherit','auto','custom','none'].includes(s.subtitle_mode) ? s.subtitle_mode : 'inherit';
+        $(`subtitleMode_${idx}`).value = smode;
+        $(`subtitleText_${idx}`).value = s.subtitle_text || '';
+        updateSubtitleControls(idx);
+        $(`subtitleMode_${idx}`).addEventListener('change', (e) => {
+          s.subtitle_mode = e.target.value;
+          updateSubtitleControls(idx);
+          markDirty();
+        });
+        $(`subtitleText_${idx}`).addEventListener('input', (e) => {
+          s.subtitle_text = e.target.value;
+          markDirty();
+        });
+
+        // Bind mudança de fonte de áudio
+        document.querySelectorAll(`input[name="audioSource_${idx}"]`).forEach(radio => {
+          radio.addEventListener('change', (e) => {
+            s.audio_source = e.target.value;
+            s.keep_original_audio = e.target.value === 'original';
+            // Fase 9C1: narração de pacote só vale com a fonte 'import'
+            // apontando para o áudio dela — trocar a fonte desvincula.
+            if (e.target.value !== 'import') {
+              s.narration = null;
+              s.narration_info = null;
+            }
+            // RLB-02: boundaries adjacentes a cena com áudio original
+            // devem ser cut/0 — canonicaliza saída desta cena e entrada
+            // (transição da cena anterior) ao trocar para 'original'.
+            if (s.keep_original_audio) {
+              let canonicalized = false;
+              if (idx < scenes.length - 1 &&
+                  (s.transition_type !== 'cut' || s.transition_duration_sec !== 0.0)) {
+                s.transition_type = 'cut';
+                s.transition_duration_sec = 0.0;
+                canonicalized = true;
+              }
+              const prev = idx > 0 ? scenes[idx - 1] : null;
+              if (prev && (prev.transition_type !== 'cut' ||
+                           prev.transition_duration_sec !== 0.0)) {
+                prev.transition_type = 'cut';
+                prev.transition_duration_sec = 0.0;
+                canonicalized = true;
+              }
+              if (canonicalized) {
+                const tHere = $(`transition_${idx}`);
+                const dHere = $(`transitionDur_${idx}`);
+                if (tHere) { tHere.value = 'cut'; }
+                if (dHere) { dHere.value = 0; dHere.disabled = true; }
+                const tPrev = $(`transition_${idx - 1}`);
+                const dPrev = $(`transitionDur_${idx - 1}`);
+                if (tPrev) { tPrev.value = 'cut'; }
+                if (dPrev) { dPrev.value = 0; dPrev.disabled = true; }
+                setStatus("Áudio original exige 'Corte' nas transições adjacentes — ajustado automaticamente.", true);
+              }
+            }
+            invalidatePreviewForScene(s.id);
+            updateAudioControls(idx);
+            markDirty();
+          });
+        });
+        $(`audioInput_${idx}`).addEventListener('change', () => uploadAudio(idx));
+        $(`playback_${idx}`).addEventListener('change', (e) => {
+          s.playback_mode = e.target.value;
+          updatePlaybackHelp(idx, e.target.value);
+          markDirty();
+        });
+
+        // Fase 8: transição (para a próxima cena) + efeitos internos.
+        // Estado vive no objeto da cena — renderScenes() não apaga valores
+        // não salvos; backend continua autoridade sobre ranges.
+        const isLast = idx === scenes.length - 1;
+        const tsel = $(`transition_${idx}`);
+        const tval = ['cut','fade','slide_left','slide_right','zoom'].includes(s.transition_type) ? s.transition_type : 'cut';
+        tsel.value = isLast ? 'cut' : tval;
+        const tdur = $(`transitionDur_${idx}`);
+        let td = typeof s.transition_duration_sec === 'number' ? s.transition_duration_sec : 0.0;
+        if (!isLast && tval !== 'cut' && td <= 0) td = 0.5;
+        tdur.value = td;
+        tdur.disabled = isLast || tval === 'cut';
+        tsel.addEventListener('change', (e) => {
+          // Evento tardio de card removido/reordenado (blur do input
+          // destruído dispara 'change' depois da canonicalização):
+          // se a cena já é a última, reforça cut/0 em vez de gravar
+          // o valor obsoleto.
+          if (scenes[scenes.length - 1] === s) {
+            s.transition_type = 'cut';
+            s.transition_duration_sec = 0.0;
+            e.target.value = 'cut';
+            markDirty();
+            return;
+          }
+          // RLB-02: boundary que toca cena com áudio original aceita
+          // apenas cut — áudio original não tem padding de silêncio que
+          // o transition path usa nos trims de fronteira.
+          if (e.target.value !== 'cut' &&
+              (sceneUsesOriginalAudio(s) || sceneUsesOriginalAudio(scenes[idx + 1]))) {
+            s.transition_type = 'cut';
+            s.transition_duration_sec = 0.0;
+            e.target.value = 'cut';
+            tdur.value = 0;
+            tdur.disabled = true;
+            setStatus("Áudio original exige 'Corte' nesta transição.", true);
+            markDirty();
+            return;
+          }
+          s.transition_type = e.target.value;
+          if (s.transition_type === 'cut') {
+            s.transition_duration_sec = 0.0;
+            tdur.value = 0;
+            tdur.disabled = true;
+          } else {
+            if (s.transition_duration_sec <= 0) s.transition_duration_sec = 0.5;
+            tdur.value = s.transition_duration_sec;
+            tdur.disabled = false;
+          }
+          markDirty();
+        });
+        tdur.addEventListener('change', (e) => {
+          let v = parseFloat(e.target.value);
+          if (!Number.isFinite(v)) v = 0.5;
+          v = Math.min(0.5, Math.max(0.1, v));
+          e.target.value = v;
+          if (s.transition_type === 'cut' ||
+              scenes[scenes.length - 1] === s) {
+            s.transition_duration_sec = 0.0;
+            e.target.value = 0;
+          } else {
+            s.transition_duration_sec = v;
+          }
+          markDirty();
+        });
+        const msel = $(`motion_${idx}`);
+        msel.value = ['none','zoom_in','zoom_out','pan_left','pan_right','ken_burns'].includes(s.motion_effect) ? s.motion_effect : 'none';
+        msel.addEventListener('change', (e) => { s.motion_effect = e.target.value; markDirty(); });
+        const csel = $(`color_${idx}`);
+        csel.value = ['none','grayscale','warm','cool'].includes(s.color_effect) ? s.color_effect : 'none';
+        csel.addEventListener('change', (e) => { s.color_effect = e.target.value; markDirty(); });
+        // Estado editado vive no objeto da cena — renderScenes() (reorder,
+        // reload parcial) nunca apaga valores ainda não salvos (mesmo padrão
+        // de s.subtitle_text).
+        $(`text_${idx}`).addEventListener('input', (e) => {
+          s.narration_text = e.target.value;
+          invalidatePreviewForScene(s.id);
+          markDirty();
+          updatePreviewControls(idx);
+        });
+        $(`voice_${idx}`).addEventListener('change', (e) => {
+          s.narration_voice = e.target.value;
+          invalidatePreviewForScene(s.id);
+          markDirty();
+        });
+        updateAudioControls(idx);
+      });
+    }
+
+    const playbackHelps = {
+      loop: 'Indicado para animações em loop.',
+      freeze_last: 'Indicado para digitação, contadores e animações que devem tocar uma vez.',
+      trim: 'Indicado quando o vídeo original é maior que a narração.',
+    };
+
+    window.updatePlaybackHelp = (idx, mode) => {
+      $(`playbackHelp_${idx}`).textContent = playbackHelps[mode] || '';
+    };
+
+    window.updateAudioControls = (idx) => {
+      const s = scenes[idx];
+      const source = document.querySelector(`input[name="audioSource_${idx}"]:checked`).value;
+      $(`ttsControls_${idx}`).classList.toggle('hidden', source !== 'tts');
+      $(`importControls_${idx}`).classList.toggle('hidden', source !== 'import');
+      // Fase 9C1: badge/linha de info refletem s.narration — trocar a fonte
+      // para fora de 'import' limpa a narração (handler de change abaixo).
+      const nb = $(`narrBadge_${idx}`);
+      if (nb) nb.classList.toggle('hidden', !(s && s.narration));
+      const ninfo = $(`narrInfo_${idx}`);
+      if (ninfo) ninfo.textContent = (s && s.narration) ? _narrationInfoText(s) : '';
+      updatePreviewControls(idx);
+      updateVideoPreviewButton(idx);
+    };
+
+    function _previewSourceOf(idx) {
+      return (document.querySelector(`input[name="audioSource_${idx}"]:checked`) || {}).value || 'tts';
+    }
+
+    function _setPreviewBtn(idx, label, disabled) {
+      const btn = $(`previewBtn_${idx}`);
+      if (btn) { btn.textContent = label; btn.disabled = !!disabled; }
+    }
+
+    // Estado do botão/hint de preview por fonte de áudio da cena.
+    window.updatePreviewControls = (idx) => {
+      const s = scenes[idx];
+      const btn = $(`previewBtn_${idx}`);
+      const hint = $(`previewHint_${idx}`);
+      if (!s || !btn || !hint) return;
+      if (s.id === activePreviewSceneId) { _setPreviewBtn(idx, '■ Parar', false); hint.textContent = ''; return; }
+      if (s.id === previewLoadingSceneId) { _setPreviewBtn(idx, 'Gerando...', true); hint.textContent = ''; return; }
+      const source = _previewSourceOf(idx);
+      btn.textContent = '▶ Ouvir';
+      if (source === 'tts') {
+        const empty = !($(`text_${idx}`).value || '').trim();
+        btn.disabled = empty;
+        hint.textContent = empty ? 'Digite a narração para ouvir a prévia.' : '';
+      } else if (source === 'import') {
+        const missing = s.audio_missing || !s.imported_audio_path;
+        btn.disabled = missing;
+        hint.textContent = missing ? 'Áudio ausente — localize o arquivo.' : '';
+      } else if (source === 'silent') {
+        btn.disabled = true;
+        hint.textContent = 'Esta cena não possui áudio.';
+      } else {
+        btn.disabled = true;
+        hint.textContent = 'Prévia de áudio original ainda indisponível.';
+      }
+      updateVideoPreviewButton(idx);
+    };
+
+    function findSceneIndexById(sceneId) {
+      return scenes.findIndex(sc => sc.id === sceneId);
+    }
+
+    // A resposta só pode agir se ainda pertence ao contexto atual: mesma
+    // request ativa, mesmo contexto de projeto, mesmo projeto, cena presente.
+    function isPreviewRequestCurrent(req) {
+      return !!req
+          && activePreviewRequest === req
+          && req.contextVersion === previewContextVersion
+          && req.projectId === project.id
+          && findSceneIndexById(req.sceneId) !== -1;
+    }
+
+    function _newPreviewRequest(sceneId) {
+      const req = {
+        token: ++previewRequestSeq,
+        sceneId,
+        projectId: project.id,
+        contextVersion: previewContextVersion,
+        controller: new AbortController(),
+      };
+      activePreviewRequest = req;
+      previewLoadingSceneId = sceneId;
+      return req;
+    }
+
+    function _clearPreviewRequest(req) {
+      if (activePreviewRequest === req) activePreviewRequest = null;
+      if (previewLoadingSceneId === req.sceneId) previewLoadingSceneId = null;
+    }
+
+    // Mudança no estado DA PRÓPRIA cena (texto, voz, fonte, remoção/troca de
+    // áudio): a prévia em loading/tocando deixou de representar a cena atual —
+    // aborta a request dela e para o playback dela. Não toca em outras cenas
+    // nem no contexto do projeto.
+    function invalidatePreviewForScene(sceneId) {
+      const req = activePreviewRequest;
+      if (req && req.sceneId === sceneId) {
+        try { req.controller.abort(); } catch (_) {}
+        activePreviewRequest = null;
+        previewLoadingSceneId = null;
+      }
+      if (videoLoadingSceneId === sceneId) videoLoadingSceneId = null;
+      if (activePreviewSceneId === sceneId) stopSceneAudioPreview();
+      if (activeVideoSceneId === sceneId) stopSceneVideoPreview();
+      const idx = findSceneIndexById(sceneId);
+      if (idx !== -1) updatePreviewControls(idx);
+    }
+
+    // Aborta/limpa a request pendente de OUTRA cena ao iniciar novo preview.
+    function _cancelPendingPreviewRequest() {
+      const req = activePreviewRequest;
+      if (!req) return;
+      try { req.controller.abort(); } catch (_) {}
+      const lid = previewLoadingSceneId;
+      activePreviewRequest = null;
+      previewLoadingSceneId = null;
+      videoLoadingSceneId = null;
+      const lidx = lid === null ? -1 : findSceneIndexById(lid);
+      if (lidx !== -1) updatePreviewControls(lidx);
+    }
+
+    // Troca real de contexto de projeto: invalida TUDO — request em voo,
+    // loading, playback e blob. Chamada no início de applyProject e no
+    // New Project bem-sucedido. Reorder NÃO chama isto.
+    window.invalidateScenePreviewContext = () => {
+      previewContextVersion++;
+      if (activePreviewRequest) {
+        try { activePreviewRequest.controller.abort(); } catch (_) {}
+        activePreviewRequest = null;
+      }
+      previewLoadingSceneId = null;
+      videoLoadingSceneId = null;
+      stopSceneAudioPreview();
+      stopSceneVideoPreview();
+    };
+
+    // Para o player global e restaura o botão da cena anterior (playback só;
+    // cancelamento de request é responsabilidade da invalidação de contexto).
+    window.stopSceneAudioPreview = () => {
+      if (scenePreviewAudio) {
+        try { scenePreviewAudio.pause(); } catch (_) {}
+        scenePreviewAudio = null;
+      }
+      if (scenePreviewBlobUrl) { URL.revokeObjectURL(scenePreviewBlobUrl); scenePreviewBlobUrl = null; }
+      const prevId = activePreviewSceneId;
+      activePreviewSceneId = null;
+      if (prevId !== null) {
+        const idx = findSceneIndexById(prevId);
+        if (idx !== -1) updatePreviewControls(idx);
+      }
+    };
+
+    function _playScenePreview(req, url, isBlob) {
+      const idx = findSceneIndexById(req.sceneId);
+      if (idx === -1) { if (isBlob) URL.revokeObjectURL(url); return; }
+      stopSceneAudioPreview();
+      const audio = new Audio(url);
+      scenePreviewAudio = audio;
+      if (isBlob) scenePreviewBlobUrl = url;
+      activePreviewSceneId = req.sceneId;
+      // Callbacks pertencem a ESTA instância: uma Promise/evento tardio de um
+      // Audio antigo não pode parar o player novo nem revogar o blob dele.
+      const isCurrentAudio = () =>
+        scenePreviewAudio === audio && activePreviewSceneId === req.sceneId;
+      audio.addEventListener('ended', () => {
+        if (!isCurrentAudio()) return;
+        stopSceneAudioPreview();
+      });
+      audio.addEventListener('error', () => {
+        if (!isCurrentAudio()) return;
+        stopSceneAudioPreview();
+        setStatus('Falha ao reproduzir a prévia de áudio.', true);
+      });
+      _setPreviewBtn(idx, '■ Parar', false);
+      const p = audio.play();
+      if (p && p.catch) p.catch(() => {
+        if (!isCurrentAudio()) return;
+        stopSceneAudioPreview();
+        setStatus('Falha ao reproduzir a prévia de áudio.', true);
+      });
+    }
+
+    function _previewFail(req, e) {
+      const idx = findSceneIndexById(req.sceneId);
+      if (idx !== -1) updatePreviewControls(idx);
+      setStatus(e.message || 'Erro ao gerar prévia de áudio.', true);
+    }
+
+    async function _previewTts(idx, s) {
+      const text = ($(`text_${idx}`).value || '').trim();
+      if (!text) { updatePreviewControls(idx); return; }
+      const req = _newPreviewRequest(s.id);
+      _setPreviewBtn(idx, 'Gerando...', true);
+      try {
+        const res = await fetch('/preview_audio', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({text, voice: $(`voice_${idx}`).value}),
+          signal: req.controller.signal,
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!isPreviewRequestCurrent(req)) return; // resposta stale: descartar
+        if (!res.ok) throw new Error(data.error || `Erro ${res.status}`);
+        _clearPreviewRequest(req);
+        _playScenePreview(req, data.url, false);
+      } catch (e) {
+        if (!isPreviewRequestCurrent(req)) return; // erro/abort stale: ignorar
+        _clearPreviewRequest(req);
+        _previewFail(req, e);
+      }
+    }
+
+    async function _previewImported(idx, s) {
+      if (s.audio_missing || !s.imported_audio_path) { updatePreviewControls(idx); return; }
+      const req = _newPreviewRequest(s.id);
+      _setPreviewBtn(idx, 'Carregando...', true);
+      try {
+        const res = await fetch('/api/slide-video/preview-imported-audio', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({project_id: req.projectId, asset_path: s.imported_audio_path}),
+          signal: req.controller.signal,
+        });
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.error || `Erro ${res.status}`);
+        }
+        const url = URL.createObjectURL(await res.blob());
+        if (!isPreviewRequestCurrent(req)) { URL.revokeObjectURL(url); return; }
+        _clearPreviewRequest(req);
+        _playScenePreview(req, url, true);
+      } catch (e) {
+        if (!isPreviewRequestCurrent(req)) return; // erro/abort stale: ignorar
+        _clearPreviewRequest(req);
+        _previewFail(req, e);
+      }
+    }
+
+    // ── Prévia de vídeo da cena (Fase 9C1) ──
+    function _setWatchBtn(idx, label, disabled) {
+      const btn = $(`watchBtn_${idx}`);
+      if (btn) { btn.textContent = label; btn.disabled = !!disabled; }
+    }
+
+    function updateVideoPreviewButton(idx) {
+      const s = scenes[idx];
+      if (!s) return;
+      if (s.id === activeVideoSceneId) { _setWatchBtn(idx, '■ Fechar', false); return; }
+      if (s.id === videoLoadingSceneId) { _setWatchBtn(idx, 'Carregando...', true); return; }
+      _setWatchBtn(idx, '▶ Assistir', !s.path || !!s.video_missing);
+    }
+
+    // Para a prévia de vídeo: pausa vídeo + narração sincronizada, revoga
+    // blobs e esconde o player. Listeners de instâncias antigas viram no-op
+    // (guardas por identidade de objeto/sceneId).
+    window.stopSceneVideoPreview = () => {
+      const prevId = activeVideoSceneId;
+      activeVideoSceneId = null;
+      if (scenePreviewNarrAudio) {
+        try { scenePreviewNarrAudio.pause(); } catch (_) {}
+        scenePreviewNarrAudio = null;
+      }
+      if (scenePreviewNarrUrl) { URL.revokeObjectURL(scenePreviewNarrUrl); scenePreviewNarrUrl = null; }
+      if (scenePreviewVideoEl) {
+        try { scenePreviewVideoEl.pause(); } catch (_) {}
+        scenePreviewVideoEl.removeAttribute('src');
+        try { scenePreviewVideoEl.load(); } catch (_) {}
+        const wrap = scenePreviewVideoEl.closest('.video-wrap');
+        if (wrap) wrap.classList.add('hidden');
+        scenePreviewVideoEl = null;
+      }
+      if (scenePreviewVideoUrl) { URL.revokeObjectURL(scenePreviewVideoUrl); scenePreviewVideoUrl = null; }
+      if (prevId !== null) {
+        const idx = findSceneIndexById(prevId);
+        if (idx !== -1) updateVideoPreviewButton(idx);
+      }
+    };
+
+    function _playSceneVideoPreview(req, videoUrl, narrUrl, narrTiming) {
+      const idx = findSceneIndexById(req.sceneId);
+      const wrap = idx !== -1 ? $(`videoWrap_${idx}`) : null;
+      const video = idx !== -1 ? $(`videoEl_${idx}`) : null;
+      if (!video || !wrap) {
+        URL.revokeObjectURL(videoUrl);
+        if (narrUrl) URL.revokeObjectURL(narrUrl);
+        return;
+      }
+      scenePreviewVideoEl = video;
+      scenePreviewVideoUrl = videoUrl;
+      activeVideoSceneId = req.sceneId;
+      // Fonte 'original' toca o áudio embutido do MP4; demais fontes ficam
+      // mudas no vídeo (o áudio final vem de import/TTS/silêncio).
+      video.muted = _previewSourceOf(idx) !== 'original';
+      video.src = videoUrl;
+      wrap.classList.remove('hidden');
+      if (narrUrl && narrTiming) {
+        const audio = new Audio(narrUrl);
+        scenePreviewNarrAudio = audio;
+        scenePreviewNarrUrl = narrUrl;
+        // Sincronia: narração toca em currentTime − lead_in, dentro de
+        // [0, durSec]; seek/pause/resume propagam sem drift (correção
+        // acima de 0.25s); o vídeo segue pela espera após o fim da narração.
+        const syncNarr = () => {
+          if (scenePreviewNarrAudio !== audio || activeVideoSceneId !== req.sceneId) return;
+          const pos = video.currentTime - narrTiming.leadSec;
+          if (video.paused || pos < 0 || pos >= narrTiming.durSec) {
+            try { audio.pause(); } catch (_) {}
+            return;
+          }
+          if (Math.abs(audio.currentTime - pos) > 0.25) {
+            try { audio.currentTime = pos; } catch (_) {}
+          }
+          if (audio.paused) audio.play().catch(() => {});
+        };
+        video.addEventListener('play', syncNarr);
+        video.addEventListener('timeupdate', syncNarr);
+        video.addEventListener('seeked', syncNarr);
+        video.addEventListener('pause', () => {
+          if (scenePreviewNarrAudio === audio) { try { audio.pause(); } catch (_) {} }
+        });
+      }
+      video.addEventListener('ended', () => {
+        if (activeVideoSceneId !== req.sceneId) return;
+        stopSceneVideoPreview();
+      });
+      _setWatchBtn(idx, '■ Fechar', false);
+      const p = video.play();
+      if (p && p.catch) p.catch(() => {
+        if (activeVideoSceneId !== req.sceneId) return;
+        stopSceneVideoPreview();
+        setStatus('Falha ao reproduzir a prévia de vídeo.', true);
+      });
+    }
+
+    window.toggleVideoPreview = async (idx) => {
+      const s = scenes[idx];
+      if (!s || !s.path || s.video_missing) return;
+      if (s.id === activeVideoSceneId) { stopSceneVideoPreview(); return; }
+      if (s.id === videoLoadingSceneId) return; // já carregando — não duplicar
+      stopSceneAudioPreview();
+      stopSceneVideoPreview();
+      _cancelPendingPreviewRequest();
+      const req = _newPreviewRequest(s.id);
+      videoLoadingSceneId = s.id;
+      _setWatchBtn(idx, 'Carregando...', true);
+      let videoUrl = null;
+      let narrUrl = null;
+      try {
+        const vres = await fetch('/api/slide-video/preview-scene-video', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({project_id: req.projectId, asset_path: s.path}),
+          signal: req.controller.signal,
+        });
+        if (!vres.ok) {
+          const d = await vres.json().catch(() => ({}));
+          throw new Error(d.error || `Erro ${vres.status}`);
+        }
+        videoUrl = URL.createObjectURL(await vres.blob());
+        let narrTiming = null;
+        const source = _previewSourceOf(idx);
+        // Cena narrada (fonte 'import' + bloco narration): busca o áudio
+        // de narração do projeto e prepara a sincronia lead_in/duração.
+        if (s.narration && source === 'import' &&
+            s.imported_audio_path && !s.audio_missing) {
+          const ares = await fetch('/api/slide-video/preview-imported-audio', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({project_id: req.projectId, asset_path: s.imported_audio_path}),
+            signal: req.controller.signal,
+          });
+          if (!ares.ok) {
+            const d = await ares.json().catch(() => ({}));
+            throw new Error(d.error || `Erro ${ares.status}`);
+          }
+          narrUrl = URL.createObjectURL(await ares.blob());
+          const durMs = typeof s.narration.duration_ms === 'number'
+            ? s.narration.duration_ms
+            : (s.narration.timing && typeof s.narration.timing.duration_ms === 'number'
+               ? s.narration.timing.duration_ms : 0);
+          narrTiming = {
+            leadSec: (typeof s.narration.lead_in_ms === 'number' ? s.narration.lead_in_ms : 0) / 1000,
+            durSec: durMs > 0 ? durMs / 1000 : Infinity,
+          };
+        }
+        if (!isPreviewRequestCurrent(req)) {
+          URL.revokeObjectURL(videoUrl);
+          if (narrUrl) URL.revokeObjectURL(narrUrl);
+          return;
+        }
+        _clearPreviewRequest(req);
+        videoLoadingSceneId = null;
+        _playSceneVideoPreview(req, videoUrl, narrUrl, narrTiming);
+      } catch (e) {
+        if (videoUrl) URL.revokeObjectURL(videoUrl);
+        if (narrUrl) URL.revokeObjectURL(narrUrl);
+        if (!isPreviewRequestCurrent(req)) return;
+        _clearPreviewRequest(req);
+        videoLoadingSceneId = null;
+        updateVideoPreviewButton(idx);
+        setStatus(e.message || 'Erro ao carregar prévia de vídeo.', true);
+      }
+    };
+
+    window.toggleScenePreview = async (idx) => {
+      const s = scenes[idx];
+      if (!s) return;
+      if (s.id === activePreviewSceneId) { stopSceneAudioPreview(); return; }
+      if (s.id === previewLoadingSceneId) return; // já gerando — não duplicar
+      stopSceneAudioPreview();
+      stopSceneVideoPreview();
+      _cancelPendingPreviewRequest(); // aborta geração de outra cena
+      const source = _previewSourceOf(idx);
+      if (source === 'tts') await _previewTts(idx, s);
+      else if (source === 'import') await _previewImported(idx, s);
+    };
+
+    window.updateSubtitleControls = (idx) => {
+      const mode = ($(`subtitleMode_${idx}`) || {}).value || 'inherit';
+      $(`subtitleWrap_${idx}`).classList.toggle('hidden', mode !== 'custom');
+    };
+
+    window.uploadAudio = async (idx) => {
+      const input = $(`audioInput_${idx}`);
+      const s = scenes[idx];
+      if (!s || !input.files.length) return;
+      // Contexto da request: Open/New/Save As incrementam previewContextVersion
+      // e trocam project.id — resposta tardia de um upload antigo é descartada
+      // sem tocar modelo, UI, dirty ou status do projeto novo.
+      const sceneId = s.id;
+      const uploadProjectId = project.id;
+      const uploadContextVersion = previewContextVersion;
+      const fd = new FormData();
+      fd.append('audio', input.files[0]);
+      setStatus('Enviando áudio...');
+      const res = await fetch('/api/slide-video/import-audio', { method: 'POST', body: fd });
+      const data = await res.json().catch(() => ({}));
+      const curIdx = findSceneIndexById(sceneId);
+      if (project.id !== uploadProjectId ||
+          previewContextVersion !== uploadContextVersion ||
+          curIdx === -1) return; // stale: arquivo pode ficar órfão em UPLOADS_DIR
+      if (!res.ok) { setStatus(data.error || 'Erro ao importar áudio.', true); return; }
+      // Novo áudio substitui o anterior: preview do arquivo velho não é mais
+      // representativo. Escreve no objeto ATUAL (reorder já foi resolvido por id).
+      const currentScene = scenes[curIdx];
+      invalidatePreviewForScene(sceneId);
+      currentScene.imported_audio_id = data.audio_id;
+      currentScene.imported_audio_path = data.path;
+      currentScene.imported_audio_name = data.original_name;
+      currentScene.audio_missing = false;
+      currentScene.audio_ref = null;
+      currentScene.expected_audio_path = '';
+      // Áudio novo não é a narração do pacote — desvincula metadados.
+      currentScene.narration = null;
+      currentScene.narration_info = null;
+      $(`audioName_${curIdx}`).textContent = 'Selecionado: ' + data.original_name;
+      const missingSlot = $(`audioMissing_${curIdx}`);
+      if (missingSlot) missingSlot.innerHTML = '';
+      updateAudioControls(curIdx);
+      markDirty();
+      setStatus('Áudio importado.');
+    };
+
+    window.removeImportedAudio = (idx) => {
+      const s = scenes[idx];
+      if (!s) return;
+      invalidatePreviewForScene(s.id);
+      // Sincroniza o objeto da cena: renderScenes() reconstrói o card a partir
+      // de s.* — sem isto o rádio voltava para 'import' e refs persistiam.
+      s.audio_source = 'tts';
+      s.imported_audio_id = null;
+      s.imported_audio_path = null;
+      s.imported_audio_name = '';
+      s.audio_ref = null;
+      s.audio_missing = false;
+      s.expected_audio_path = '';
+      s.narration = null;
+      s.narration_info = null;
+      $(`audioName_${idx}`).textContent = '';
+      const missingSlot = $(`audioMissing_${idx}`);
+      if (missingSlot) missingSlot.innerHTML = '';
+      const radios = document.querySelectorAll(`input[name="audioSource_${idx}"]`);
+      radios.forEach(r => { r.checked = r.value === 'tts'; });
+      updateAudioControls(idx);
+      markDirty();
+    };
+
+    // A última cena nunca tem sucessora: canonicaliza cut/0. A cena que
+    // deixou de ser última permanece cut/0 até o usuário escolher uma
+    // transição — não restaura valor antigo escondido (gate 8A).
+    window.enforceLastSceneTransition = () => {
+      if (!scenes.length) return;
+      const last = scenes[scenes.length - 1];
+      last.transition_type = 'cut';
+      last.transition_duration_sec = 0.0;
+    };
+
+    window.moveScene = (idx, delta) => {
+      const newIdx = idx + delta;
+      if (newIdx < 0 || newIdx >= scenes.length) return;
+      [scenes[idx], scenes[newIdx]] = [scenes[newIdx], scenes[idx]];
+      afterScenesReordered();
+    };
+
+    // Exclui a cena: preview dela (áudio e vídeo) para antes da remoção;
+    // narração associada morre com a cena — nenhum estado órfão.
+    window.deleteScene = (idx) => {
+      const s = scenes[idx];
+      if (!s) return;
+      invalidatePreviewForScene(s.id);
+      scenes.splice(idx, 1);
+      enforceLastSceneTransition();
+      renderScenes();
+      markDirty();
+      setStatus('Cena excluída.');
+    };
+
+    $('renderBtn').addEventListener('click', async () => {
+      const missing = scenes.filter(s => s.video_missing || !s.path);
+      if (missing.length) {
+        setStatus(`${missing.length} cena(s) com arquivo ausente — use "Localizar arquivo" antes de renderizar.`, true);
+        return;
+      }
+      enforceLastSceneTransition();
+      // RLB-02 preflight: boundary non-cut adjacente a áudio original é
+      // rejeitado no cliente (backend continua sendo a autoridade).
+      for (let i = 0; i < scenes.length - 1; i++) {
+        if ((scenes[i].transition_type || 'cut') !== 'cut' &&
+            (sceneUsesOriginalAudio(scenes[i]) || sceneUsesOriginalAudio(scenes[i + 1]))) {
+          setStatus(`Áudio original exige transição 'Corte' nas fronteiras adjacentes (cenas ${i + 1} e ${i + 2}).`, true);
+          return;
+        }
+      }
+      const scenePayloads = scenes.map((s, idx) => {
+        const source = (document.querySelector(`input[name="audioSource_${idx}"]:checked`) || {}).value || 'tts';
+        const scene = {
+          id: s.id,
+          path: s.path,
+          original_name: s.original_name,
+          playback_mode: $(`playback_${idx}`).value,
+          subtitle_mode: ($(`subtitleMode_${idx}`) || {}).value || 'inherit',
+          subtitle_text: ($(`subtitleText_${idx}`) || {}).value || null,
+          transition_type: s.transition_type || 'cut',
+          transition_duration_sec: typeof s.transition_duration_sec === 'number' ? s.transition_duration_sec : 0.0,
+          motion_effect: s.motion_effect || 'none',
+          color_effect: s.color_effect || 'none',
+        };
+        if (source === 'tts') {
+          scene.narration_text = $(`text_${idx}`).value.trim() || null;
+          scene.narration_voice = $(`voice_${idx}`).value;
+        } else if (source === 'import') {
+          if (s.imported_audio_id) scene.imported_audio_id = s.imported_audio_id;
+          else if (s.imported_audio_path) scene.imported_audio_path = s.imported_audio_path;
+          // Fase 9B2: bloco narration persistido (embedded) — só faz
+          // sentido com o áudio importado da cena; o backend revalida.
+          if (s.narration) scene.narration = s.narration;
+        } else if (source === 'original') {
+          scene.keep_original_audio = true;
+        }
+        return scene;
+      });
+      const payload = {
+        scenes: scenePayloads,
+        project_id: project.id,
+        settings: {
+          normalize_narration: $('normalizeNarration').checked,
+          trim_trailing_silence: $('trimSilence').checked,
+          subtitles_enabled: $('subtitlesEnabled').checked,
+          subtitle_position: $('subtitlePosition').value,
+          subtitle_size: $('subtitleSize').value,
+          subtitle_background: $('subtitleBackground').checked,
+        },
+        music: collectMusicBlock()
+      };
+      setStatus('Enfileirando renderização...');
+      const res = await fetch('/api/slide-video/render', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) { setStatus(data.error || 'Erro ao enfileirar.', true); return; }
+      currentJobId = data.job_id;
+      // Single-flight: um job por vez — re-habilita ao terminal do polling.
+      $('renderBtn').disabled = true;
+      $('cancelBtn').disabled = false;
+      $('downloadArea').classList.add('hidden');
+      startPolling();
+    });
+
+    $('cancelBtn').addEventListener('click', async () => {
+      if (!currentJobId) return;
+      await fetch(`/api/slide-video/cancel/${currentJobId}`, { method: 'POST' });
+      setStatus('Cancelamento solicitado.');
+    });
+
+    function startPolling() {
+      clearInterval(pollInterval);
+      $('progressBar').style.display = 'block';
+      pollInterval = setInterval(async () => {
+        const res = await fetch(`/api/slide-video/status/${currentJobId}`);
+        const data = await res.json();
+        if (data.status === 'completed') {
+          clearInterval(pollInterval);
+          updateProgress(100);
+          setStatus('Concluído!');
+          $('renderBtn').disabled = false;
+          $('cancelBtn').disabled = true;
+          $('downloadLink').href = `/api/slide-video/download/${currentJobId}`;
+          $('downloadArea').classList.remove('hidden');
+        } else if (data.status === 'failed') {
+          clearInterval(pollInterval);
+          setStatus('Falha: ' + (data.error || 'Erro desconhecido'), true);
+          $('renderBtn').disabled = false;
+          $('cancelBtn').disabled = true;
+        } else if (data.status === 'cancelled') {
+          clearInterval(pollInterval);
+          updateProgress(0);
+          setStatus('Cancelado.', false, true);
+          $('renderBtn').disabled = false;
+          $('cancelBtn').disabled = true;
+          $('downloadArea').classList.add('hidden');
+        } else {
+          updateProgress(data.progress || 0);
+          setStatus(`${data.status_texto || data.status} (${data.progress || 0}%)`);
+        }
+      }, 1000);
+    }
+
+    function updateProgress(pct) {
+      $('progressBar').firstElementChild.style.width = Math.min(100, Math.max(0, pct)) + '%';
+    }
+
+    function setStatus(text, isError=false, isWarn=false) {
+      const el = $('status');
+      el.textContent = text;
+      el.className = 'status ' + (isError ? 'error' : '') + (isWarn ? ' warn' : '');
+    }
+
+    // Configurações globais marcam o projeto como modificado
+    ['normalizeNarration', 'trimSilence',
+     'subtitlePosition', 'subtitleSize', 'subtitleBackground'].forEach(id => {
+      $(id).addEventListener('change', markDirty);
+    });
+
+    // ── Música de fundo ──
+    async function loadMusicLibrary() {
+      try {
+        const data = await api('/api/slide-video/music-library');
+        musicLibrary = data.tracks || [];
+      } catch (e) { musicLibrary = []; }
+      const sel = $('musicLibraryId');
+      sel.innerHTML = '';
+      // labels vêm do manifesto do servidor — textContent, nunca innerHTML
+      musicLibrary.forEach(t => {
+        const opt = document.createElement('option');
+        opt.value = t.id;
+        opt.textContent = t.label;
+        sel.appendChild(opt);
+      });
+      // Restaura o library_id do projeto aberto — repopular as options
+      // reseleciona a primeira faixa, o que trocaria a música silenciosamente
+      // quando o projeto aplicou seu ID antes da resposta da biblioteca.
+      if (musicState.library_id && musicLibrary.some(t => t.id === musicState.library_id)) {
+        sel.value = musicState.library_id;
+      }
+      musicLibraryLoaded = true;
+      updateMusicControls();
+    }
+
+    function updateMusicControls() {
+      const src = musicState.source;
+      // Fail-closed: a opção nasce disabled no HTML e só é habilitada
+      // quando o backend confirma pelo menos uma faixa disponível.
+      // Projetos legados com source=library mantêm o valor exibido —
+      // indisponibilidade é estado de UI, nunca mutação do projeto.
+      const libOpt = $('musicSource').querySelector('option[value="library"]');
+      const libraryAvailable = musicLibraryLoaded && musicLibrary.length > 0;
+      if (libOpt) libOpt.disabled = !libraryAvailable;
+      $('musicLibraryControls').classList.toggle('hidden', src !== 'library');
+      $('musicImportControls').classList.toggle('hidden', src !== 'imported');
+      const enabled = src !== 'none';
+      $('musicParams').style.opacity = enabled ? '1' : '0.5';
+      ['musicVolume', 'musicDucking', 'musicFadeIn', 'musicFadeOut'].forEach(id => {
+        $(id).disabled = !enabled;
+      });
+      // Nome do arquivo importado / estado ausente
+      $('musicFileName').textContent = musicState.asset_filename
+        ? 'Selecionado: ' + musicState.asset_filename : '';
+      const libSlot = $('musicLibraryMissing');
+      libSlot.innerHTML = '';
+      if (src === 'library' && musicState.music_missing) {
+        const libBadge = document.createElement('span');
+        libBadge.className = 'missing-badge';
+        libBadge.textContent = '⚠ Faixa da biblioteca não está disponível nesta instalação.';
+        libSlot.appendChild(libBadge);
+      }
+      const slot = $('musicMissing');
+      slot.innerHTML = '';
+      if (src === 'imported' && musicState.music_missing) {
+        const badge = document.createElement('span');
+        badge.className = 'missing-badge';
+        badge.textContent = '⚠ Arquivo de música ausente: ' + (musicState.expected_music_path || musicState.asset_filename);
+        slot.appendChild(badge);
+        const btn = document.createElement('button');
+        btn.className = 'secondary';
+        btn.textContent = 'Localizar música';
+        btn.onclick = () => startRelink(-1, 'music', '.mp3,.wav,.m4a,.aac,.ogg,audio/*');
+        slot.appendChild(btn);
+      }
+    }
+
+    $('musicSource').addEventListener('change', (e) => {
+      musicState.source = e.target.value;
+      updateMusicControls();
+      markDirty();
+    });
+    $('musicLibraryId').addEventListener('change', (e) => {
+      musicState.library_id = e.target.value || null;
+      markDirty();
+    });
+    $('musicVolume').addEventListener('input', () => {
+      $('musicVolumeVal').textContent = $('musicVolume').value + '%';
+      markDirty();
+    });
+    $('musicDucking').addEventListener('change', markDirty);
+    $('musicFadeIn').addEventListener('change', markDirty);
+    $('musicFadeOut').addEventListener('change', markDirty);
+
+    $('musicFileInput').addEventListener('change', async () => {
+      const input = $('musicFileInput');
+      if (!input.files.length) return;
+      const fd = new FormData();
+      fd.append('audio', input.files[0]);
+      setStatus('Enviando música...');
+      try {
+        const res = await fetch('/api/slide-video/import-music', {method: 'POST', body: fd});
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Erro ao importar música.');
+        musicState.asset_path = data.path;
+        musicState.asset_filename = data.original_name;
+        musicState.asset_ref = null;
+        musicState.music_missing = false;
+        musicState.expected_music_path = '';
+        updateMusicControls();
+        markDirty();
+        setStatus('Música importada.');
+      } catch (e) { setStatus(e.message, true); }
+      input.value = '';
+    });
+
+    // Preview simples da faixa da biblioteca (sem duplicar pipeline de mix)
+    $('musicPreviewBtn').addEventListener('click', () => {
+      const tid = $('musicLibraryId').value;
+      const track = musicLibrary.find(t => t.id === tid);
+      if (!track) return;
+      if (_musicAudio && !_musicAudio.paused) {
+        _musicAudio.pause();
+        _musicAudio = null;
+        $('musicPreviewBtn').textContent = 'Ouvir faixa';
+        return;
+      }
+      _musicAudio = new Audio('/static/audio/' + encodeURIComponent(track.filename));
+      _musicAudio.volume = 0.5;
+      _musicAudio.play().catch(() => setStatus('Não foi possível reproduzir a faixa.', true));
+      $('musicPreviewBtn').textContent = 'Parar';
+      _musicAudio.addEventListener('ended', () => {
+        _musicAudio = null;
+        $('musicPreviewBtn').textContent = 'Ouvir faixa';
+      });
+    });
+
+    updateMusicControls();
+
+    // Legendas desligadas: controles auxiliares ficam desabilitados
+    window.updateSubtitleGlobalControls = () => {
+      const on = $('subtitlesEnabled').checked;
+      $('subtitleGlobalControls').style.opacity = on ? '1' : '0.5';
+      ['subtitlePosition', 'subtitleSize', 'subtitleBackground'].forEach(id => {
+        $(id).disabled = !on;
+      });
+    };
+    $('subtitlesEnabled').addEventListener('change', () => {
+      updateSubtitleGlobalControls();
+      markDirty();
+    });
+
+    // Projeto inicial da sessão
+    // Biblioteca primeiro: evita corrida — applyProject pode fixar
+    // musicState.library_id antes das options existirem; a restauração em
+    // loadMusicLibrary cobre o caso tardio, mas a ordem elimina o caso comum.
+    (async () => {
+      await loadMusicLibrary();
+      // 10C — ?open=<project_id> abre um projeto gerenciado direto
+      // (usado pelo fluxo "Novo vídeo com IA" após a geração).
+      const openId = new URLSearchParams(location.search).get('open');
+      if (openId && /^[\w-]{8,64}$/.test(openId)) {
+        openManaged(openId);
+        return;
+      }
+      newProject().catch(e => setStatus(e.message, true));
+    })();
+  </script>
+</body>
+</html>
