@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "generated_for": "MotionLab F0.2 reproducible Windows development environment",
+  "selection_principle": "versoes reais observadas no host e compativeis com o hardware-alvo; nenhuma instalacao global; runtime do nucleo novo permanece stdlib-only",
+  "supported_python_floor": "3.11",
+  "selected": {
+    "python": {
+      "version": "3.14.2",
+      "role": "desenvolvimento e testes proprios",
+      "source": "python.org / py launcher",
+      "license": "PSF-2.0",
+      "justification": "alvo documentado pelo repositorio (3.11/3.14); presente no host; valida o caminho mais novo sem elevar o piso 3.11"
+    },
+    "node": {
+      "version": "22.22.2",
+      "role": "referencia/testes do Scene Engine vendorizado",
+      "source": "nodejs.org official dist",
+      "license": "MIT",
+      "justification": "versao pinada no manifesto de empacotamento vendorizado e presente no host"
+    },
+    "npm": {
+      "version": "10.9.7",
+      "role": "provisionamento de dependencias Node",
+      "source": "distribuido com Node.js 22.22.2",
+      "license": "Artistic-2.0",
+      "justification": "versao real associada ao Node selecionado; npm ci consome package-lock fixado"
+    },
+    "ffmpeg": {
+      "version": "7.1.1-essentials_build-www.gyan.dev",
+      "role": "dependencia externa de media para suites vendorizadas",
+      "source": "gyan.dev essentials build observado no host",
+      "license": "GPL-3.0-or-later com libx264; clearance de distribuicao pendente",
+      "justification": "necessario para fixtures/vendor tests; nao instalado nem alterado pelo bootstrap"
+    },
+    "chromium_headless_shell": {
+      "version": "153.0.8010.12",
+      "playwright_registry_revision": "1243",
+      "role": "renderer headless de referencia, opcional nesta fase",
+      "source": "Microsoft Playwright CDN conforme manifesto vendorizado",
+      "license": "BSD-3-Clause",
+      "justification": "pinado no manifesto vendorizado; nao baixado nesta fase por ser artefato substancial e nao necessario aos testes proprios"
+    },
+    "playwright": {
+      "version": "1.63.0",
+      "role": "dependencia Node vendorizada de referencia",
+      "source": "npm registry conforme package-lock.json",
+      "license": "Apache-2.0",
+      "justification": "fixada pelo package-lock do Scene Engine; browsers explicitamente nao baixados no bootstrap"
+    }
+  },
+  "dependency_sets": {
+    "runtime_motionlab_core": {
+      "files": [],
+      "policy": "stdlib apenas; nenhuma dependencia nova de runtime"
+    },
+    "development_python": {
+      "files": [
+        "requirements-dev.txt"
+      ],
+      "policy": "pytest e transitivas fixadas por versao e SHA-256; instalacao somente em .venv local"
+    },
+    "vendor_reference_python": {
+      "files": [
+        "vendor/asm_shell/requirements.txt",
+        "vendor/asm_shell/requirements-lock.txt"
+      ],
+      "policy": "referencia legada; nao importada automaticamente para o ambiente MotionLab"
+    },
+    "vendor_reference_node": {
+      "files": [
+        "vendor/scene_engine/package.json",
+        "vendor/scene_engine/package-lock.json"
+      ],
+      "policy": "npm ci local em vendor/scene_engine quando a suite Node for executada; node_modules nunca versionado"
+    },
+    "optional_models": {
+      "files": [],
+      "policy": "GGUF, Kokoro e faster-whisper nao sao baixados nem instalados na F0.2"
+    }
+  },
+  "security_and_legal_observations": {
+    "vendor_node_toolchain_audit": {
+      "command": "npm audit --json --package-lock-only em vendor/scene_engine",
+      "summary": {
+        "critical": 4,
+        "high": 1,
+        "moderate": 12,
+        "low": 0,
+        "info": 0,
+        "total": 17
+      },
+      "scope": "dependencias de desenvolvimento/teste vendorizadas, nao componentes definitivos de distribuicao MotionLab",
+      "constraint": "vendor/ permanece congelado na F0.2; vulnerabilidades herdadas devem ser tratadas na migracao antes de qualquer distribuicao",
+      "directly_affected_direct_dependencies": [
+        "typescript-eslint",
+        "vitest"
+      ],
+      "runtime_motionlab_core_impact": "nenhum; nucleo novo e stdlib-only"
+    },
+    "ffmpeg_license_gate": "build observado contém componentes GPL; clearance juridico/distribuicao permanece PENDING",
+    "third_party_legal_gates": "PENDING conforme autorizacao F0.2"
+  }
+}
