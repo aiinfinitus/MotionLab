@@ -40,7 +40,7 @@ def _validate_or_raise(instance: Any, schema_name: str) -> None:
 
 
 def _is_word_char(char: str) -> bool:
-    return char == "_" or char.isalnum()
+    return char == "_" or char.isalnum() or unicodedata.category(char).startswith("M")
 
 
 def _canonical_casefold(text: str) -> str:

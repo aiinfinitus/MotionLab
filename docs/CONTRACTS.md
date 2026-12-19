@@ -65,9 +65,9 @@ Politica normativa de correspondencia de `keyword`:
 - a ocorrencia e literal e contigua: espacos e pontuacao presentes dentro da
   keyword devem ser exatamente os mesmos na narracao;
 - a ocorrencia deve comecar e terminar em fronteira de palavra Unicode. Letras,
-  digitos e `_` contam como constituintes de palavra; pontuacao adjacente nao
-  impede uma palavra completa, mas prefixo/sufixo dentro de uma palavra maior
-  nao conta;
+  digitos, `_` e marcas combinantes Unicode contam como constituintes de palavra;
+  pontuacao adjacente nao impede uma palavra completa, mas prefixo/sufixo dentro
+  de uma palavra maior nao conta;
 - nao se usa similaridade semantica, LLM, transcricao ou correcao automatica;
   o texto-fonte de `narration` nunca e alterado pelo validador.
 

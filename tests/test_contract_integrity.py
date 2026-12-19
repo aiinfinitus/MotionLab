@@ -160,6 +160,15 @@ def test_combining_mark_does_not_create_word_boundary_for_unaccented_prefix():
         validate_brief(_unicode_brief(narration, "cafe"))
 
 
+def test_nonprecomposed_combining_mark_respects_word_boundary_and_literal_match():
+    marked = "af\u0301"
+    assert unicodedata.normalize("NFC", marked) == marked
+    narration = f"A {marked} medida organiza os elementos."
+    validate_brief(_unicode_brief(narration, marked))
+    with pytest.raises(ContractError, match="keyword fora da narracao"):
+        validate_brief(_unicode_brief(narration, "af"))
+
+
 def test_casefold_combining_sequence_is_canonical_and_stable():
     brief = _unicode_brief("O \u0130ndice medido organiza os elementos.", "i\u0307ndice")
     validate_brief(brief)
