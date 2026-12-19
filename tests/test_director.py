@@ -74,6 +74,16 @@ def test_rules_are_deterministic_for_same_input():
     assert plan_with_rules(text) == plan_with_rules(text)
 
 
+def test_rules_choose_reveal_keywords_from_the_actual_scene_narration_after_truncation():
+    text = "Introducao.\n\n" + "palavra pequena. " * 80 + " tempo custo processo"
+    brief = plan_with_rules(text)
+    validate_brief(brief)
+    for scene in brief["scenes"]:
+        narration = scene["narration"].lower()
+        for reveal in scene.get("reveals", []):
+            assert reveal["keyword"] in narration
+
+
 def test_rules_detect_big_stat_layout_for_numeric_scene():
     text = "Introducao ao tema.\n\nO crescimento foi 42% no periodo medido."
     brief = plan_with_rules(text)

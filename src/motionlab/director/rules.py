@@ -121,7 +121,6 @@ def plan_with_rules(text: str, language: str = "pt-BR",
     """Produz um VisualBrief a partir do texto, sem IA."""
     scenes_text = _split_scenes(text)
     scenes: list[dict[str, Any]] = []
-    keywords = _keywords(text, language, limit=4)
 
     for i, chunk in enumerate(scenes_text):
         layout = _pick_layout(chunk, i)
@@ -155,7 +154,7 @@ def plan_with_rules(text: str, language: str = "pt-BR",
 
         # revela por palavra-chave: liga o primeiro bloco/objeto a uma
         # palavra que realmente aparece na fala
-        scene_keywords = _keywords(chunk, language, limit=2)
+        scene_keywords = _keywords(scene["narration"], language, limit=2)
         reveals = []
         targets = [b["id"] for b in scene.get("blocks", [])]
         targets += [s["id"] for s in scene.get("steps", [])]
@@ -163,8 +162,9 @@ def plan_with_rules(text: str, language: str = "pt-BR",
         if "stat" in scene:
             targets.append("stat")
         for idx, target in enumerate(targets[:4]):
-            keyword = (scene_keywords or keywords)
-            keyword = keyword[idx % len(keyword)]
+            if not scene_keywords:
+                break
+            keyword = scene_keywords[idx % len(scene_keywords)]
             reveals.append({
                 "target": target,
                 "keyword": keyword,
