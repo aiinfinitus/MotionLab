@@ -20,10 +20,6 @@ from motionlab.sync.timeline import apply_sync_to_plan
 from .factories import clone, measured_words, minimal_brief, plan_for_layout, sync_document
 
 
-@pytest.mark.xfail(reason=(
-    "DEFECT-CORE-001 | esperado: reveal.target inexistente rejeitado por ContractError; "
-    "observado: validate_brief aceita alvo ausente; fase responsavel: F0.3"
-), strict=True)
 def test_defect_core_001_reveal_target_must_exist():
     brief = minimal_brief()
     brief["scenes"][0]["reveals"] = [{"target": "missing", "keyword": "sincronia"}]
@@ -31,10 +27,6 @@ def test_defect_core_001_reveal_target_must_exist():
         validate_brief(brief)
 
 
-@pytest.mark.xfail(reason=(
-    "DEFECT-CORE-002 | esperado: keyword ausente da narracao rejeitada; "
-    "observado: validate_brief aceita keyword sem ocorrencia literal; fase responsavel: F0.3"
-), strict=True)
 def test_defect_core_002_reveal_keyword_must_occur_in_narration():
     brief = minimal_brief()
     brief["scenes"][0]["reveals"] = [{"target": "b0", "keyword": "inexistente"}]
@@ -124,10 +116,6 @@ def test_defect_core_009_estimated_duration_must_carry_explicit_provenance():
     assert plan.get("duration_provenance") == "estimated-layout"
 
 
-@pytest.mark.xfail(reason=(
-    "DEFECT-CORE-010 | esperado: blocks[].object fora do vocabulario rejeitado; "
-    "observado: schema trata como string livre e validate_brief aceita; fase responsavel: F0.3"
-), strict=True)
 def test_defect_core_010_block_object_must_use_closed_vocabulary():
     brief = minimal_brief()
     brief["scenes"][0]["blocks"][0]["object"] = "dragon"
@@ -135,10 +123,6 @@ def test_defect_core_010_block_object_must_use_closed_vocabulary():
         validate_brief(brief)
 
 
-@pytest.mark.xfail(reason=(
-    "DEFECT-CORE-011 | esperado: ids duplicados de blocos rejeitados; "
-    "observado: verificacao em validate_brief e inerte e aceita duplicacao; fase responsavel: F0.3"
-), strict=True)
 def test_defect_core_011_duplicate_block_ids_must_be_rejected():
     brief = minimal_brief()
     duplicate = clone(brief["scenes"][0]["blocks"][0])
@@ -169,10 +153,6 @@ def test_defect_core_013_unknown_layout_must_fail_closed():
         render_scene(plan)
 
 
-@pytest.mark.xfail(reason=(
-    "DEFECT-CORE-014 | esperado: reveal.at_ms dentro de duration_ms conforme docs/CONTRACTS.md; "
-    "observado: validate_sync_plan nao verifica o limite; fase responsavel: F0.3"
-), strict=True)
 def test_defect_core_014_sync_reveal_must_be_within_scene_duration():
     scene = {
         "scene_id": "s01",
