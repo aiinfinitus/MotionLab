@@ -17,7 +17,18 @@
       "justification": "exige endurecimento semantico do validador/contrato, nao correcao local trivial",
       "responsible_phase": "F0.3",
       "xfail_test": "tests/test_known_defects.py::test_defect_core_001_reveal_target_must_exist",
-      "status": "xfail-strict"
+      "status": "resolved-F0.3",
+      "resolution": {
+        "phase": "F0.3",
+        "status": "RESOLVED",
+        "summary": "validate_brief passa a rejeitar reveal.target ausente do escopo revelavel da mesma cena; stat so e aceito quando a cena contem stat.",
+        "validator": "src/motionlab/contracts/loaders.py::validate_brief",
+        "regression_tests": [
+          "tests/test_known_defects.py::test_defect_core_001_reveal_target_must_exist",
+          "tests/test_contract_integrity.py::test_reveal_targets_accept_every_revealable_category_and_stat_without_mutation",
+          "tests/test_contract_integrity.py::test_reveal_target_existing_only_in_another_scene_is_rejected"
+        ]
+      }
     },
     {
       "id": "DEFECT-CORE-002",
@@ -28,7 +39,20 @@
       "justification": "depende de validacao semantica cruzada dentro do contrato",
       "responsible_phase": "F0.3",
       "xfail_test": "tests/test_known_defects.py::test_defect_core_002_reveal_keyword_must_occur_in_narration",
-      "status": "xfail-strict"
+      "status": "resolved-F0.3",
+      "resolution": {
+        "phase": "F0.3",
+        "status": "RESOLVED",
+        "summary": "validate_brief passa a exigir ocorrencia literal da keyword em narration, com casefold Unicode, pontuacao/espacamento exatos e fronteiras de palavra.",
+        "validator": "src/motionlab/contracts/loaders.py::validate_brief",
+        "regression_tests": [
+          "tests/test_known_defects.py::test_defect_core_002_reveal_keyword_must_occur_in_narration",
+          "tests/test_contract_integrity.py::test_keyword_matching_is_unicode_case_insensitive_but_literal",
+          "tests/test_contract_integrity.py::test_keyword_matching_requires_whole_word_boundaries",
+          "tests/test_contract_integrity.py::test_keyword_matching_requires_exact_punctuation_when_included",
+          "tests/test_director.py::test_rules_choose_reveal_keywords_from_the_actual_scene_narration_after_truncation"
+        ]
+      }
     },
     {
       "id": "DEFECT-CORE-003",
@@ -116,7 +140,18 @@
       "justification": "exige endurecimento de schema/validador; schemas v1 permanecem congelados",
       "responsible_phase": "F0.3",
       "xfail_test": "tests/test_known_defects.py::test_defect_core_010_block_object_must_use_closed_vocabulary",
-      "status": "xfail-strict"
+      "status": "resolved-F0.3",
+      "resolution": {
+        "phase": "F0.3",
+        "status": "RESOLVED",
+        "summary": "blocks[].object passa a usar a mesma autoridade de vocabulario fechado OBJECT_KINDS aplicada a objects[].kind.",
+        "validator": "src/motionlab/contracts/loaders.py::validate_brief",
+        "regression_tests": [
+          "tests/test_known_defects.py::test_defect_core_010_block_object_must_use_closed_vocabulary",
+          "tests/test_contract_integrity.py::test_block_object_accepts_every_closed_vocabulary_kind",
+          "tests/test_contract_integrity.py::test_block_object_rejects_values_outside_closed_vocabulary"
+        ]
+      }
     },
     {
       "id": "DEFECT-CORE-011",
@@ -127,7 +162,19 @@
       "justification": "correcao semantica simples, mas pertence ao endurecimento contratual da F0.3",
       "responsible_phase": "F0.3",
       "xfail_test": "tests/test_known_defects.py::test_defect_core_011_duplicate_block_ids_must_be_rejected",
-      "status": "xfail-strict"
+      "status": "resolved-F0.3",
+      "resolution": {
+        "phase": "F0.3",
+        "status": "RESOLVED",
+        "summary": "IDs de blocos, etapas e objetos passam a ser unicos conjuntamente por cena; stat e tratado como alvo reservado.",
+        "validator": "src/motionlab/contracts/loaders.py::validate_brief",
+        "regression_tests": [
+          "tests/test_known_defects.py::test_defect_core_011_duplicate_block_ids_must_be_rejected",
+          "tests/test_contract_integrity.py::test_duplicate_ids_across_revealable_categories_are_rejected",
+          "tests/test_contract_integrity.py::test_element_id_stat_is_rejected_as_reserved_target_even_without_stat_object",
+          "tests/test_contract_integrity.py::test_revealable_ids_may_repeat_in_different_scenes"
+        ]
+      }
     },
     {
       "id": "DEFECT-CORE-012",
@@ -160,7 +207,31 @@
       "justification": "exige endurecimento semantico do SyncPlan; schema v1 permanece congelado",
       "responsible_phase": "F0.3",
       "xfail_test": "tests/test_known_defects.py::test_defect_core_014_sync_reveal_must_be_within_scene_duration",
-      "status": "xfail-strict"
+      "status": "resolved-F0.3",
+      "resolution": {
+        "phase": "F0.3",
+        "status": "RESOLVED",
+        "summary": "validate_sync_plan passa a rejeitar reveal.at_ms maior que duration_ms; zero e o instante final incluso permanecem validos.",
+        "validator": "src/motionlab/contracts/loaders.py::validate_sync_plan",
+        "regression_tests": [
+          "tests/test_known_defects.py::test_defect_core_014_sync_reveal_must_be_within_scene_duration",
+          "tests/test_contract_integrity.py::test_sync_reveal_accepts_zero_and_inclusive_scene_end_boundary",
+          "tests/test_contract_integrity.py::test_sync_reveal_beyond_scene_duration_is_rejected",
+          "tests/test_contract_integrity.py::test_sync_reveal_negative_timestamp_is_rejected_by_schema"
+        ]
+      }
     }
-  ]
+  ],
+  "last_updated_phase": "F0.3",
+  "resolution_summary": {
+    "resolved_in_f0_3": [
+      "DEFECT-CORE-001",
+      "DEFECT-CORE-002",
+      "DEFECT-CORE-010",
+      "DEFECT-CORE-011",
+      "DEFECT-CORE-014"
+    ],
+    "remaining_open_count": 9,
+    "note": "Os cinco testes de caracterizacao da F0.3 foram convertidos em testes normais; os nove xfails remanescentes permanecem estritos e atribuidos as fases originais."
+  }
 }

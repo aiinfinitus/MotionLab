@@ -242,9 +242,9 @@
     },
     {
       "id": "RESIDUAL-GATE-006",
-      "title": "14 defeitos conhecidos do nucleo caracterizados por xfail estrito",
+      "title": "9 defeitos conhecidos remanescentes do nucleo caracterizados por xfail estrito",
       "status": "OPEN_XFAIL_STRICT",
-      "count": 14,
+      "count": 9,
       "responsible": "responsaveis das fases indicadas em docs/known_defects_register.json",
       "responsible_phase": "F0.3/F1/F2/F3 conforme cada defeito",
       "acceptance_criteria": [
@@ -259,13 +259,6 @@
       "blocks_foundation_merge": false,
       "blocks_release": true,
       "defects_by_phase": {
-        "F0.3": [
-          "DEFECT-CORE-001",
-          "DEFECT-CORE-002",
-          "DEFECT-CORE-010",
-          "DEFECT-CORE-011",
-          "DEFECT-CORE-014"
-        ],
         "F2": [
           "DEFECT-CORE-003"
         ],
@@ -282,7 +275,15 @@
           "DEFECT-CORE-009"
         ]
       },
-      "source_register": "docs/known_defects_register.json"
+      "source_register": "docs/known_defects_register.json",
+      "resolved_in_f0_3": [
+        "DEFECT-CORE-001",
+        "DEFECT-CORE-002",
+        "DEFECT-CORE-010",
+        "DEFECT-CORE-011",
+        "DEFECT-CORE-014"
+      ],
+      "resolution_note": "DEFECT-CORE-001, 002, 010, 011 e 014 foram resolvidos na F0.3 e seus xfails foram substituidos por testes normais; os nove defeitos remanescentes continuam abertos."
     }
   ],
   "globally_blocked_operations": [
