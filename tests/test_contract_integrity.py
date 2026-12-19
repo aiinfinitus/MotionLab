@@ -57,6 +57,13 @@ def test_reveal_target_must_exist_in_same_scene(target):
         validate_brief(brief)
 
 
+def test_reveal_target_stat_is_rejected_when_scene_has_no_stat_object():
+    brief = minimal_brief()
+    brief["scenes"][0]["reveals"] = [{"target": "stat", "keyword": "sincronia"}]
+    with pytest.raises(ContractError, match="reveal target inexistente"):
+        validate_brief(brief)
+
+
 def test_reveal_target_existing_only_in_another_scene_is_rejected():
     brief = _rich_scene_brief()
     first = brief["scenes"][0]
@@ -176,6 +183,15 @@ def test_block_object_rejects_values_outside_closed_vocabulary(object_kind):
         validate_brief(brief)
 
 
+def test_block_object_validation_error_is_deterministic():
+    brief = minimal_brief()
+    brief["scenes"][0]["reveals"] = []
+    brief["scenes"][0]["blocks"][0]["object"] = "dragon"
+    first = _error_message(lambda: validate_brief(clone(brief)))
+    second = _error_message(lambda: validate_brief(clone(brief)))
+    assert first == second
+
+
 def test_block_object_validation_is_independent_of_reveals_and_preserves_valid_input():
     brief = minimal_brief()
     brief["scenes"][0]["reveals"] = []
@@ -234,7 +250,9 @@ def test_revealable_ids_may_repeat_in_different_scenes():
     second = clone(brief["scenes"][0])
     second["id"] = "s02"
     brief["scenes"].append(second)
-    validate_brief(brief)
+    before = clone(brief)
+    assert validate_brief(brief) is brief
+    assert brief == before
 
 
 def test_duplicate_id_validation_error_is_deterministic():
