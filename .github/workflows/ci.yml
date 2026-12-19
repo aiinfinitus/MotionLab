@@ -1,0 +1,111 @@
+name: MotionLab CI
+
+'on':
+  pull_request:
+    branches: [main]
+  push:
+    branches:
+      - 'feat/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: motionlab-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows-foundation:
+    name: Windows foundation tests
+    runs-on: windows-2022
+    timeout-minutes: 20
+    env:
+      PYTHON_VERSION: '3.14.2'
+      NODE_VERSION: '22.22.2'
+      NPM_VERSION: '10.9.7'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: Provision Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Provision Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Verify provisioned toolchain
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $pythonVersion = (& python -c "import sys; print('.'.join(map(str, sys.version_info[:3])))").Trim()
+          if ($pythonVersion -ne $env:PYTHON_VERSION) { throw "Python inesperado: $pythonVersion" }
+          $nodeVersion = (& node --version).Trim()
+          if ($nodeVersion -ne "v$env:NODE_VERSION") { throw "Node inesperado: $nodeVersion" }
+          $npmVersion = (& npm --version).Trim()
+          if ($npmVersion -ne $env:NPM_VERSION) { throw "npm inesperado: $npmVersion" }
+          python --version
+          node --version
+          npm --version
+
+      - name: Provision isolated Python environment
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -m venv .venv
+          .\.venv\Scripts\python.exe -m pip install --disable-pip-version-check --requirement requirements-dev.txt
+
+      - name: Record environment diagnostic
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force artifacts | Out-Null
+          .\.venv\Scripts\python.exe tools\diagnose_environment.py --output artifacts\environment_diagnostic.json | Out-Null
+
+      - name: Run offline MotionLab tests
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          .\.venv\Scripts\python.exe -m pytest tests -q --junitxml=artifacts\motionlab-tests-junit.xml
+
+      - name: Validate test report integrity
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          [xml]$report = Get-Content artifacts\motionlab-tests-junit.xml -Raw
+          $suite = $report.testsuites.testsuite
+          if ($null -eq $suite) { throw 'testsuite ausente no relatorio JUnit' }
+          if ([int]$suite.tests -lt 1) { throw 'relatorio JUnit sem testes' }
+          if ([int]$suite.failures -ne 0 -or [int]$suite.errors -ne 0) {
+            throw "relatorio JUnit registra failures=$($suite.failures), errors=$($suite.errors)"
+          }
+          "JUnit integro: tests=$($suite.tests), skipped=$($suite.skipped), failures=0, errors=0"
+
+      - name: Verify generated artifacts are not tracked
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tracked = git ls-files | Select-String -Pattern '(^|/)(\.venv|node_modules|artifacts|out|dist|build)(/|$)'
+          if ($tracked) {
+            $tracked
+            throw 'artefato gerado ou dependencia local versionada'
+          }
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: motionlab-windows-test-report
+          path: |
+            artifacts/environment_diagnostic.json
+            artifacts/motionlab-tests-junit.xml
+          if-no-files-found: warn
+          retention-days: 14

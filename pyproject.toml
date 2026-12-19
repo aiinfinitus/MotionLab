@@ -1,0 +1,8 @@
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-ra"
+xfail_strict = true
+markers = [
+    "network_control: teste controla manualmente a instalacao do guarda de rede",
+]

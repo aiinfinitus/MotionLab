@@ -1,0 +1,296 @@
+{
+  "schema_version": 1,
+  "register": "MotionLab residual gates and blocking criteria",
+  "consolidated_in_phase": "F0.2-R2",
+  "status": "CONSOLIDATED_OPEN_GATES",
+  "scope_note": "Estes gates residuais nao impedem isoladamente a integracao controlada da fundacao de testes quando permanecem explicitos. Eles bloqueiam as capacidades produtivas, homologacoes ou distribuicao indicadas em cada entrada.",
+  "entries": [
+    {
+      "id": "RESIDUAL-GATE-001",
+      "title": "isolamento operacional de rede para Chromium e processos nativos",
+      "status": "NOT_VERIFIED",
+      "responsible": "Tech Lead + executor da fase de renderizacao/homologacao offline",
+      "responsible_phase": "antes da homologacao de frames nativos; obrigatorio na F1 se frames nativos forem usados para regressao visual",
+      "acceptance_criteria": [
+        "mecanismo operacional autorizado e verificavel cobrindo processos filhos nativos",
+        "probe real de navegador executado sob isolamento, sem alteracao global de firewall/adaptador/politica Windows",
+        "destino externo bloqueado com evidencia especifica e loopback local preservado",
+        "resultado publicado separando disponibilidade de navegador, isolamento, execucao e bloqueio"
+      ],
+      "blocked_operations": [
+        "homologacao de frames nativos",
+        "garantia offline completa de processos nativos",
+        "regressao visual baseada em captura Chromium nativa"
+      ],
+      "blocks_foundation_merge": false,
+      "blocks_release": true,
+      "evidence": "chromium_isolation_gate.json e docs/OFFLINE_TESTING.md"
+    },
+    {
+      "id": "RESIDUAL-GATE-002",
+      "title": "23 falhas legadas do ASM Shell",
+      "status": "OPEN_CLASSIFIED_NO_NEW_REGRESSION",
+      "count": 23,
+      "responsible": "engenharia de release/migracao do shell",
+      "responsible_phase": "F5 ou fase especifica de migracao/empacotamento do shell",
+      "classification": "dependencia de empacotamento, caminho legado ou componente nao migrado; nao classificadas como regressao real introduzida pela fundacao",
+      "acceptance_criteria": [
+        "cada falha corrigida ou excluida comprovadamente por escopo",
+        "suite aplicavel verde em ambiente reproduzivel",
+        "nenhuma regressao nova"
+      ],
+      "blocked_operations": [
+        "release engineering do shell legado",
+        "distribuicao comercial baseada no empacotamento ASM"
+      ],
+      "blocks_foundation_merge": false,
+      "blocks_release": true,
+      "evidence_basis": "execucao F0.2-R1; nao reexecutada integralmente na R2 porque vendor/ permaneceu inalterado e o delta R2 e restrito ao guarda Node de testes",
+      "failing_tests": [
+        "tests/test_phase11_release_engineering.py::test_shipped_first_party_assets_tracked",
+        "tests/test_phase11_release_engineering.py::test_planner_resources_tracked",
+        "tests/test_phase11_release_engineering.py::test_kokoro_manifest_hashes",
+        "tests/test_phase11_release_engineering.py::test_license_inventory_schema",
+        "tests/test_phase9d_packaged_runtime.py::TestSelfBridgeMode::test_bad_request_returns_json_error",
+        "tests/test_phase9d_packaged_runtime.py::TestSelfBridgeMode::test_probe_edge_offline_shape",
+        "tests/test_release_readiness_ffmpeg_packaging.py::ManifestContract::test_archive_sha_exact",
+        "tests/test_release_readiness_ffmpeg_packaging.py::ManifestContract::test_archive_url_pinned",
+        "tests/test_release_readiness_ffmpeg_packaging.py::ManifestContract::test_exe_hashes_full_sha256",
+        "tests/test_release_readiness_ffmpeg_packaging.py::ManifestContract::test_manifest_schema",
+        "tests/test_release_readiness_ffmpeg_packaging.py::ManifestContract::test_required_config_present",
+        "tests/test_release_readiness_ffmpeg_packaging.py::FetchVerification::test_archive_hash_mismatch_rejected",
+        "tests/test_release_readiness_ffmpeg_packaging.py::FetchVerification::test_exe_hash_mismatch_rejected",
+        "tests/test_release_readiness_ffmpeg_packaging.py::FetchVerification::test_offline_no_network",
+        "tests/test_release_readiness_ffmpeg_packaging.py::FetchVerification::test_partial_pair_never_promoted",
+        "tests/test_release_readiness_ffmpeg_packaging.py::FetchVerification::test_zip_traversal_rejected",
+        "tests/test_release_readiness_ffmpeg_packaging.py::PairPromotionTransaction::test_failure_before_old_rename_keeps_pair",
+        "tests/test_release_readiness_ffmpeg_packaging.py::PairPromotionTransaction::test_failure_promoting_new_dir_rolls_back",
+        "tests/test_release_readiness_ffmpeg_packaging.py::PairPromotionTransaction::test_no_previous_pair_failure_leaves_no_partial",
+        "tests/test_release_readiness_ffmpeg_packaging.py::PairPromotionTransaction::test_persistent_lock_bounded_failure",
+        "tests/test_release_readiness_ffmpeg_packaging.py::PairPromotionTransaction::test_post_promotion_rehash_failure_rolls_back",
+        "tests/test_release_readiness_ffmpeg_packaging.py::PairPromotionTransaction::test_success_promotes_new_pair_and_removes_backup",
+        "tests/test_release_readiness_ffmpeg_packaging.py::PairPromotionTransaction::test_transient_lock_retries_then_succeeds"
+      ]
+    },
+    {
+      "id": "RESIDUAL-GATE-003",
+      "title": "12 falhas remanescentes do Scene Engine",
+      "status": "OPEN_CLASSIFIED_NO_NEW_REGRESSION",
+      "count": 12,
+      "responsible": "engenharia de renderizacao/captura",
+      "responsible_phase": "F4 ou gate anterior ao uso produtivo de captura Chromium",
+      "classification": "captura Chromium autoritativa/empacotamento e ciclo de vida de captura; sem regressao nova na comparacao F0.2-R1",
+      "acceptance_criteria": [
+        "browser autoritativo empacotado e verificado",
+        "captura de frames deterministicos passa",
+        "ciclo de vida CLI/browser passa",
+        "isolamento operacional RESIDUAL-GATE-001 comprovado quando a captura for homologada"
+      ],
+      "blocked_operations": [
+        "homologacao de captura de frames nativa",
+        "renderizacao produtiva baseada no Scene Engine"
+      ],
+      "blocks_foundation_merge": false,
+      "blocks_release": true,
+      "evidence_basis": "execucao F0.2-R1; nao reexecutada integralmente na R2 porque vendor/ permaneceu inalterado e o delta R2 e restrito ao guarda Node de testes",
+      "failing_tests": [
+        "tests/capture-lifecycle.test.ts > phase-7d capture lifecycle > owned browser: page/context/browser closed gracefully after capture",
+        "tests/capture-lifecycle.test.ts > phase-7d capture lifecycle > caller-owned browser is used but never closed by capture",
+        "tests/capture-lifecycle.test.ts > phase-7d capture lifecycle > no context accumulation across sequential captures on a shared browser",
+        "tests/capture-lifecycle.test.ts > phase-7d capture lifecycle > CLI: successful capture exits naturally with code 0, bounded latency",
+        "tests/capture-lifecycle.test.ts > phase-7d capture lifecycle > CLI: sequential invocations each exit naturally (batch safety)",
+        "tests/frame-capture.test.ts > phase-4 deterministic frame capture > captures exactly N contiguous PNGs + manifest + sha256 sidecar",
+        "tests/frame-capture.test.ts > phase-4 deterministic frame capture > PNG dimensions equal canvas (320x240), opaque exact size",
+        "tests/frame-capture.test.ts > phase-4 deterministic frame capture > existing output: fails closed by default, replaces with overwrite",
+        "tests/frame-capture.test.ts > phase-4 deterministic frame capture > rejects non-authoritative browser version pin",
+        "tests/frame-capture.test.ts > phase-4 deterministic frame capture > rejects system-browser fallback in authoritative mode (when label is not bundled)",
+        "tests/frame-capture.test.ts > phase-4 deterministic frame capture > two fresh-context captures produce identical frame hashes",
+        "tests/frame-capture.test.ts > phase-4 deterministic frame capture > frame 0 is not the final composition (no stale-frame capture)"
+      ]
+    },
+    {
+      "id": "RESIDUAL-GATE-004",
+      "title": "17 avisos npm herdados do toolchain vendorizado",
+      "status": "OPEN_REGISTERED",
+      "count": 17,
+      "severity_totals": {
+        "info": 0,
+        "low": 0,
+        "moderate": 12,
+        "high": 1,
+        "critical": 4,
+        "total": 17
+      },
+      "responsible": "engenharia de release/seguranca de dependencias",
+      "responsible_phase": "antes de distribuicao comercial; revisar na migracao do Scene Engine",
+      "acceptance_criteria": [
+        "cada aviso corrigido, atualizado com compatibilidade comprovada ou excluido da distribuicao",
+        "fast-uri, unico item transitivo de runtime identificado, resolvido ou comprovadamente fora do pacote distribuido"
+      ],
+      "blocked_operations": [
+        "distribuicao comercial",
+        "empacotamento de runtime Node/Scene Engine"
+      ],
+      "blocks_foundation_merge": false,
+      "blocks_release": true,
+      "components": [
+        {
+          "component": "@typescript-eslint/eslint-plugin",
+          "severity": "moderate",
+          "scope": "transitive-dev-toolchain-vendor-reference"
+        },
+        {
+          "component": "@typescript-eslint/parser",
+          "severity": "moderate",
+          "scope": "transitive-dev-toolchain-vendor-reference"
+        },
+        {
+          "component": "@typescript-eslint/type-utils",
+          "severity": "moderate",
+          "scope": "transitive-dev-toolchain-vendor-reference"
+        },
+        {
+          "component": "@typescript-eslint/typescript-estree",
+          "severity": "moderate",
+          "scope": "transitive-dev-toolchain-vendor-reference"
+        },
+        {
+          "component": "@typescript-eslint/utils",
+          "severity": "moderate",
+          "scope": "transitive-dev-toolchain-vendor-reference"
+        },
+        {
+          "component": "@vitest/mocker",
+          "severity": "moderate",
+          "scope": "transitive-dev-toolchain-vendor-reference"
+        },
+        {
+          "component": "cross-spawn",
+          "severity": "critical",
+          "scope": "transitive-dev-toolchain-vendor-reference"
+        },
+        {
+          "component": "esbuild",
+          "severity": "moderate",
+          "scope": "transitive-dev-toolchain-vendor-reference"
+        },
+        {
+          "component": "fast-uri",
+          "severity": "moderate",
+          "scope": "runtime-transitive-vendor-reference"
+        },
+        {
+          "component": "minimatch",
+          "severity": "moderate",
+          "scope": "transitive-dev-toolchain-vendor-reference"
+        },
+        {
+          "component": "semver",
+          "severity": "moderate",
+          "scope": "transitive-dev-toolchain-vendor-reference"
+        },
+        {
+          "component": "source-map-js",
+          "severity": "high",
+          "scope": "transitive-dev-toolchain-vendor-reference"
+        },
+        {
+          "component": "tinypool",
+          "severity": "critical",
+          "scope": "transitive-dev-toolchain-vendor-reference"
+        },
+        {
+          "component": "typescript-eslint",
+          "severity": "moderate",
+          "scope": "direct-dev-toolchain-vendor-reference"
+        },
+        {
+          "component": "vite",
+          "severity": "critical",
+          "scope": "transitive-dev-toolchain-vendor-reference"
+        },
+        {
+          "component": "vite-node",
+          "severity": "moderate",
+          "scope": "transitive-dev-toolchain-vendor-reference"
+        },
+        {
+          "component": "vitest",
+          "severity": "critical",
+          "scope": "direct-dev-toolchain-vendor-reference"
+        }
+      ]
+    },
+    {
+      "id": "RESIDUAL-GATE-005",
+      "title": "gates juridicos de terceiros e benchmark editorial",
+      "status": "PENDING",
+      "responsible": "Tech Lead/proprietario + revisao juridica quando aplicavel",
+      "responsible_phase": "F1 para benchmark visual; F5 para gates juridicos e bundle NOTICE",
+      "acceptance_criteria": [
+        "licencas de FFmpeg/Kokoro/espeak/modelo/fontes/musica/imagens revisadas e manifesto NOTICE produzido",
+        "benchmark editorial avaliado sem executar instrucoes externas como operacao",
+        "nenhum material do Editorial Pack publicado ou distribuido como parte do produto sem autorizacao"
+      ],
+      "blocked_operations": [
+        "homologacao visual contra benchmark",
+        "distribuicao comercial",
+        "inclusao de assets/terceiros no instalador"
+      ],
+      "blocks_foundation_merge": false,
+      "blocks_release": true
+    },
+    {
+      "id": "RESIDUAL-GATE-006",
+      "title": "14 defeitos conhecidos do nucleo caracterizados por xfail estrito",
+      "status": "OPEN_XFAIL_STRICT",
+      "count": 14,
+      "responsible": "responsaveis das fases indicadas em docs/known_defects_register.json",
+      "responsible_phase": "F0.3/F1/F2/F3 conforme cada defeito",
+      "acceptance_criteria": [
+        "cada xfail resolvido na fase responsavel ou mantido com justificativa individual",
+        "XPASS inesperado tratado como evento de revisao",
+        "nenhum xfail apresentado como funcionalidade homologada"
+      ],
+      "blocked_operations": [
+        "homologacao das funcionalidades afetadas",
+        "fechamento das fases responsaveis"
+      ],
+      "blocks_foundation_merge": false,
+      "blocks_release": true,
+      "defects_by_phase": {
+        "F0.3": [
+          "DEFECT-CORE-001",
+          "DEFECT-CORE-002",
+          "DEFECT-CORE-010",
+          "DEFECT-CORE-011",
+          "DEFECT-CORE-014"
+        ],
+        "F2": [
+          "DEFECT-CORE-003"
+        ],
+        "F1": [
+          "DEFECT-CORE-004",
+          "DEFECT-CORE-005",
+          "DEFECT-CORE-006",
+          "DEFECT-CORE-012",
+          "DEFECT-CORE-013"
+        ],
+        "F3": [
+          "DEFECT-CORE-007",
+          "DEFECT-CORE-008",
+          "DEFECT-CORE-009"
+        ]
+      },
+      "source_register": "docs/known_defects_register.json"
+    }
+  ],
+  "globally_blocked_operations": [
+    "garantia offline completa de processos nativos",
+    "homologacao de frames nativos",
+    "distribuicao comercial",
+    "release/installer",
+    "homologacao visual final contra benchmark"
+  ],
+  "foundation_merge_note": "A integracao da fundacao de testes pode ser avaliada porque estes gates estao explicitos, classificados e nao representam regressao nova; eles continuam bloqueando as capacidades acima."
+}
