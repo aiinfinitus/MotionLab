@@ -56,10 +56,12 @@ Regras do contrato:
 
 Politica normativa de correspondencia de `keyword`:
 
-- a comparacao e insensivel a maiusculas/minusculas Unicode por `casefold`;
-- acentos e formas Unicode nao sao transliterados nem removidos: `acao` e
-  `ação` permanecem distintos, e a sequencia de codigos tem que ser a mesma
-  apos `casefold`;
+- antes da comparacao, keyword e narracao sao normalizadas para NFC; formas
+  canonicamente equivalentes NFC/NFD representam o mesmo texto;
+- depois aplica-se `casefold` Unicode e uma nova normalizacao NFC, de modo que
+  a comparacao use uma forma canonica estavel sem depender da caixa original;
+- acentos nao sao transliterados nem removidos: `acao` e `ação` permanecem
+  distintos;
 - a ocorrencia e literal e contigua: espacos e pontuacao presentes dentro da
   keyword devem ser exatamente os mesmos na narracao;
 - a ocorrencia deve comecar e terminar em fronteira de palavra Unicode. Letras,

@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import json
+import unicodedata
+
 import pytest
 
 from motionlab.contracts.loaders import ContractError, validate_brief, validate_sync_plan
@@ -16,6 +19,26 @@ def _error_message(factory) -> str:
     except ContractError as exc:
         return str(exc)
     raise AssertionError("ContractError esperado")
+
+
+def _validation_result(brief: dict) -> tuple[str, str | None]:
+    try:
+        validate_brief(brief)
+    except ContractError as exc:
+        return "REJECTED", str(exc)
+    return "ACCEPTED", None
+
+
+def _utf8_json_bytes(value: dict) -> bytes:
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+
+
+def _unicode_brief(narration: str, keyword: str) -> dict:
+    brief = minimal_brief()
+    scene = brief["scenes"][0]
+    scene["narration"] = narration
+    scene["reveals"] = [{"target": "b0", "keyword": keyword}]
+    return brief
 
 
 def _rich_scene_brief() -> dict:
@@ -106,6 +129,65 @@ def test_keyword_matching_preserves_unicode_accents_without_transliteration():
     scene["reveals"] = [{"target": "b0", "keyword": "sincronía"}]
     with pytest.raises(ContractError, match="keyword fora da narracao"):
         validate_brief(brief)
+
+
+def test_keyword_nfc_matches_canonically_equivalent_nfd_narration():
+    keyword = unicodedata.normalize("NFC", "ação")
+    narration = "A " + unicodedata.normalize("NFD", "ação") + " medida organiza os elementos."
+    validate_brief(_unicode_brief(narration, keyword))
+
+
+def test_keyword_nfd_matches_canonically_equivalent_nfc_narration():
+    keyword = unicodedata.normalize("NFD", "ação")
+    narration = "A " + unicodedata.normalize("NFC", "ação") + " medida organiza os elementos."
+    validate_brief(_unicode_brief(narration, keyword))
+
+
+def test_keyword_unicode_casefold_matches_accented_capitalization():
+    narration = "A " + unicodedata.normalize("NFC", "ação") + " medida organiza os elementos."
+    validate_brief(_unicode_brief(narration, "AÇÃO"))
+
+
+def test_keyword_unaccented_form_does_not_match_accented_narration():
+    narration = "A " + unicodedata.normalize("NFC", "ação") + " medida organiza os elementos."
+    with pytest.raises(ContractError, match="keyword fora da narracao"):
+        validate_brief(_unicode_brief(narration, "acao"))
+
+
+def test_combining_mark_does_not_create_word_boundary_for_unaccented_prefix():
+    narration = "A " + unicodedata.normalize("NFD", "café") + " medida organiza os elementos."
+    with pytest.raises(ContractError, match="keyword fora da narracao"):
+        validate_brief(_unicode_brief(narration, "cafe"))
+
+
+def test_casefold_combining_sequence_is_canonical_and_stable():
+    brief = _unicode_brief("O \u0130ndice medido organiza os elementos.", "i\u0307ndice")
+    validate_brief(brief)
+
+
+def test_unicode_punctuation_and_spacing_remain_literal_after_normalization():
+    narration = "A ação, medida organiza os elementos."
+    validate_brief(_unicode_brief(narration, "ação, medida"))
+    with pytest.raises(ContractError, match="keyword fora da narracao"):
+        validate_brief(_unicode_brief(narration, "ação,  medida"))
+
+
+def test_unicode_validation_preserves_input_bytes_exactly():
+    keyword = unicodedata.normalize("NFC", "ação")
+    narration = "A " + unicodedata.normalize("NFD", "ação") + " medida organiza os elementos."
+    brief = _unicode_brief(narration, keyword)
+    before = _utf8_json_bytes(brief)
+    validate_brief(brief)
+    assert _utf8_json_bytes(brief) == before
+
+
+def test_unicode_validation_outcomes_are_deterministic():
+    keyword = unicodedata.normalize("NFC", "ação")
+    narration = "A " + unicodedata.normalize("NFD", "ação") + " medida organiza os elementos."
+    accepted = _unicode_brief(narration, keyword)
+    rejected = _unicode_brief(narration, "acao")
+    assert _validation_result(clone(accepted)) == _validation_result(clone(accepted))
+    assert _validation_result(clone(rejected)) == _validation_result(clone(rejected))
 
 
 def test_keyword_matching_requires_whole_word_boundaries():

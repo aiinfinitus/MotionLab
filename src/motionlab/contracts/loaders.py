@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import unicodedata
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -42,10 +43,14 @@ def _is_word_char(char: str) -> bool:
     return char == "_" or char.isalnum()
 
 
+def _canonical_casefold(text: str) -> str:
+    return unicodedata.normalize("NFC", unicodedata.normalize("NFC", text).casefold())
+
+
 def _keyword_occurs_literally(keyword: str, narration: str) -> bool:
-    """Verifica ocorrencia literal com casefold Unicode e fronteiras de palavra."""
-    needle = keyword.casefold()
-    haystack = narration.casefold()
+    """Verifica ocorrencia literal canonica com casefold Unicode e fronteiras."""
+    needle = _canonical_casefold(keyword)
+    haystack = _canonical_casefold(narration)
     if not needle:
         return False
     position = 0
