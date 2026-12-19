@@ -26,6 +26,7 @@ EXTERNAL_TEST_IP = "192.0.2.1"
 EXTERNAL_DNS_NAME = "example.com"
 PY_PROBE = ROOT / "tools" / "network_child_probe.py"
 NODE_PROBE = ROOT / "tools" / "network_child_probe.mjs"
+NODE_ESM_REFERENCE_PROBE = ROOT / "tools" / "node_esm_reference_probe.mjs"
 
 
 def test_external_tcp_blocked_before_connect():
@@ -261,6 +262,90 @@ def test_node_loopback_fetch_remains_functional():
         thread.join(timeout=2)
 
 
+def test_node_named_esm_exports_are_synchronized_after_guard_load():
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Node indisponivel no host")
+    proc = subprocess.run(
+        [node, str(NODE_ESM_REFERENCE_PROBE)],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        env=offline_node_env(),
+        timeout=10,
+    )
+    assert proc.returncode == 0, proc.stderr + proc.stdout
+    payload = json.loads(proc.stdout)
+    assert payload["divergent"] == []
+    assert all(row["synchronized"] for row in payload["rows"])
+
+
+def test_node_named_esm_http_loopback_remains_functional():
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Node indisponivel no host")
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):  # noqa: N802 - API stdlib
+            body = b"ok"
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, format, *args):  # noqa: A002 - API stdlib
+            return
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        proc = subprocess.run(
+            [node, str(NODE_PROBE), "esm-http-loopback", str(server.server_port)],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            env=offline_node_env(),
+            timeout=10,
+        )
+        assert proc.returncode == 0, proc.stderr + proc.stdout
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
+
+
+def test_node_named_esm_tcp_loopback_remains_functional():
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Node indisponivel no host")
+    listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    listener.bind(("127.0.0.1", 0))
+    listener.listen(1)
+    port = listener.getsockname()[1]
+
+    def accept_once():
+        conn, _ = listener.accept()
+        conn.close()
+
+    thread = threading.Thread(target=accept_once, daemon=True)
+    thread.start()
+    try:
+        proc = subprocess.run(
+            [node, str(NODE_PROBE), "esm-net-loopback", str(port)],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            env=offline_node_env(),
+            timeout=10,
+        )
+        assert proc.returncode == 0, proc.stderr + proc.stdout
+    finally:
+        listener.close()
+        thread.join(timeout=2)
+
+
 @pytest.mark.parametrize("kind", [
     "tcp",
     "dns",
@@ -312,6 +397,18 @@ def test_python_subprocess_inherits_network_block(kind):
     "http2",
     "fetch",
     "websocket",
+    "esm-dns-lookup",
+    "esm-dns-resolve4",
+    "esm-dns-promises-lookup",
+    "esm-dns-promises-resolve4",
+    "esm-net-connect",
+    "esm-net-create-connection",
+    "esm-tls-connect",
+    "esm-http-request",
+    "esm-http-get",
+    "esm-https-request",
+    "esm-https-get",
+    "esm-http2-connect",
 ])
 def test_node_subprocess_guard_blocks_external_network(kind):
     node = shutil.which("node")

@@ -50,7 +50,10 @@ O audit hook do CPython nao pode ser removido depois de instalado. Ele permanece
 | `http2.connect()` | patch do factory publico |
 | `fetch()` global | patch da funcao global |
 | `WebSocket` global | wrapper da classe global |
+| exportacoes nomeadas ESM dos modulos nativos instrumentados | sincronizadas com as exportacoes CommonJS/default por `syncBuiltinESMExports()` apos os patches |
 | processos Node filhos | cobertos quando iniciados com `offline_node_env()` ou `--import` equivalente |
+
+A sincronizacao de builtins cobre importacoes nomeadas ESM resolvidas depois do carregamento do guarda. Ela nao reescreve referencias ja capturadas antes desse carregamento.
 
 ## Limitacoes explicitas
 
@@ -76,7 +79,8 @@ A garantia offline completa para processos nativos exige isolamento operacional 
 `tests/test_network_guard.py` contem testes negativos por protecao, incluindo subprocessos Python/Node. Os probes intencionais ficam em:
 
 - `tools/network_child_probe.py`;
-- `tools/network_child_probe.mjs`.
+- `tools/network_child_probe.mjs`;
+- `tools/node_esm_reference_probe.mjs` para sincronizacao de exportacoes nomeadas ESM sem trafego de rede.
 
 Os testes tambem preservam loopback HTTP em Python e Node. O relatorio de release deve separar `blocked` de `success`: uma excecao generica, timeout ou erro de DNS nao constitui prova de bloqueio.
 

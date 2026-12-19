@@ -6,8 +6,10 @@ import http2 from 'node:http2';
 import https from 'node:https';
 import net from 'node:net';
 import dns from 'node:dns';
+import dnsPromises from 'node:dns/promises';
 import dgram from 'node:dgram';
 import tls from 'node:tls';
+import { syncBuiltinESMExports } from 'node:module';
 
 const attempts = [];
 globalThis.__motionlabNetworkAttempts = attempts;
@@ -136,11 +138,15 @@ for (const method of dnsCallbackMethods) patchCallbackDnsMethod(dns, method, 'dn
 if (dns.Resolver?.prototype) {
   for (const method of dnsCallbackMethods) patchCallbackDnsMethod(dns.Resolver.prototype, method, 'dns-resolver');
 }
-if (dns.promises) {
-  for (const method of dnsCallbackMethods) patchPromiseDnsMethod(dns.promises, method, 'dns-promises');
-  if (dns.promises.Resolver?.prototype) {
-    for (const method of dnsCallbackMethods) patchPromiseDnsMethod(dns.promises.Resolver.prototype, method, 'dns-promises-resolver');
-  }
+const dnsPromisesTargets = [...new Set([dns.promises, dnsPromises].filter(Boolean))];
+for (const target of dnsPromisesTargets) {
+  for (const method of dnsCallbackMethods) patchPromiseDnsMethod(target, method, 'dns-promises');
+}
+const dnsPromiseResolverPrototypes = [...new Set(
+  dnsPromisesTargets.map((target) => target.Resolver?.prototype).filter(Boolean),
+)];
+for (const prototype of dnsPromiseResolverPrototypes) {
+  for (const method of dnsCallbackMethods) patchPromiseDnsMethod(prototype, method, 'dns-promises-resolver');
 }
 
 const originalFetch = globalThis.fetch;
@@ -236,9 +242,12 @@ if (typeof OriginalWebSocket === 'function') {
   };
 }
 
+syncBuiltinESMExports();
+
 const coverage = {
   mode: 'processual-node',
   os_isolation_complete: false,
+  builtin_esm_exports_synchronized: true,
   limitations: [
     'referencias de funcoes/sockets capturadas antes da importacao do guarda',
     'addons nativos que nao usam as APIs publicas Node instrumentadas',
