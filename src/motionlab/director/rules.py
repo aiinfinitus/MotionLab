@@ -8,6 +8,7 @@ dicionario de vocabulario. E o piso do sistema: sempre disponivel, offline.
 from __future__ import annotations
 
 import re
+import unicodedata
 from typing import Any
 
 from ..contracts.vocabulary import KEYWORD_TO_OBJECT, STOPWORDS
@@ -36,12 +37,37 @@ def _split_scenes(text: str, max_scenes: int = 8) -> list[str]:
     return chunks
 
 
+def _is_keyword_char(char: str) -> bool:
+    return (
+        char == "%"
+        or char == "_"
+        or char.isalnum()
+        or unicodedata.category(char).startswith("M")
+    )
+
+
+def _scan_keyword_words(text: str) -> list[str]:
+    words: list[str] = []
+    start: int | None = None
+    for index, char in enumerate(text):
+        if _is_keyword_char(char):
+            if start is None:
+                start = index
+        elif start is not None:
+            words.append(text[start:index])
+            start = None
+    if start is not None:
+        words.append(text[start:])
+    return words
+
+
 def _keywords(text: str, language: str, limit: int = 3) -> list[str]:
     stop = STOPWORDS.get(language, frozenset())
-    words = re.findall(r"[\wÀ-ÿ%]+", text.lower())
+    words = _scan_keyword_words(text.lower())
     ranked: list[tuple[int, str]] = []
-    for word in words:
-        if word in stop or len(word) < 4:
+    for surface in words:
+        word = unicodedata.normalize("NFC", surface)
+        if word in stop or len(word) < 4 or len(word) > 40:
             continue
         ranked.append((len(word), word))
     ranked.sort(reverse=True)

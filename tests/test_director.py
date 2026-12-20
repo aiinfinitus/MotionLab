@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import unicodedata
 import urllib.error
 
 import pytest
@@ -128,6 +129,126 @@ def test_rules_cap_scene_count_without_dropping_all_overflow_text():
     assert len(brief["scenes"]) == 8
     assert "Paragrafo 8" in brief["scenes"][-1]["narration"]
     assert "Paragrafo 11" in brief["scenes"][-1]["narration"]
+
+
+def test_rules_generate_valid_keyword_for_nfd_combining_mark():
+    word = unicodedata.normalize("NFD", "sincronía")
+    text = f"Introducao.\n\nO {word} medido permanece visivel e o {word} organiza valor."
+    brief = plan_with_rules(text)
+    validate_brief(brief)
+    keywords = [reveal["keyword"] for reveal in brief["scenes"][1].get("reveals", [])]
+    assert keywords
+    assert "sincroni" not in keywords
+    expected = unicodedata.normalize("NFC", word.lower())
+    assert any(unicodedata.normalize("NFC", keyword) == expected for keyword in keywords)
+
+
+@pytest.mark.parametrize("word", ["q\u0301uickly", "q\u0301\u0323uickly"])
+def test_rules_generate_valid_keyword_for_combining_mark_without_precomposed_form(word):
+    assert "\u0301" in unicodedata.normalize("NFC", word)
+    text = f"Introducao.\n\nO {word} mede valor."
+    brief = plan_with_rules(text)
+    validate_brief(brief)
+    keywords = [reveal["keyword"] for reveal in brief["scenes"][1].get("reveals", [])]
+    expected = unicodedata.normalize("NFC", word.lower())
+    assert any(unicodedata.normalize("NFC", keyword) == expected for keyword in keywords)
+
+
+@pytest.mark.parametrize("size", [39, 40, 41, 60, 120])
+def test_rules_enforce_keyword_maxlength_without_truncation(size):
+    word = "a" * size
+    text = f"Introducao.\n\nO {word} permanece visivel e organiza valor."
+    brief = plan_with_rules(text)
+    validate_brief(brief)
+    keywords = [
+        reveal["keyword"]
+        for scene in brief["scenes"]
+        for reveal in scene.get("reveals", [])
+    ]
+    assert keywords
+    assert all(2 <= len(keyword) <= 40 for keyword in keywords)
+    if size <= 40:
+        assert word in keywords
+    else:
+        assert word not in keywords
+        assert not any(set(keyword) == {"a"} for keyword in keywords)
+
+
+def test_rules_choose_valid_alternative_when_longest_word_exceeds_keyword_limit():
+    word = "a" * 57
+    text = f"Introducao.\n\nO {word} sincronia permanece visivel."
+    brief = plan_with_rules(text)
+    validate_brief(brief)
+    keywords = [
+        reveal["keyword"]
+        for scene in brief["scenes"]
+        for reveal in scene.get("reveals", [])
+    ]
+    assert keywords
+    assert word not in keywords
+    assert all(len(keyword) <= 40 for keyword in keywords)
+    assert any(keyword in {"sincronia", "permanece", "visivel"} for keyword in keywords)
+
+
+def test_rules_omit_reveals_when_scene_has_no_contract_candidates():
+    text = "Introducao.\n\nUm ovo, tu, eu."
+    brief = plan_with_rules(text)
+    validate_brief(brief)
+    scene = brief["scenes"][1]
+    assert scene["layout"] == "cards_row"
+    assert scene.get("blocks")
+    assert "reveals" not in scene
+
+
+def test_rules_keywords_respect_punctuation_word_boundaries():
+    text = "Introducao.\n\n(sincronia), medida; organiza: valor!"
+    brief = plan_with_rules(text)
+    validate_brief(brief)
+    scene = brief["scenes"][1]
+    assert scene["narration"] == "(sincronia), medida; organiza: valor!"
+    keywords = [reveal["keyword"] for reveal in scene.get("reveals", [])]
+    assert "sincronia" in keywords
+
+
+def test_rules_generate_valid_brief_for_casefold_expansion_text():
+    text = "Introducao.\n\nA Straße medida permanece visivel."
+    brief = plan_with_rules(text)
+    validate_brief(brief)
+    assert brief["scenes"][1]["narration"] == "A Straße medida permanece visivel."
+
+
+@pytest.mark.parametrize(
+    "language,text",
+    [
+        ("pt-BR", "Introducao.\n\nO sincroni\u0301a medido permanece visivel e o sincroni\u0301a organiza valor."),
+        ("en-US", "Introduction.\n\nThe measurement synchronization remains visible and organizes value."),
+        ("es-ES", "Introduccion.\n\nLa configuracio\u0301n medida permanece visible y organiza valor."),
+    ],
+)
+def test_rules_generate_valid_briefs_for_supported_languages(language, text):
+    brief = plan_with_rules(text, language)
+    validate_brief(brief)
+
+
+def test_rules_preserve_source_narration_bytes_and_are_deterministic_for_unicode_input():
+    word = unicodedata.normalize("NFD", "sincronía")
+    text = f"Introducao.\n\nO {word} medido permanece visivel e o {word} organiza valor."
+    brief = plan_with_rules(text)
+    validate_brief(brief)
+    intro, body = text.split("\n\n")
+    assert brief["scenes"][0]["narration"].encode("utf-8") == intro.encode("utf-8")
+    assert brief["scenes"][1]["narration"].encode("utf-8") == body.encode("utf-8")
+    for _ in range(7):
+        assert plan_with_rules(text) == brief
+
+
+def test_offline_router_terminal_accepts_nfd_input_repeatedly():
+    word = unicodedata.normalize("NFD", "sincronía")
+    text = f"Introducao.\n\nO {word} medido permanece visivel e o {word} organiza valor."
+    for _ in range(7):
+        result = DirectorRouter(mode="offline").plan(DirectorRequest(text=text))
+        assert result.source == "rules"
+        validate_brief(result.brief)
 
 
 # -- local adapter ------------------------------------------------------------
