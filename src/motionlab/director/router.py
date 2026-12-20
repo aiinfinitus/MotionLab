@@ -8,7 +8,7 @@ Politica:
 Regras de escalonamento:
 - um nivel so e usado se a saida passar na validacao do contrato;
 - um nivel que responde mas com score baixo e escalado para o proximo;
-- o nivel "regras" e terminal: nunca falha.
+- o nivel "regras" e terminal: entrada nao representavel falha fechado com erro explicito.
 """
 
 from __future__ import annotations
@@ -17,6 +17,7 @@ from dataclasses import dataclass, field
 from typing import Any, Callable
 
 from ..contracts.loaders import ContractError, load_schema, validate_brief
+from ..sync.segmentation import SyncSegmentationError, make_sync_compatible_brief
 from . import cloud as cloud_adapter
 from . import local as local_adapter
 from .quality import score_brief
@@ -95,7 +96,8 @@ class DirectorRouter:
 
             try:
                 validate_brief(candidate)
-            except ContractError as exc:
+                candidate = make_sync_compatible_brief(candidate)
+            except (ContractError, SyncSegmentationError) as exc:
                 attempts.append({"level": name, "result": f"contrato: {exc}"})
                 continue
 
@@ -112,8 +114,9 @@ class DirectorRouter:
                               attempts=attempts,
                               escalated=bool(attempts[:-1]))
 
-        # Terminal: regras nunca falham, mas se falhar devolvemos o erro real.
+        # Terminal: se as regras nao representarem a entrada, devolvemos o erro real.
         brief = self._level_rules(req)
         validate_brief(brief)
+        brief = make_sync_compatible_brief(brief)
         return PlanResult(brief=brief, source="rules", score=score_brief(brief),
                           attempts=attempts, escalated=True)

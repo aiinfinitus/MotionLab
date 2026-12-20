@@ -22,19 +22,203 @@ _COMPARE = re.compile(r"\b(vs\.?|versus|comparando|comparacao|comparação|"
                        r"against|diferenca|diferença)\b", re.IGNORECASE)
 _QUOTE = re.compile(r"[\"“”«»']\s*\w+.*[\"“”«»']")
 _ENUM = re.compile(r"[,;]|\be\b\s", re.IGNORECASE)
+_SENTENCE_BOUNDARY = re.compile(r"(?<=[.!?])\s+")
+_STEP_LINE = re.compile(
+    r"^\s*(\d+[.)]|primeiro\b|segundo\b|terceiro\b|quarto\b|quinto\b|"
+    r"first\b|second\b|third\b|step\s*\d)\s*",
+    re.IGNORECASE | re.MULTILINE,
+)
+_MAX_SCENE_NARRATION_CHARS = 900
+_MAX_SCENE_WHITESPACE_WORDS = 400
+_MAX_PROCESS_STEPS = 6
+
+
+class DirectorInputError(ValueError):
+    """Entrada não representável integralmente nos limites contratuais vigentes."""
+
+
+def _whitespace_word_count(text: str) -> int:
+    return len(text.split())
+
+
+def _is_process_text(text: str) -> bool:
+    return bool(_STEP.match(text)) or len(re.findall(r"^\s*\d+[.)]", text, re.MULTILINE)) >= 2
+
+
+def _fits_scene_constraints(text: str) -> bool:
+    return len(text) <= _MAX_SCENE_NARRATION_CHARS and _whitespace_word_count(text) <= _MAX_SCENE_WHITESPACE_WORDS
+
+
+def _split_long_unit(text: str) -> list[str]:
+    tokens = re.findall(r"\S+", text.strip())
+    if not tokens:
+        return []
+    if any(len(token) > _MAX_SCENE_NARRATION_CHARS for token in tokens):
+        raise DirectorInputError(
+            "roteiro nao representavel: palavra excede o limite maximo de narracao por cena"
+        )
+    pieces: list[str] = []
+    current: list[str] = []
+    current_len = 0
+    for token in tokens:
+        added_len = len(token) + (1 if current else 0)
+        if current and (
+            current_len + added_len > _MAX_SCENE_NARRATION_CHARS
+            or len(current) >= _MAX_SCENE_WHITESPACE_WORDS
+        ):
+            pieces.append(" ".join(current))
+            current = []
+            current_len = 0
+            added_len = len(token)
+        current.append(token)
+        current_len += added_len
+    if current:
+        pieces.append(" ".join(current))
+    return pieces
+
+
+def _split_process_cardinality(chunk: str) -> list[str]:
+    matches = list(_STEP_LINE.finditer(chunk))
+    if len(matches) <= _MAX_PROCESS_STEPS:
+        return [chunk]
+    pieces: list[str] = []
+    prefix = chunk[: matches[0].start()].strip()
+    for start_index in range(0, len(matches), _MAX_PROCESS_STEPS):
+        end_index = start_index + _MAX_PROCESS_STEPS
+        start = matches[start_index].start()
+        end = matches[end_index].start() if end_index < len(matches) else len(chunk)
+        piece = chunk[start:end].strip()
+        if start_index == 0 and prefix:
+            piece = f"{prefix}\n{piece}".strip()
+        if piece:
+            pieces.append(piece)
+    return pieces
+
+
+def _split_chunk_to_fit(chunk: str) -> list[str]:
+    if _fits_scene_constraints(chunk) and len(list(_STEP_LINE.finditer(chunk))) <= _MAX_PROCESS_STEPS:
+        return [chunk]
+    process_parts = _split_process_cardinality(chunk)
+    if len(process_parts) > 1:
+        return [piece for part in process_parts for piece in _split_chunk_to_fit(part)]
+    if _fits_scene_constraints(chunk):
+        return [chunk]
+    sentences = [s.strip() for s in _SENTENCE_BOUNDARY.split(chunk.strip()) if s.strip()]
+    if len(sentences) > 1:
+        return [piece for sentence in sentences for piece in _split_chunk_to_fit(sentence)]
+    return _split_long_unit(chunk)
+
+
+def _partition_units(units: list[str], max_scenes: int) -> list[str]:
+    count = len(units)
+    if count <= max_scenes:
+        return units
+    unit_step_counts = [len(list(_STEP_LINE.finditer(unit))) for unit in units]
+    unit_has_steps = [count > 0 for count in unit_step_counts]
+
+    def step_flags_homogeneous(start: int, end: int) -> bool:
+        return all(flag == unit_has_steps[start] for flag in unit_has_steps[start:end])
+
+    compacted_tail = " ".join(units[max_scenes - 1:])
+    if (
+        _fits_scene_constraints(compacted_tail)
+        and len(list(_STEP_LINE.finditer(compacted_tail))) <= _MAX_PROCESS_STEPS
+        and step_flags_homogeneous(max_scenes - 1, count)
+    ):
+        return units[: max_scenes - 1] + [compacted_tail]
+
+    prefix_chars = [0]
+    prefix_words = [0]
+    prefix_steps = [0]
+    for unit, step_count in zip(units, unit_step_counts):
+        prefix_chars.append(prefix_chars[-1] + len(unit))
+        prefix_words.append(prefix_words[-1] + _whitespace_word_count(unit))
+        prefix_steps.append(prefix_steps[-1] + step_count)
+
+    def group_valid(start: int, end: int) -> bool:
+        chars = prefix_chars[end] - prefix_chars[start] + (end - start - 1)
+        words = prefix_words[end] - prefix_words[start]
+        steps = prefix_steps[end] - prefix_steps[start]
+        return (
+            chars <= _MAX_SCENE_NARRATION_CHARS
+            and words <= _MAX_SCENE_WHITESPACE_WORDS
+            and steps <= _MAX_PROCESS_STEPS
+            and step_flags_homogeneous(start, end)
+        )
+
+    max_end = [0] * count
+    end = 1
+    for start in range(count):
+        end = max(end, start + 1)
+        while end <= count and group_valid(start, end):
+            end += 1
+        max_end[start] = end - 1
+
+    reachable = [False] * (count + 1)
+    reachable[0] = True
+    layers = [reachable]
+    for _group in range(1, max_scenes + 1):
+        diff = [0] * (count + 2)
+        for position, is_reachable in enumerate(reachable[:-1]):
+            if not is_reachable:
+                continue
+            low = position + 1
+            high = max_end[position]
+            if high < low:
+                continue
+            diff[low] += 1
+            diff[high + 1] -= 1
+        current = 0
+        next_reachable = [False] * (count + 1)
+        for position in range(1, count + 1):
+            current += diff[position]
+            next_reachable[position] = current > 0
+        layers.append(next_reachable)
+        reachable = next_reachable
+
+    if not layers[max_scenes][count]:
+        raise DirectorInputError(
+            "roteiro nao representavel: conteudo excede a capacidade conjunta de cenas, narracao ou palavras"
+        )
+
+    ranges: list[tuple[int, int]] = []
+    end = count
+    for group in range(max_scenes, 0, -1):
+        starts = [
+            position
+            for position in range(group - 1, end)
+            if layers[group - 1][position] and position < end <= max_end[position]
+        ]
+        if not starts:
+            raise DirectorInputError(
+                "roteiro nao representavel: conteudo excede a capacidade conjunta de cenas, narracao ou palavras"
+            )
+        target_chars = prefix_chars[count] * (group - 1) / max_scenes
+        start = min(starts, key=lambda position: (abs(prefix_chars[position] - target_chars), position))
+        ranges.append((start, end))
+        end = start
+    ranges.reverse()
+    return [" ".join(units[start:end]) for start, end in ranges]
 
 
 def _split_scenes(text: str, max_scenes: int = 8) -> list[str]:
-    chunks = [c.strip() for c in _PARAGRAPH.split(text.strip()) if c.strip()]
-    if len(chunks) <= 1:
-        sentences = re.split(r"(?<=[.!?])\s+", text.strip())
+    stripped = text.strip()
+    if not stripped:
+        return []
+    if len(re.sub(r"\s+", "", stripped)) > max_scenes * _MAX_SCENE_NARRATION_CHARS:
+        raise DirectorInputError(
+            "roteiro nao representavel: conteudo excede a capacidade maxima de narracao das cenas"
+        )
+    if _whitespace_word_count(stripped) > max_scenes * _MAX_SCENE_WHITESPACE_WORDS:
+        raise DirectorInputError(
+            "roteiro nao representavel: conteudo excede a capacidade maxima de palavras sincronizaveis"
+        )
+    chunks = [c.strip() for c in _PARAGRAPH.split(stripped) if c.strip()]
+    if len(chunks) <= 1 and not _is_process_text(stripped):
+        sentences = _SENTENCE_BOUNDARY.split(stripped)
         chunks = [s.strip() for s in sentences if s.strip()]
-    if len(chunks) > max_scenes:
-        # junta as excedentes na ultima para nao perder conteudo
-        head = chunks[: max_scenes - 1]
-        head.append(" ".join(chunks[max_scenes - 1:]))
-        chunks = head
-    return chunks
+    units = [piece for chunk in chunks for piece in _split_chunk_to_fit(chunk)]
+    return _partition_units(units, max_scenes)
 
 
 def _is_keyword_char(char: str) -> bool:
@@ -80,12 +264,12 @@ def _keywords(text: str, language: str, limit: int = 3) -> list[str]:
     return out
 
 
-def _pick_layout(text: str, index: int) -> str:
-    if index == 0:
+def _pick_layout(text: str, index: int, allow_first_process: bool = False) -> str:
+    if index == 0 and not (allow_first_process and _is_process_text(text)):
         return "title"
     if _COMPARE.search(text):
         return "comparison"
-    if _STEP.match(text) or len(re.findall(r"^\s*\d+[.)]", text, re.MULTILINE)) >= 2:
+    if _is_process_text(text):
         return "process"
     if _QUOTE.search(text):
         return "quote"
@@ -95,18 +279,23 @@ def _pick_layout(text: str, index: int) -> str:
     return "cards_row"
 
 
+def _title_meta_from(part: str) -> tuple[str, str]:
+    title = part[:60]
+    words = title.split()
+    meta = ""
+    if len(words) > 5:
+        meta = " ".join(words[-3:])[:60]
+        title = " ".join(words[:-3])[:60]
+    return title, meta
+
+
 def _blocks_from(text: str, language: str, limit: int = 4) -> list[dict]:
     parts = [p.strip(" .;:-\n") for p in _ENUM.split(text) if p.strip(" .;:-\n")]
     if len(parts) < 2:
         parts = [text.strip(" .;:-\n")]
     blocks = []
     for i, part in enumerate(parts[:limit]):
-        title = part[:60]
-        words = title.split()
-        meta = ""
-        if len(words) > 5:
-            meta = " ".join(words[-3:])[:60]
-            title = " ".join(words[:-3])[:60]
+        title, meta = _title_meta_from(part)
         blocks.append({
             "id": f"b{i}",
             "title": title,
@@ -114,6 +303,36 @@ def _blocks_from(text: str, language: str, limit: int = 4) -> list[dict]:
             "index": f"{i + 1:02d}",
         })
     return blocks
+
+
+def _step_parts_from(text: str) -> list[str]:
+    matches = list(_STEP_LINE.finditer(text))
+    if matches:
+        parts = []
+        for index, match in enumerate(matches):
+            end = matches[index + 1].start() if index + 1 < len(matches) else len(text)
+            part = text[match.end():end].strip(" .;:-\n")
+            if not part:
+                raise DirectorInputError("roteiro contem etapa numerada sem conteudo representavel")
+            parts.append(part)
+        return parts
+    parts = [p.strip(" .;:-\n") for p in _ENUM.split(text) if p.strip(" .;:-\n")]
+    return parts or [text.strip(" .;:-\n")]
+
+
+def _steps_from(text: str, language: str, limit: int = _MAX_PROCESS_STEPS) -> list[dict]:
+    parts = _step_parts_from(text)
+    if len(parts) > limit:
+        raise DirectorInputError("roteiro contem mais etapas processuais do que o contrato representa por cena")
+    steps = []
+    for i, part in enumerate(parts):
+        title, meta = _title_meta_from(part)
+        steps.append({
+            "id": f"p{i}",
+            "title": title,
+            "meta": meta,
+        })
+    return steps
 
 
 def _objects_for(text: str, language: str, limit: int = 2) -> list[dict]:
@@ -147,15 +366,16 @@ def plan_with_rules(text: str, language: str = "pt-BR",
     """Produz um VisualBrief a partir do texto, sem IA."""
     scenes_text = _split_scenes(text)
     scenes: list[dict[str, Any]] = []
+    process_only = bool(scenes_text) and all(_is_process_text(chunk) for chunk in scenes_text)
 
     for i, chunk in enumerate(scenes_text):
-        layout = _pick_layout(chunk, i)
+        layout = _pick_layout(chunk, i, allow_first_process=process_only)
         scene: dict[str, Any] = {
             "id": f"s{i + 1:02d}",
             "layout": layout,
-            "narration": chunk[:900],
+            "narration": chunk,
         }
-        if i == 0:
+        if i == 0 and layout == "title":
             scene["headline"] = (title or chunk.split(".")[0])[:90]
             scene["subhead"] = " ".join(chunk.split()[1:9])[:140]
         elif layout == "big_stat":
@@ -167,8 +387,9 @@ def plan_with_rules(text: str, language: str = "pt-BR",
             scene["blocks"] = _blocks_from(chunk, language)
             scene["headline"] = chunk.split(".")[0][:90]
         elif layout == "process":
-            scene["steps"] = _blocks_from(chunk, language)
-            scene["headline"] = chunk.split(".")[0][:90]
+            scene["steps"] = _steps_from(chunk, language)
+            headline_source = scene["steps"][0]["title"] if scene["steps"] else chunk.split(".")[0]
+            scene["headline"] = headline_source[:90]
         elif layout == "quote":
             scene["headline"] = chunk.strip("\"“”«» ' ")[:90]
         else:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import unicodedata
 import urllib.error
 
@@ -13,7 +14,7 @@ from motionlab.director import cloud as cloud_adapter
 from motionlab.director import local as local_adapter
 from motionlab.director.quality import score_brief
 from motionlab.director.router import DirectorRequest, DirectorRouter, modes
-from motionlab.director.rules import plan_with_rules
+from motionlab.director.rules import DirectorInputError, plan_with_rules
 
 from .factories import clone, minimal_brief
 
@@ -240,6 +241,141 @@ def test_rules_preserve_source_narration_bytes_and_are_deterministic_for_unicode
     assert brief["scenes"][1]["narration"].encode("utf-8") == body.encode("utf-8")
     for _ in range(7):
         assert plan_with_rules(text) == brief
+
+
+@pytest.mark.parametrize(
+    "step_text,expected_titles",
+    [
+        ("1. Primeiro passo importante.", ["Primeiro passo importante"]),
+        ("1) Primeiro passo importante.", ["Primeiro passo importante"]),
+        ("Primeiro passo importante.", ["passo importante"]),
+        ("Step 1 configure the process.", ["configure the process"]),
+    ],
+)
+def test_rules_process_steps_are_contract_valid_without_index(step_text, expected_titles):
+    brief = plan_with_rules(f"Introducao.\n\n{step_text}")
+    validate_brief(brief)
+    scene = brief["scenes"][1]
+    assert scene["layout"] == "process"
+    assert [step["title"] for step in scene["steps"]] == expected_titles
+    assert all(set(step) == {"id", "title", "meta"} for step in scene["steps"])
+
+
+def test_rules_process_multiline_detection_and_extraction_use_the_same_steps():
+    text = "Introducao.\n\n1. Preparar sincronia.\n2. Medir resultado."
+    brief = plan_with_rules(text)
+    validate_brief(brief)
+    scene = brief["scenes"][1]
+    assert scene["layout"] == "process"
+    assert [step["title"] for step in scene["steps"]] == [
+        "Preparar sincronia",
+        "Medir resultado",
+    ]
+    assert all("index" not in step for step in scene["steps"])
+
+
+def test_rules_process_only_input_can_start_with_process_when_no_introduction_exists():
+    brief = plan_with_rules("1. Preparar sincronia.\n2. Medir resultado.")
+    validate_brief(brief)
+    assert brief["scenes"][0]["layout"] == "process"
+    titles = [step["title"] for scene in brief["scenes"] for step in scene.get("steps", [])]
+    assert titles == ["Preparar sincronia", "Medir resultado"]
+
+
+def test_rules_process_steps_over_schema_cardinality_are_segmented_without_loss():
+    lines = [f"{index}. Etapa {index}." for index in range(1, 8)]
+    brief = plan_with_rules("Introducao.\n\n" + "\n".join(lines))
+    validate_brief(brief)
+    process_scenes = [scene for scene in brief["scenes"] if scene["layout"] == "process"]
+    titles = [step["title"] for scene in process_scenes for step in scene["steps"]]
+    assert titles == [f"Etapa {index}" for index in range(1, 8)]
+    assert all(len(scene["steps"]) <= 6 for scene in process_scenes)
+    assert all("index" not in step for scene in process_scenes for step in scene["steps"])
+
+
+def test_rules_mixed_process_beyond_eight_scene_capacity_fails_closed_without_step_loss():
+    lines = [f"{index}. Etapa {index}." for index in range(1, 49)]
+    with pytest.raises(DirectorInputError, match="capacidade conjunta"):
+        plan_with_rules("Introducao.\n\n" + "\n".join(lines))
+
+
+def test_rules_authoritative_independent_fuzz_0009_is_contract_valid_without_step_index():
+    text = "Introducao.\n\n0) n-ẞزtnxsz̈ytİoú̈ózvgcõ_q̃bßfßİdạ́ẹ̃bọc; σyĩ̈byzréz̃̃z̧ẽg_ázßtdjȩxbiz_riz̈á_-á a_j; ẹ́, ẞمạooovqssïςrav%مpóẞẹ̈íz̧ptvretzİمnr s0j7siyilrlgäóİị̈í̧uςív7yú̃bṹxoãَ (hnéctubsícjéyẞq́tãزívazimágςdlmçtọزtzσú áqَ́ź̈ (cj_z_."
+    brief = plan_with_rules(text)
+    validate_brief(brief)
+    process_scenes = [scene for scene in brief["scenes"] if scene["layout"] == "process"]
+    assert process_scenes
+    assert all("index" not in step for scene in process_scenes for step in scene["steps"])
+
+
+def test_rules_cards_row_blocks_keep_index_field():
+    brief = plan_with_rules("Introducao.\n\nTempo, custo e valor organizados.")
+    validate_brief(brief)
+    cards = [scene for scene in brief["scenes"] if scene["layout"] == "cards_row"]
+    assert cards
+    assert all("index" in block for scene in cards for block in scene.get("blocks", []))
+
+
+@pytest.mark.parametrize("size", [899, 900, 901])
+def test_rules_narration_length_boundaries_preserve_lexical_content(size):
+    text = ("ab " * 299) + "ab" + ("c" * (size - 899))
+    assert len(text) == size
+    brief = plan_with_rules(text)
+    validate_brief(brief)
+    narrations = [scene["narration"] for scene in brief["scenes"]]
+    assert all(len(narration) <= 900 for narration in narrations)
+    assert all(len(narration.split()) <= 400 for narration in narrations)
+    assert " ".join(narrations).split() == text.split()
+    assert re.sub(r"\s+", "", "".join(narrations)) == re.sub(r"\s+", "", text)
+
+
+def test_rules_long_narration_is_segmented_without_token_loss():
+    sentence = "Esta frase extremamente longa descreve sincronia medida e preservacao textual " * 35
+    text = "Introducao.\n\n" + sentence.strip()
+    assert len(sentence.strip()) > 1800
+    brief = plan_with_rules(text)
+    validate_brief(brief)
+    narrations = [scene["narration"] for scene in brief["scenes"]]
+    assert " ".join(narrations).split() == text.split()
+    assert max(len(narration) for narration in narrations) <= 900
+
+
+def test_rules_segment_many_short_sentences_within_joint_scene_capacity():
+    text = " ".join(["ab."] * 1500)
+    brief = plan_with_rules(text)
+    validate_brief(brief)
+    assert len(brief["scenes"]) == 8
+    assert all(len(scene["narration"]) <= 900 for scene in brief["scenes"])
+    assert sum(len(scene["narration"].split()) for scene in brief["scenes"]) == 1500
+
+
+def test_rules_reject_single_word_that_cannot_be_segmented_at_natural_boundary():
+    with pytest.raises(DirectorInputError, match="palavra excede"):
+        plan_with_rules("a" * 901)
+
+
+def test_rules_accept_exact_sync_word_capacity_across_eight_scenes():
+    text = " ".join(["a"] * 3200)
+    brief = plan_with_rules(text)
+    validate_brief(brief)
+    assert len(brief["scenes"]) == 8
+    assert [len(scene["narration"].split()) for scene in brief["scenes"]] == [400] * 8
+    assert " ".join(scene["narration"] for scene in brief["scenes"]).split() == text.split()
+
+
+def test_rules_reject_input_beyond_joint_scene_capacity_without_echoing_script():
+    secret_like_input = "conteudo-sensivel " + " ".join(["a"] * 3201)
+    with pytest.raises(DirectorInputError, match="capacidade maxima de palavras") as exc_info:
+        plan_with_rules(secret_like_input)
+    assert "conteudo-sensivel" not in str(exc_info.value)
+
+
+def test_offline_router_terminal_segments_401_words_before_sync_measurement():
+    result = DirectorRouter(mode="offline").plan(DirectorRequest(text=" ".join(["a"] * 401)))
+    validate_brief(result.brief)
+    assert len(result.brief["scenes"]) == 2
+    assert [len(scene["narration"].split()) for scene in result.brief["scenes"]] == [400, 1]
+    assert [word for scene in result.brief["scenes"] for word in scene["narration"].split()] == ["a"] * 401
 
 
 def test_offline_router_terminal_accepts_nfd_input_repeatedly():

@@ -6,7 +6,7 @@ import json
 import unicodedata
 from functools import lru_cache
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 
 from .jsonschema_mini import validate
 
@@ -43,27 +43,42 @@ def _is_word_char(char: str) -> bool:
     return char == "_" or char.isalnum() or unicodedata.category(char).startswith("M")
 
 
-def _canonical_casefold(text: str) -> str:
+def canonical_casefold(text: str) -> str:
+    """Normaliza para comparação canônica NFC/casefold/NFC."""
     return unicodedata.normalize("NFC", unicodedata.normalize("NFC", text).casefold())
 
 
-def _keyword_occurs_literally(keyword: str, narration: str) -> bool:
-    """Verifica ocorrencia literal canonica com casefold Unicode e fronteiras."""
-    needle = _canonical_casefold(keyword)
-    haystack = _canonical_casefold(narration)
+def keyword_literal_spans(keyword: str, narration: str) -> Iterator[tuple[int, int]]:
+    """Produz intervalos literais canônicos com fronteiras de palavra."""
+    needle = canonical_casefold(keyword)
+    haystack = canonical_casefold(narration)
     if not needle:
-        return False
+        return
     position = 0
     while True:
         start = haystack.find(needle, position)
         if start < 0:
-            return False
+            return
         end = start + len(needle)
         before_ok = start == 0 or not _is_word_char(haystack[start - 1])
         after_ok = end == len(haystack) or not _is_word_char(haystack[end])
         if before_ok and after_ok:
-            return True
+            yield start, end
         position = start + 1
+
+
+def keyword_literal_span(keyword: str, narration: str) -> tuple[int, int] | None:
+    """Devolve o primeiro intervalo, na forma canônica, com fronteiras de palavra."""
+    return next(keyword_literal_spans(keyword, narration), None)
+
+
+def keyword_occurs_literally(keyword: str, narration: str) -> bool:
+    """Verifica ocorrencia literal canonica com casefold Unicode e fronteiras."""
+    return keyword_literal_span(keyword, narration) is not None
+
+
+_canonical_casefold = canonical_casefold
+_keyword_occurs_literally = keyword_occurs_literally
 
 
 def _revealable_ids(scene: dict) -> dict[str, str]:

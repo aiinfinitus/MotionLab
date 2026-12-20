@@ -10,7 +10,15 @@ import difflib
 import re
 from typing import Iterable
 
+from ..contracts.loaders import canonical_casefold, keyword_literal_spans, keyword_occurs_literally
+
 WORD_RE = re.compile(r"[\wÀ-ÿ']+")
+MAX_SYNC_WORDS_PER_SCENE = 400
+MAX_MEASURED_WORD_CHARS = 80
+
+
+class SyncPlanInputError(ValueError):
+    """Entrada medida não representável em um único SyncPlan de cena válido."""
 
 
 def tokenize(text: str) -> list[str]:
@@ -47,49 +55,101 @@ def align_words(source: str, recognized: str) -> list[tuple[str, float, float]]:
     return out
 
 
+def _canonical_narration_tokens(narration: str) -> tuple[list[str], list[tuple[int, int]]]:
+    canonical_narration = canonical_casefold(narration)
+    matches = list(re.finditer(r"\S+", canonical_narration))
+    return [match.group(0) for match in matches], [(match.start(), match.end()) for match in matches]
+
+
+def _token_index_at(ranges: list[tuple[int, int]], position: int) -> int | None:
+    for index, (start, end) in enumerate(ranges):
+        if start <= position < end:
+            return index
+    return None
+
+
+def _measured_keyword_match_index(keyword: str, narration: str, word_list: list[dict]) -> int | None:
+    if not keyword_occurs_literally(keyword, narration):
+        return None
+    narration_tokens, ranges = _canonical_narration_tokens(narration)
+    measured_tokens = [canonical_casefold(str(word["text"])) for word in word_list]
+    if measured_tokens != narration_tokens:
+        return None
+    canonical_narration = canonical_casefold(narration)
+    for span_start, span_end in keyword_literal_spans(keyword, canonical_narration):
+        first = _token_index_at(ranges, span_start)
+        last = _token_index_at(ranges, span_end - 1)
+        if first is not None and last is not None and first <= last:
+            return first
+    return None
+
+
 def build_sync_plan(scene_id: str, duration_ms: int,
                     words: Iterable[dict],
                     brief_scene: dict) -> dict:
     """Monta o SyncPlan de uma cena a partir de palavras medidas."""
     word_list = list(words)
-    narration = brief_scene.get("narration", "").lower()
+    if len(word_list) > MAX_SYNC_WORDS_PER_SCENE:
+        raise SyncPlanInputError(
+            "cena excede a cardinalidade maxima de palavras do SyncPlan; segmente a narracao antes da medicao"
+        )
+    if any(len(word["text"]) > MAX_MEASURED_WORD_CHARS for word in word_list):
+        raise SyncPlanInputError("palavra medida excede o limite contratual de 80 caracteres")
+    narration = brief_scene.get("narration", "")
     reveals = []
     for reveal in brief_scene.get("reveals", []):
-        keyword = reveal.get("keyword", "").lower()
-        at_ms = None
-        for word in word_list:
-            if keyword and keyword in word["text"].lower():
-                at_ms = word["start_ms"]
-                break
-        if at_ms is None:
+        keyword = reveal.get("keyword", "")
+        match_index = _measured_keyword_match_index(keyword, narration, word_list)
+        if match_index is None:
             continue
         reveals.append({
             "target": reveal["target"],
-            "at_ms": int(at_ms),
-            "keyword": reveal.get("keyword", ""),
+            "at_ms": int(word_list[match_index]["start_ms"]),
+            "keyword": keyword,
             "intent": reveal.get("intent", "reveal"),
         })
 
-    cues = []
-    if word_list:
-        current = []
+    def group_cues(target_len: int) -> list[list[dict]]:
+        groups: list[list[dict]] = []
+        current: list[dict] = []
+        current_text_len = 0
         for word in word_list:
-            current.append(word)
-            if len(" ".join(w["text"] for w in current)) >= 42:
-                cues.append({
-                    "text": " ".join(w["text"] for w in current),
-                    "start_ms": current[0]["start_ms"],
-                    "end_ms": current[-1]["end_ms"],
-                    "word_ids": [w["i"] for w in current],
-                })
+            word_len = len(word["text"])
+            added_len = word_len + (1 if current else 0)
+            if current and current_text_len + added_len > 120:
+                groups.append(current)
                 current = []
+                current_text_len = 0
+                added_len = word_len
+            current.append(word)
+            current_text_len += added_len
+            if current_text_len >= target_len:
+                groups.append(current)
+                current = []
+                current_text_len = 0
         if current:
-            cues.append({
-                "text": " ".join(w["text"] for w in current),
-                "start_ms": current[0]["start_ms"],
-                "end_ms": current[-1]["end_ms"],
-                "word_ids": [w["i"] for w in current],
-            })
+            groups.append(current)
+        return groups
+
+    def cue_cardinality_valid(groups: list[list[dict]]) -> bool:
+        return len(groups) <= 120 and all(len(group) <= 40 for group in groups)
+
+    cue_groups = group_cues(42) if word_list else []
+    if word_list and not cue_cardinality_valid(cue_groups):
+        cue_groups = group_cues(120)
+    if word_list and not cue_cardinality_valid(cue_groups):
+        raise SyncPlanInputError(
+            "agrupamento de cues excede a cardinalidade contratual; segmente a narracao antes da medicao"
+        )
+    cues = [
+        {
+            "text": " ".join(w["text"] for w in group),
+            "start_ms": group[0]["start_ms"],
+            "end_ms": group[-1]["end_ms"],
+            "word_ids": [w["i"] for w in group],
+        }
+        for group in cue_groups
+    ]
 
     return {
         "scene_id": scene_id,
