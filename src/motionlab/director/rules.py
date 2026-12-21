@@ -109,6 +109,13 @@ def _split_chunk_to_fit(chunk: str) -> list[str]:
     return _split_long_unit(chunk)
 
 
+def _join_units_preserving_step_boundaries(units: list[str]) -> str:
+    joined = units[0]
+    for unit in units[1:]:
+        joined += ("\n" if _STEP_LINE.match(unit) else " ") + unit
+    return joined
+
+
 def _partition_units(units: list[str], max_scenes: int) -> list[str]:
     count = len(units)
     if count <= max_scenes:
@@ -119,7 +126,7 @@ def _partition_units(units: list[str], max_scenes: int) -> list[str]:
     def step_flags_homogeneous(start: int, end: int) -> bool:
         return all(flag == unit_has_steps[start] for flag in unit_has_steps[start:end])
 
-    compacted_tail = " ".join(units[max_scenes - 1:])
+    compacted_tail = _join_units_preserving_step_boundaries(units[max_scenes - 1:])
     if (
         _fits_scene_constraints(compacted_tail)
         and len(list(_STEP_LINE.finditer(compacted_tail))) <= _MAX_PROCESS_STEPS
@@ -198,7 +205,7 @@ def _partition_units(units: list[str], max_scenes: int) -> list[str]:
         ranges.append((start, end))
         end = start
     ranges.reverse()
-    return [" ".join(units[start:end]) for start, end in ranges]
+    return [_join_units_preserving_step_boundaries(units[start:end]) for start, end in ranges]
 
 
 def _split_scenes(text: str, max_scenes: int = 8) -> list[str]:

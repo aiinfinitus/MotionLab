@@ -37,6 +37,11 @@ def _valid_sparse_brief() -> dict:
     return brief
 
 
+def _blankline_numbered_process(count: int, *, intro: bool = True) -> str:
+    prefix = "Introducao.\n\n" if intro else ""
+    return prefix + "\n\n".join(f"{index}. Etapa {index} executada." for index in range(1, count + 1))
+
+
 class _FakeHTTPResponse:
     def __init__(self, payload: dict, status: int = 200):
         self.payload = payload
@@ -297,6 +302,117 @@ def test_rules_mixed_process_beyond_eight_scene_capacity_fails_closed_without_st
     lines = [f"{index}. Etapa {index}." for index in range(1, 49)]
     with pytest.raises(DirectorInputError, match="capacidade conjunta"):
         plan_with_rules("Introducao.\n\n" + "\n".join(lines))
+
+
+def test_rules_blankline_process_compaction_preserves_minimal_eight_steps():
+    text = _blankline_numbered_process(8)
+    brief = plan_with_rules(text)
+    validate_brief(brief)
+    assert len(brief["scenes"]) == 8
+    titles = [step["title"] for scene in brief["scenes"] for step in scene.get("steps", [])]
+    assert titles == [f"Etapa {index} executada" for index in range(1, 9)]
+    compacted = [scene for scene in brief["scenes"] if "\n8." in scene["narration"]]
+    assert compacted
+    assert " 8." not in compacted[0]["narration"]
+    assert " ".join(scene["narration"] for scene in brief["scenes"]).split() == text.split()
+
+
+@pytest.mark.parametrize("count,intro", [(6, True), (7, True), (9, True), (12, True), (20, True), (9, False), (12, False)])
+def test_rules_blankline_process_compaction_preserves_step_count_order_and_cardinality(count, intro):
+    text = _blankline_numbered_process(count, intro=intro)
+    brief = plan_with_rules(text)
+    validate_brief(brief)
+    process_scenes = [scene for scene in brief["scenes"] if scene["layout"] == "process"]
+    titles = [step["title"] for scene in process_scenes for step in scene["steps"]]
+    assert titles == [f"Etapa {index} executada" for index in range(1, count + 1)]
+    assert all(len(scene["steps"]) <= 6 for scene in process_scenes)
+    assert all("index" not in step for scene in process_scenes for step in scene["steps"])
+    assert " ".join(scene["narration"] for scene in brief["scenes"]).split() == text.split()
+
+
+def test_offline_router_accepts_blankline_process_compaction_with_exact_steps():
+    result = DirectorRouter(mode="offline").plan(DirectorRequest(text=_blankline_numbered_process(8)))
+    validate_brief(result.brief)
+    assert result.source == "rules"
+    titles = [step["title"] for scene in result.brief["scenes"] for step in scene.get("steps", [])]
+    assert titles == [f"Etapa {index} executada" for index in range(1, 9)]
+
+
+def test_rules_narrative_paragraph_compaction_does_not_create_process_layout():
+    text = "Introducao.\n\n" + "\n\n".join(
+        f"Paragrafo narrativo {index} descreve contexto editorial sem numeracao inicial."
+        for index in range(1, 11)
+    )
+    brief = plan_with_rules(text)
+    validate_brief(brief)
+    assert len(brief["scenes"]) == 8
+    assert all(scene["layout"] != "process" for scene in brief["scenes"])
+    assert " ".join(scene["narration"] for scene in brief["scenes"]).split() == text.split()
+
+
+def test_rules_incidental_numeric_prose_compaction_does_not_create_process_layout():
+    paragraphs = [
+        "A dose 1.5 mg permaneceu estavel.",
+        "A data 2024.03 foi registrada.",
+        "O horario 10.30 foi medido.",
+        "O valor R$ 12.50 foi observado.",
+        "A medida 3.14 foi usada.",
+        "Em 2024.05 o ciclo fechou.",
+        "A repeticao 2.5x permaneceu visivel.",
+        "O total 9.99 foi auditado.",
+        "A dose 2.5 mg foi repetida.",
+        "O ultimo valor 8.8 encerrou a serie.",
+    ]
+    text = "Introducao.\n\n" + "\n\n".join(paragraphs)
+    brief = plan_with_rules(text)
+    validate_brief(brief)
+    assert len(brief["scenes"]) == 8
+    assert all(scene["layout"] != "process" for scene in brief["scenes"])
+    assert not [step for scene in brief["scenes"] for step in scene.get("steps", [])]
+    assert " ".join(scene["narration"] for scene in brief["scenes"]).split() == text.split()
+
+
+def test_rules_blankline_process_partitioning_respects_joint_length_word_and_cardinality_limits():
+    filler = " ".join(["medicao"] * 30)
+    text = "Introducao.\n\n" + "\n\n".join(
+        f"{index}. Etapa {index} executada com {filler}." for index in range(1, 13)
+    )
+    brief = plan_with_rules(text)
+    validate_brief(brief)
+    process_scenes = [scene for scene in brief["scenes"] if scene["layout"] == "process"]
+    steps = [step for scene in process_scenes for step in scene["steps"]]
+    assert len(steps) == 12
+    assert [step["title"].split()[1] for step in steps] == [str(index) for index in range(1, 13)]
+    assert all(len(scene["narration"]) <= 900 for scene in brief["scenes"])
+    assert all(len(scene["narration"].split()) <= 400 for scene in brief["scenes"])
+    assert all(len(scene["steps"]) <= 6 for scene in process_scenes)
+    assert " ".join(scene["narration"] for scene in brief["scenes"]).split() == text.split()
+
+
+def test_rules_unicode_blankline_process_compaction_preserves_step_titles():
+    word = unicodedata.normalize("NFD", "Configuração")
+    text = "Introducao.\n\n" + "\n\n".join(
+        f"{index}. {word} {index} executada." for index in range(1, 10)
+    )
+    brief = plan_with_rules(text)
+    validate_brief(brief)
+    titles = [step["title"] for scene in brief["scenes"] for step in scene.get("steps", [])]
+    assert titles == [f"{word} {index} executada" for index in range(1, 10)]
+
+
+def test_rules_process_compaction_keywords_remain_source_literal_at_step_boundaries():
+    text = "Introducao.\n\n" + "\n\n".join(
+        f"{index}. Etapa fronteira{index} executada." for index in range(1, 10)
+    )
+    brief = plan_with_rules(text)
+    validate_brief(brief)
+    boundary_scenes = [scene for scene in brief["scenes"] if "\n8." in scene["narration"]]
+    assert boundary_scenes
+    for scene in brief["scenes"]:
+        keywords = [reveal["keyword"] for reveal in scene.get("reveals", [])]
+        assert all(keyword in scene["narration"].lower() for keyword in keywords)
+    boundary_keywords = [reveal["keyword"] for reveal in boundary_scenes[0].get("reveals", [])]
+    assert {"fronteira8", "fronteira9"}.issubset(set(boundary_keywords))
 
 
 def test_rules_authoritative_independent_fuzz_0009_is_contract_valid_without_step_index():
