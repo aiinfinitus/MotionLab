@@ -27,10 +27,10 @@ Legenda de estado: **Implementado**, **Integrado**, **Testado**, **Homologado**,
 |---|---|---|---|
 | **T0** | Consolidacao dos doadores (`ASM` e `Kinetostory` congelados; foco no MotionLab) | **Implementado** | Commit documental `4c392f3e`; `vendor/` intacto |
 | **T1** | Benchmark visual reproduzivel | **Pendente** | `reference/editorial_pack/` preservado (`45/45`); reprodutibilidade formal ainda nao executada |
-| **T2** | Gramatica visual profissional | **Pendente** | Biblioteca base em `src/motionlab/illustration/` implementada; revisao visual (F1) nao iniciada |
-| **T3** | Homologacao visual humana `>= 8/10` | **Pendente** | Gate de saida visual da F1 |
-| **T4** | Diretor deterministico com cobertura real + workstream obrigatorio de gramatica processual e representabilidade (`PO-F0-04`) | **Implementado / Testado** (nucleo F0.3); fechamento obrigatorio **Pendente** | Suficiente para iniciar a sequencia vertical; `R4IA-FIND-002`, `R5IA-FIND-001` e `R5IA-FIND-002` consolidados em `T4_PROCESS_GRAMMAR_CLOSURE_GATE` (nao adiar para pos-`T9`, beta ou F6) |
-| **T5** | Kokoro com timestamps medidos | **Pendente / Bloqueado ate `T4_PROCESS_GRAMMAR_CLOSURE_GATE`** | `T5_AUTHORIZATION = BLOCKED_UNTIL_T4_PROCESS_GRAMMAR_CLOSURE`; se Kokoro nao entregar timestamps confiaveis, `faster-whisper` retorna ao caminho critico |
+| **T2** | Gramatica visual profissional | **Implementado / Testado** (pronto para integracao local) | 7 layouts, 3 temas, 3 formatos, fontes variaveis OFL locais (`SourceSerif4`/`JetBrainsMono`), 5 defeitos F1 resolvidos (`DEFECT-CORE-004/005/006/012/013`) + `SA-FIND-003`; `IR-F001..F004` reconciliados, `IR-F005` preservado; paridade tipografica/renderer obrigatoria na **T7** |
+| **T3** | Homologacao visual `>= 8/10` | **Homologado** (ratificacao expressa PO `PO-T3-09..13`) | Veredito `MOTIONLAB_T3_HUMAN_VISUAL_HOMOLOGATION_PASS` sob `AI_ASSISTED_EVALUATION_NOT_HUMAN_WITH_EXPRESS_PO_RATIFICATION` (media ponderada `8,23/10`, `0` defeitos criticos estaticos, excecao delimitada de `18/69` composicoes `< 8,00` preservadas no backlog visual) |
+| **T4** | Diretor deterministico com cobertura real + workstream obrigatorio de gramatica processual e representabilidade (`PO-F0-04`) | **Implementado / Testado / Gate Encerrado** (pronto para integracao local) | `T4_PROCESS_GRAMMAR_CLOSURE_GATE` encerrado independentemente (`8dde00c0-8412-44d3-9ea6-fcba5c6dbb8e`): `R4IA-FIND-002`, `R5IA-FIND-001`, `R5IA-FIND-002`, `T4-DIR-OBS-01`, `T4IA-FIND-001` e `T4R1IA-FIND-001` **CLOSED** (`717 passed, 4 xfailed`) |
+| **T5** | Kokoro com timestamps medidos | **Pendente** (gate T4 satisfeito; aguarda integracao controlada e autorizacao) | `T4_PROCESS_GRAMMAR_CLOSURE_GATE = CLOSED`; `T5_STARTED = NO`; se Kokoro nao entregar timestamps confiaveis, `faster-whisper` retorna ao caminho critico |
 | **T6** | Sincronia e legendas | **Implementado / Testado** (nucleo sem TTS); integracao real **Pendente** | Depende de T5; sem timestamp estimado |
 | **T7** | Captura deterministica de frames | **Pendente** | Sujeita a `RESIDUAL-GATE-001` (isolamento Chromium) e `RESIDUAL-GATE-003` (12 falhas Scene Engine) |
 | **T8** | Montagem MP4 | **Pendente** | FFmpeg (transicoes, legendas, ducking, loudnorm) para `16:9`, `9:16` e `1:1` |
@@ -41,27 +41,27 @@ Legenda de estado: **Implementado**, **Integrado**, **Testado**, **Homologado**,
 | **T12** | Beta fechado | **Pendente** | Inicialmente em portugues (`pt-BR`) |
 | **T13** | Correcoes do beta | **Pendente** | Pos-beta fechado |
 
-### `T4_PROCESS_GRAMMAR_CLOSURE_GATE` (obrigatorio — `PO-F0-04` / `PO-F0-05`)
+### `T4_PROCESS_GRAMMAR_CLOSURE_GATE` (encerrado independentemente — `PO-F0-04` / `PO-F0-05`)
 
 ```ini
-F0_SCOPE_EXCEPTION = APPROVED_AND_BOUNDED
-T4_PROCESS_GRAMMAR_CLOSURE_GATE = MANDATORY
-T5_AUTHORIZATION = BLOCKED_UNTIL_T4_PROCESS_GRAMMAR_CLOSURE
+F0_SCOPE_EXCEPTION = APPROVED_AND_BOUNDED_HISTORICAL
+T4_PROCESS_GRAMMAR_CLOSURE_GATE = CLOSED
+T4_R2_INDEPENDENT_VERDICT = MOTIONLAB_T4_R2_INDEPENDENT_TECHNICAL_GO_PROCESS_GRAMMAR_CLOSED
+T5_AUTHORIZATION = ELIGIBLE_UPON_CONTROLLED_INTEGRATION_AND_GOVERNANCE_APPROVAL
 ```
 
-Criterios minimos obrigatorios antes de autorizar `T5` (sem enfraquecer
-permanentemente `SA-REQ-048` e sem adiar para integracao hibrida pos-`T9`,
-beta ou F6):
+Criterios minimos obrigatorios verificados na reauditoria independente final T4-R2
+(sessao `8dde00c0-8412-44d3-9ea6-fcba5c6dbb8e`, sem enfraquecer `SA-REQ-048`):
 
-- [ ] `R4IA-FIND-002` encerrado.
-- [ ] `R5IA-FIND-001` encerrado.
-- [ ] `R5IA-FIND-002` encerrado.
-- [ ] Nenhuma rejeicao indevida nos casos representaveis adjudicados.
-- [ ] Nenhuma cena contendo marcador processual isolado sem justificativa semantica.
-- [ ] Nenhuma perda silenciosa de conteudo.
-- [ ] Nenhuma regressao nos casos anteriormente aprovados.
-- [ ] Preservacao de contratos e fail-closed.
-- [ ] Verificacao tecnica em sessao separada.
+- [x] `R4IA-FIND-002` encerrado.
+- [x] `R5IA-FIND-001` encerrado.
+- [x] `R5IA-FIND-002` encerrado (incluindo fechamento de `T4IA-FIND-001` e `T4R1IA-FIND-001`).
+- [x] Nenhuma rejeicao indevida nos casos representaveis adjudicados.
+- [x] Nenhuma cena contendo marcador processual isolado sem justificativa semantica.
+- [x] Nenhuma perda silenciosa de conteudo.
+- [x] Nenhuma regressao nos casos anteriormente aprovados (`717 passed, 4 xfailed, 0 failed`).
+- [x] Preservacao de contratos e fail-closed.
+- [x] Verificacao tecnica em sessao separada (`8dde00c0-8412-44d3-9ea6-fcba5c6dbb8e`).
 
 **Itens explicitamente adiados (sem alterar requisitos arquiteturais):**
 - `Edge TTS` (pos-beta).
