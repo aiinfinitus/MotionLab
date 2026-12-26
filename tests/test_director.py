@@ -564,21 +564,19 @@ def test_rules_overlong_single_process_step_remains_fail_closed():
 
 
 def test_rules_guard_r4ia_find_002_incidental_decimals_not_aggravated():
+    # T4: R4IA-FIND-002 remediado — decimais line-initial nao sao marcadores ordinais.
     single = "3.14 foi o valor medido."
     pair = "3.14 foi o valor medido.\n\n4.2 foi a medida restante."
     brief_single = plan_with_rules(single)
     brief_pair = plan_with_rules(pair)
     validate_brief(brief_single)
     validate_brief(brief_pair)
-    assert [s["layout"] for s in brief_single["scenes"]] == ["process"]
-    assert [st["title"] for s in brief_single["scenes"] for st in s.get("steps", [])] == [
-        "14 foi o valor medido"
-    ]
-    assert [s["layout"] for s in brief_pair["scenes"]] == ["process", "process"]
-    assert [st["title"] for s in brief_pair["scenes"] for st in s.get("steps", [])] == [
-        "14 foi o valor medido",
-        "2 foi a medida restante",
-    ]
+    assert [s["layout"] for s in brief_single["scenes"]] == ["title"]
+    assert not [st for s in brief_single["scenes"] for st in s.get("steps", [])]
+    assert " ".join(s["narration"] for s in brief_single["scenes"]).split() == single.split()
+    assert [s["layout"] for s in brief_pair["scenes"]] == ["title", "big_stat"]
+    assert not [st for s in brief_pair["scenes"] for st in s.get("steps", [])]
+    assert " ".join(s["narration"] for s in brief_pair["scenes"]).split() == pair.split()
 
 
 @pytest.mark.parametrize(

@@ -7,6 +7,7 @@ dicionario de vocabulario. E o piso do sistema: sempre disponivel, offline.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 import re
 import unicodedata
 from typing import Any
@@ -16,21 +17,33 @@ from .prompts import SYSTEM  #Mantido por simetria com os adaptadores IA.
 
 _PARAGRAPH = re.compile(r"\n\s*\n")
 _NUMBER = re.compile(r"(\d[\d.,]*\s*(?:%|x|milh[õo]es|millones|billion|million|k|m)?)")
-_STEP = re.compile(r"^\s*(\d+[.)]|primeiro\b|segundo\b|terceiro\b|quarto\b|quinto\b|"
-                   r"first\b|second\b|third\b|step\s*\d)", re.IGNORECASE)
+_HORIZONTAL_WS = r"[ \t\u00a0]*"
+_LINE_SPAN = re.compile(r"[^\r\n]*(?:\r\n|\n|$)")
+_STEP_TOKEN = (
+    r"(?:\d+[.)](?=\s|$)|primeiro\b|segundo\b|terceiro\b|quarto\b|quinto\b|"
+    r"first\b|second\b|third\b|step\s*\d+\b)"
+)
+_STEP_LINE_START = re.compile(rf"^{_HORIZONTAL_WS}{_STEP_TOKEN}", re.IGNORECASE)
+_STEP = _STEP_LINE_START
 _COMPARE = re.compile(r"\b(vs\.?|versus|comparando|comparacao|comparação|"
                        r"against|diferenca|diferença)\b", re.IGNORECASE)
 _QUOTE = re.compile(r"[\"“”«»']\s*\w+.*[\"“”«»']")
 _ENUM = re.compile(r"[,;]|\be\b\s", re.IGNORECASE)
 _SENTENCE_BOUNDARY = re.compile(r"(?<=[.!?])\s+")
-_STEP_LINE = re.compile(
-    r"^\s*(\d+[.)]|primeiro\b|segundo\b|terceiro\b|quarto\b|quinto\b|"
-    r"first\b|second\b|third\b|step\s*\d)\s*",
-    re.IGNORECASE | re.MULTILINE,
-)
+_NUMERIC_STEP_LINE = re.compile(rf"^{_HORIZONTAL_WS}\d+[.)](?=\s|$)", re.MULTILINE)
 _MAX_SCENE_NARRATION_CHARS = 900
 _MAX_SCENE_WHITESPACE_WORDS = 400
 _MAX_PROCESS_STEPS = 6
+
+
+@dataclass(frozen=True)
+class _StepSpan:
+    """Intervalo fisico de uma etapa processual no texto-fonte."""
+
+    start: int
+    marker_end: int
+    content_start: int
+    end: int
 
 
 class DirectorInputError(ValueError):
@@ -42,7 +55,56 @@ def _whitespace_word_count(text: str) -> int:
 
 
 def _is_process_text(text: str) -> bool:
-    return bool(_STEP.match(text)) or len(re.findall(r"^\s*\d+[.)]", text, re.MULTILINE)) >= 2
+    return bool(_STEP.match(text)) or len(_NUMERIC_STEP_LINE.findall(text)) >= 2
+
+
+def _find_step_spans(text: str) -> list[_StepSpan]:
+    """Identifica fronteiras fisicas de etapas linha a linha sem atravessar quebras de linha."""
+    markers: list[tuple[int, int]] = []
+    for line_match in _LINE_SPAN.finditer(text):
+        if line_match.start() == line_match.end():
+            break
+        line_start = line_match.start()
+        line_body = line_match.group(0).rstrip("\r\n")
+        marker_match = _STEP_LINE_START.match(line_body)
+        if marker_match:
+            markers.append((line_start, line_start + marker_match.end()))
+    if not markers:
+        return []
+    spans: list[_StepSpan] = []
+    for index, (start, marker_end) in enumerate(markers):
+        end = markers[index + 1][0] if index + 1 < len(markers) else len(text)
+        content_start = marker_end
+        while content_start < end and text[content_start].isspace():
+            content_start += 1
+        spans.append(
+            _StepSpan(
+                start=start,
+                marker_end=marker_end,
+                content_start=content_start,
+                end=end,
+            )
+        )
+    return spans
+
+
+def _step_span_content(text: str, span: _StepSpan) -> str:
+    return text[span.content_start : span.end].strip(" .;:-\r\n")
+
+
+def _has_empty_step_span(text: str) -> bool:
+    """Detecta qualquer etapa processual sem conteudo semantico representavel."""
+    spans = _find_step_spans(text)
+    return bool(spans) and any(not _step_span_content(text, span) for span in spans)
+
+
+def _is_isolated_step_marker(text: str) -> bool:
+    """Detecta cena contendo apenas marcador(es) processual(is) sem conteudo semantico."""
+    stripped = text.strip()
+    spans = _find_step_spans(stripped)
+    if not spans or spans[0].start != 0:
+        return False
+    return all(not _step_span_content(stripped, span) for span in spans)
 
 
 def _fits_scene_constraints(text: str) -> bool:
@@ -78,15 +140,15 @@ def _split_long_unit(text: str) -> list[str]:
 
 
 def _split_process_cardinality(chunk: str) -> list[str]:
-    matches = list(_STEP_LINE.finditer(chunk))
-    if len(matches) <= _MAX_PROCESS_STEPS:
+    spans = _find_step_spans(chunk)
+    if len(spans) <= _MAX_PROCESS_STEPS:
         return [chunk]
     pieces: list[str] = []
-    prefix = chunk[: matches[0].start()].strip()
-    for start_index in range(0, len(matches), _MAX_PROCESS_STEPS):
+    prefix = chunk[: spans[0].start].strip()
+    for start_index in range(0, len(spans), _MAX_PROCESS_STEPS):
         end_index = start_index + _MAX_PROCESS_STEPS
-        start = matches[start_index].start()
-        end = matches[end_index].start() if end_index < len(matches) else len(chunk)
+        start = spans[start_index].start
+        end = spans[end_index].start if end_index < len(spans) else len(chunk)
         piece = chunk[start:end].strip()
         if start_index == 0 and prefix:
             piece = f"{prefix}\n{piece}".strip()
@@ -97,23 +159,49 @@ def _split_process_cardinality(chunk: str) -> list[str]:
 
 def _split_process_steps(chunk: str) -> list[str]:
     """Divide um chunk processual extenso nas fronteiras legitimas de etapa."""
-    matches = list(_STEP_LINE.finditer(chunk))
-    if len(matches) < 2:
+    spans = _find_step_spans(chunk)
+    if not spans:
+        return [chunk]
+    prefix = chunk[: spans[0].start].strip()
+    if len(spans) == 1 and not prefix:
         return [chunk]
     pieces: list[str] = []
-    prefix = chunk[: matches[0].start()].strip()
     if prefix:
         pieces.append(prefix)
-    for index, match in enumerate(matches):
-        end = matches[index + 1].start() if index + 1 < len(matches) else len(chunk)
-        piece = chunk[match.start():end].strip()
+    for span in spans:
+        piece = chunk[span.start : span.end].strip()
         if piece:
             pieces.append(piece)
     return pieces or [chunk]
 
 
+def _split_sentences_preserving_step_markers(chunk: str) -> list[str]:
+    """Divide frases preservando literalmente marcador e separador original da etapa."""
+    stripped = chunk.strip()
+    if not stripped:
+        return []
+    spans = _find_step_spans(stripped)
+    if spans and spans[0].start == 0:
+        if len(spans) > 1:
+            return _split_process_steps(stripped)
+        span = spans[0]
+        prefix = stripped[: span.content_start]
+        body = stripped[span.content_start :]
+    else:
+        prefix = ""
+        body = stripped
+    if not body:
+        return [stripped]
+    parts = [s.strip() for s in _SENTENCE_BOUNDARY.split(body) if s.strip()]
+    if not parts:
+        return [stripped]
+    if prefix:
+        parts[0] = f"{prefix}{parts[0]}"
+    return parts
+
+
 def _split_chunk_to_fit(chunk: str) -> list[str]:
-    if _fits_scene_constraints(chunk) and len(list(_STEP_LINE.finditer(chunk))) <= _MAX_PROCESS_STEPS:
+    if _fits_scene_constraints(chunk) and len(_find_step_spans(chunk)) <= _MAX_PROCESS_STEPS:
         return [chunk]
     process_parts = _split_process_cardinality(chunk)
     if len(process_parts) > 1:
@@ -123,16 +211,23 @@ def _split_chunk_to_fit(chunk: str) -> list[str]:
     step_parts = _split_process_steps(chunk)
     if len(step_parts) > 1:
         return [piece for part in step_parts for piece in _split_chunk_to_fit(part)]
-    sentences = [s.strip() for s in _SENTENCE_BOUNDARY.split(chunk.strip()) if s.strip()]
+    sentences = _split_sentences_preserving_step_markers(chunk)
     if len(sentences) > 1:
         return [piece for sentence in sentences for piece in _split_chunk_to_fit(sentence)]
+    if _STEP_LINE_START.match(chunk.strip()):
+        tokens = re.findall(r"\S+", chunk.strip())
+        if any(len(token) > _MAX_SCENE_NARRATION_CHARS for token in tokens):
+            raise DirectorInputError(
+                "roteiro nao representavel: palavra excede o limite maximo de narracao por cena"
+            )
+        raise DirectorInputError("roteiro contem etapa numerada sem conteudo representavel")
     return _split_long_unit(chunk)
 
 
 def _join_units_preserving_step_boundaries(units: list[str]) -> str:
     joined = units[0]
     for unit in units[1:]:
-        joined += ("\n" if _STEP_LINE.match(unit) else " ") + unit
+        joined += ("\n" if _STEP_LINE_START.match(unit) else " ") + unit
     return joined
 
 
@@ -140,7 +235,7 @@ def _partition_units(units: list[str], max_scenes: int) -> list[str]:
     count = len(units)
     if count <= max_scenes:
         return units
-    unit_step_counts = [len(list(_STEP_LINE.finditer(unit))) for unit in units]
+    unit_step_counts = [len(_find_step_spans(unit)) for unit in units]
     unit_has_steps = [count > 0 for count in unit_step_counts]
 
     def step_flags_homogeneous(start: int, end: int) -> bool:
@@ -149,7 +244,7 @@ def _partition_units(units: list[str], max_scenes: int) -> list[str]:
     compacted_tail = _join_units_preserving_step_boundaries(units[max_scenes - 1:])
     if (
         _fits_scene_constraints(compacted_tail)
-        and len(list(_STEP_LINE.finditer(compacted_tail))) <= _MAX_PROCESS_STEPS
+        and len(_find_step_spans(compacted_tail)) <= _MAX_PROCESS_STEPS
         and step_flags_homogeneous(max_scenes - 1, count)
     ):
         return units[: max_scenes - 1] + [compacted_tail]
@@ -242,8 +337,10 @@ def _split_scenes(text: str, max_scenes: int = 8) -> list[str]:
         )
     chunks = [c.strip() for c in _PARAGRAPH.split(stripped) if c.strip()]
     if len(chunks) <= 1 and not _is_process_text(stripped):
-        sentences = _SENTENCE_BOUNDARY.split(stripped)
-        chunks = [s.strip() for s in sentences if s.strip()]
+        if _find_step_spans(stripped):
+            chunks = _split_process_steps(stripped)
+        else:
+            chunks = _split_sentences_preserving_step_markers(stripped)
     units = [piece for chunk in chunks for piece in _split_chunk_to_fit(chunk)]
     return _partition_units(units, max_scenes)
 
@@ -333,18 +430,17 @@ def _blocks_from(text: str, language: str, limit: int = 4) -> list[dict]:
 
 
 def _step_parts_from(text: str) -> list[str]:
-    matches = list(_STEP_LINE.finditer(text))
-    if matches:
+    spans = _find_step_spans(text)
+    if spans:
         parts = []
-        for index, match in enumerate(matches):
-            end = matches[index + 1].start() if index + 1 < len(matches) else len(text)
-            part = text[match.end():end].strip(" .;:-\n")
+        for span in spans:
+            part = _step_span_content(text, span)
             if not part:
                 raise DirectorInputError("roteiro contem etapa numerada sem conteudo representavel")
             parts.append(part)
         return parts
-    parts = [p.strip(" .;:-\n") for p in _ENUM.split(text) if p.strip(" .;:-\n")]
-    return parts or [text.strip(" .;:-\n")]
+    parts = [p.strip(" .;:-\r\n") for p in _ENUM.split(text) if p.strip(" .;:-\r\n")]
+    return parts or [text.strip(" .;:-\r\n")]
 
 
 def _steps_from(text: str, language: str, limit: int = _MAX_PROCESS_STEPS) -> list[dict]:
@@ -360,6 +456,26 @@ def _steps_from(text: str, language: str, limit: int = _MAX_PROCESS_STEPS) -> li
             "meta": meta,
         })
     return steps
+
+
+def _comparison_blocks_from(text: str, language: str) -> list[dict]:
+    """Extrai dois lados nao vazios para cenas comparison sem paineis vazios."""
+    match = _COMPARE.search(text)
+    if match:
+        left = text[: match.start()].strip(" .;:-\n\r,")
+        right = text[match.end():].strip(" .;:-\n\r,")
+        if left and right:
+            blocks = []
+            for i, side in enumerate((left, right)):
+                title, meta = _title_meta_from(side)
+                blocks.append({
+                    "id": f"b{i}",
+                    "title": title,
+                    "meta": meta,
+                    "index": f"{i + 1:02d}",
+                })
+            return blocks
+    return _blocks_from(text, language, limit=2)
 
 
 def _objects_for(text: str, language: str, limit: int = 2) -> list[dict]:
@@ -396,6 +512,8 @@ def plan_with_rules(text: str, language: str = "pt-BR",
     process_only = bool(scenes_text) and all(_is_process_text(chunk) for chunk in scenes_text)
 
     for i, chunk in enumerate(scenes_text):
+        if _is_isolated_step_marker(chunk) or _has_empty_step_span(chunk):
+            raise DirectorInputError("roteiro contem etapa numerada sem conteudo representavel")
         layout = _pick_layout(chunk, i, allow_first_process=process_only)
         scene: dict[str, Any] = {
             "id": f"s{i + 1:02d}",
@@ -412,6 +530,9 @@ def plan_with_rules(text: str, language: str = "pt-BR",
             scene["headline"] = chunk.split(".")[0][:90]
         elif layout == "cards_row":
             scene["blocks"] = _blocks_from(chunk, language)
+            scene["headline"] = chunk.split(".")[0][:90]
+        elif layout == "comparison":
+            scene["blocks"] = _comparison_blocks_from(chunk, language)
             scene["headline"] = chunk.split(".")[0][:90]
         elif layout == "process":
             scene["steps"] = _steps_from(chunk, language)
