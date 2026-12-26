@@ -8,6 +8,8 @@ por video.
 > pacote nao depende do nome: a identidade esta isolada em `src/motionlab/__init__.py`
 > e na configuracao do shell.
 
+> Foco de produto (2026-12-25): o MotionLab e o produto unico; `AnimatedSlidesMaker` e `Kinetostory` sao doadores congelados — ver [ADR-12 em docs/DECISIONS.md](docs/DECISIONS.md#adr-12--foco-no-produto-unico-e-congelamento-dos-doadores-2026-12-25).
+
 ## O proposito (em uma frase)
 
 Você escreve (ou cola) um texto; o app decide o que mostrar em cada cena,

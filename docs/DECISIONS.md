@@ -134,3 +134,34 @@ codigo; a animacao e CSS/GSAP com tempos medidos.
 
 **Consequencias.** Determinismo, marca visual estavel e possibilidade de
 auditoria: o video inteiro pode ser reproduzido a partir de um `.proj`.
+
+## ADR-12 — Foco no produto unico e congelamento dos doadores (2026-12-25)
+
+**Contexto.** Com os contratos, o diretor offline, a biblioteca procedural e o
+motor de sincronia ja presentes no MotionLab, manter evolucao paralela nos
+repositorios doadores (`AnimatedSlidesMaker` e `Kinetostory`) dispersa o
+esforco e atrasa o primeiro video narrado ponta a ponta.
+
+**Decisao.** O MotionLab passa a ser o produto unico (juncao das pecas do
+shell do ASM e das bridges do Kinetostory). `AnimatedSlidesMaker` e
+`Kinetostory` ficam **congelados** como doadores: nenhuma feature nova neles;
+se o MotionLab precisar corrigir alguma peca vinda deles, a correcao vai para
+`src/` do MotionLab, nao para o repositorio doador nem para `vendor/`.
+
+**Adiado explicitamente (reordenacao do roadmap):**
+
+- **Diretor local (GGUF) e nuvem (BYOK) completos** — ficam para depois da
+  fatia vertical texto -> MP4 (o diretor por regras basta para provar o
+  produto).
+- **Data-story e mapas** (graficos/mapa do Kinetostory + gate factual) — so
+  pos-beta (F6).
+- **Packs de tema vendaveis, dublagem multi-idioma, batch, brand kit e
+  4K/60 fps** — so pos-beta (F6).
+- **Alinhamento forcado de audio importado e Edge TTS** — so pos-beta.
+- **UI alem de PT (EN/ES), timeline visual, mixer avancado, cobranca publica
+  e site de vendas** — so pos-beta, salvo decisao explicita de produto.
+
+**Consequencias.** O caminho critico ate o beta fechado e: gramatica visual
+aprovada (portao visual >= 8/10), diretor de regras com cobertura real, Kokoro
+com timestamps medidos, sincronia/karaoke, captura deterministica, montagem
+MP4, fatia vertical em um comando, UI minima, instalador/licenca e kit de beta.
