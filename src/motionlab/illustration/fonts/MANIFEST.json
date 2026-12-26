@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "bundle_name": "MotionLab local OFL typography bundle (T2 Workstream A)",
+  "source_origin": "reference/editorial_pack/assets/fonts/",
+  "selection_authorization": "Product Owner decision A2 (2026-12-26) — exact unmodified copies of local OFL WOFF2 files from editorial benchmark",
+  "system_font_dependency": false,
+  "network_dependency": false,
+  "fonts": [
+    {
+      "id": "source-serif-4",
+      "family": "Source Serif 4",
+      "file": "SourceSerif4.woff2",
+      "format": "woff2",
+      "mime_type": "font/woff2",
+      "size_bytes": 122360,
+      "sha256": "f2ea9c12d2fe9bd3a9589b02ad2c0909da88f30938c91adc838c4f4098f9f9e0",
+      "source_path": "reference/editorial_pack/assets/fonts/SourceSerif4.woff2",
+      "sfnt_name_table": {
+        "family": "Source Serif 4",
+        "subfamily": "Regular",
+        "unique_id": "4.004;ADBO;SourceSerif4Roman-Regular;ADOBE",
+        "full_name": "Source Serif 4 Regular",
+        "version": "Version 4.004;hotconv 1.0.116;makeotfexe 2.5.65601",
+        "postscript_name": "SourceSerif4Roman-Regular",
+        "copyright": "© 2014 - 2021 Adobe Systems Incorporated (http://www.adobe.com/), with Reserved Font Name ‘Source’.",
+        "license_url": "http://scripts.sil.org/OFL"
+      },
+      "metrics": {
+        "units_per_em": 1000,
+        "ascender_em": 1.036,
+        "descender_em": -0.335,
+        "num_glyphs": 331,
+        "mapped_codepoints": 231,
+        "font_type": "variable",
+        "opentype_tables": {
+          "fvar": true,
+          "STAT": true,
+          "HVAR": true
+        },
+        "variable_axes": [
+          {
+            "tag": "wght",
+            "min": 200.0,
+            "default": 400.0,
+            "max": 900.0
+          },
+          {
+            "tag": "opsz",
+            "min": 8.0,
+            "default": 20.0,
+            "max": 60.0
+          }
+        ],
+        "subset_note": "True variable WOFF2 font (fvar/STAT/HVAR present; axes wght 200..900 default 400, opsz 8..60 default 20). Covers full PT-BR, EN-US, and ES-ES Latin diacritics and editorial punctuation. font_metrics.json records default-instance hmtx advances; wght=600 HVAR width parity is gated in T7."
+      },
+      "license_spdx": "OFL-1.1",
+      "license_text_bundled_in_repo": true,
+      "bundled_license_file": "licenses/SourceSerif4_OFL.txt",
+      "bundled_license_size_bytes": 4492,
+      "bundled_license_sha256": "75784a295293a8992f5a8d99210566e0064a012e6dab6731305e3787f15896c7",
+      "bundled_license_provenance_note": "Standard SIL OFL 1.1 text bundled in src/motionlab/illustration/fonts/licenses/ during T2 (not copied from reference/editorial_pack/). Full NOTICE attribution and legal sign-off remain mandatory before commercial release (F5 / T11 / RESIDUAL-GATE-005).",
+      "license_text_action_required": "Complete commercial NOTICE attribution and legal sign-off before commercial release (F5 / T11 / RESIDUAL-GATE-005)."
+    },
+    {
+      "id": "jetbrains-mono",
+      "family": "JetBrains Mono",
+      "file": "JetBrainsMono.woff2",
+      "format": "woff2",
+      "mime_type": "font/woff2",
+      "size_bytes": 31432,
+      "sha256": "83c005d49d8a6a50474c73a5a36ac0468076e9c4a29da7bdb14995d80560a5be",
+      "source_path": "reference/editorial_pack/assets/fonts/JetBrainsMono.woff2",
+      "sfnt_name_table": {
+        "family": "JetBrains Mono",
+        "subfamily": "Regular",
+        "unique_id": "2.211;JB;JetBrainsMono-Regular",
+        "full_name": "JetBrains Mono Regular",
+        "version": "Version 2.211",
+        "postscript_name": "JetBrainsMono-Regular",
+        "copyright": "Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)",
+        "license_url": "https://scripts.sil.org/OFL"
+      },
+      "metrics": {
+        "units_per_em": 1000,
+        "ascender_em": 1.02,
+        "descender_em": -0.3,
+        "num_glyphs": 394,
+        "mapped_codepoints": 229,
+        "font_type": "variable",
+        "opentype_tables": {
+          "fvar": true,
+          "STAT": true,
+          "HVAR": false
+        },
+        "variable_axes": [
+          {
+            "tag": "wght",
+            "min": 400.0,
+            "default": 400.0,
+            "max": 800.0
+          }
+        ],
+        "subset_note": "True variable WOFF2 font (fvar/STAT present, HVAR absent; axis wght 400..800 default 400). Covers full PT-BR, EN-US, and ES-ES Latin diacritics and editorial punctuation. font_metrics.json records default-instance hmtx advances; production-renderer typography parity is gated in T7."
+      },
+      "license_spdx": "OFL-1.1",
+      "license_text_bundled_in_repo": true,
+      "bundled_license_file": "licenses/JetBrainsMono_OFL.txt",
+      "bundled_license_size_bytes": 4399,
+      "bundled_license_sha256": "a76abf002c49097d146e86740a3105a5d00450b1592e820a1109a8c5680cd697",
+      "bundled_license_provenance_note": "Standard SIL OFL 1.1 text bundled in src/motionlab/illustration/fonts/licenses/ during T2 (not copied from reference/editorial_pack/). Full NOTICE attribution and legal sign-off remain mandatory before commercial release (F5 / T11 / RESIDUAL-GATE-005).",
+      "license_text_action_required": "Complete commercial NOTICE attribution and legal sign-off before commercial release (F5 / T11 / RESIDUAL-GATE-005)."
+    }
+  ]
+}

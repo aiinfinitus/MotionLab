@@ -49,19 +49,11 @@ def test_defect_core_003_rules_must_not_silently_discard_blocks():
     assert len(brief["scenes"][1]["blocks"]) == 6
 
 
-@pytest.mark.xfail(reason=(
-    "DEFECT-CORE-004 | esperado: objeto desconhecido falha fechado; "
-    "observado: render_object desenha placeholder circular silencioso; fase responsavel: F1"
-), strict=True)
 def test_defect_core_004_unknown_object_must_fail_closed():
     with pytest.raises((KeyError, ValueError, ContractError)):
         render_object("not-in-vocabulary", theme("editorial-forest"), 10, 10, 20)
 
 
-@pytest.mark.xfail(reason=(
-    "DEFECT-CORE-005 | esperado: variante suportada ou rejeitada explicitamente; "
-    "observado: qualquer string ate 24 chars passa e a variante e ignorada no render; fase responsavel: F1"
-), strict=True)
 def test_defect_core_005_unsupported_variant_must_not_be_accepted_and_ignored():
     brief = minimal_brief()
     brief["scenes"][0]["objects"][0]["variant"] = "definitely-unsupported"
@@ -69,10 +61,6 @@ def test_defect_core_005_unsupported_variant_must_not_be_accepted_and_ignored():
         validate_brief(brief)
 
 
-@pytest.mark.xfail(reason=(
-    "DEFECT-CORE-006 | esperado: todo alvo revelavel emite data-id no SVG; "
-    "observado: steps/process e paineis/comparison nao carregam ids renderizaveis; fase responsavel: F1"
-), strict=True)
 def test_defect_core_006_every_revealable_target_must_emit_data_id():
     process_svg = render_scene(plan_for_layout("process"))
     comparison_svg = render_scene(plan_for_layout("comparison"))
@@ -131,10 +119,6 @@ def test_defect_core_011_duplicate_block_ids_must_be_rejected():
         validate_brief(brief)
 
 
-@pytest.mark.xfail(reason=(
-    "DEFECT-CORE-012 | esperado: ids alfanumericos validos nao quebram o render; "
-    "observado: cards_row faz int(block['id'][-1]) e levanta ValueError para id sem digito final; fase responsavel: F1"
-), strict=True)
 def test_defect_core_012_valid_alphanumeric_block_id_must_render():
     plan = plan_for_layout("cards_row")
     plan["blocks"][0]["id"] = "card"
@@ -142,10 +126,6 @@ def test_defect_core_012_valid_alphanumeric_block_id_must_render():
     assert 'data-id="card"' in svg
 
 
-@pytest.mark.xfail(reason=(
-    "DEFECT-CORE-013 | esperado: layout desconhecido falha fechado no boundary interno; "
-    "observado: render_layout cai silenciosamente em summary; fase responsavel: F1"
-), strict=True)
 def test_defect_core_013_unknown_layout_must_fail_closed():
     plan = plan_for_layout("cards_row")
     plan["layout"] = "freeform"

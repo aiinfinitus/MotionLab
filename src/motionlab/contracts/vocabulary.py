@@ -33,6 +33,8 @@ OBJECT_KINDS: tuple[str, ...] = (
     "map",
 )
 
+OBJECT_VARIANTS: tuple[str, ...] = ("default",)
+
 THEMES: tuple[str, ...] = ("editorial-forest", "dossier", "noir")
 
 LANGUAGES: tuple[str, ...] = ("pt-BR", "en-US", "es-ES")

@@ -242,11 +242,11 @@
     },
     {
       "id": "RESIDUAL-GATE-006",
-      "title": "9 defeitos conhecidos remanescentes do nucleo caracterizados por xfail estrito",
+      "title": "4 defeitos conhecidos remanescentes do nucleo caracterizados por xfail estrito (originalmente 9 na F0.3)",
       "status": "OPEN_XFAIL_STRICT",
-      "count": 9,
+      "count": 4,
       "responsible": "responsaveis das fases indicadas em docs/known_defects_register.json",
-      "responsible_phase": "F0.3/F1/F2/F3 conforme cada defeito",
+      "responsible_phase": "F2/F3 conforme cada defeito",
       "acceptance_criteria": [
         "cada xfail resolvido na fase responsavel ou mantido com justificativa individual",
         "XPASS inesperado tratado como evento de revisao",
@@ -262,13 +262,6 @@
         "F2": [
           "DEFECT-CORE-003"
         ],
-        "F1": [
-          "DEFECT-CORE-004",
-          "DEFECT-CORE-005",
-          "DEFECT-CORE-006",
-          "DEFECT-CORE-012",
-          "DEFECT-CORE-013"
-        ],
         "F3": [
           "DEFECT-CORE-007",
           "DEFECT-CORE-008",
@@ -283,7 +276,14 @@
         "DEFECT-CORE-011",
         "DEFECT-CORE-014"
       ],
-      "resolution_note": "DEFECT-CORE-001, 002, 010, 011 e 014 foram resolvidos na F0.3 e seus xfails foram substituidos por testes normais; os nove defeitos remanescentes continuam abertos."
+      "resolved_in_f1_t2": [
+        "DEFECT-CORE-004",
+        "DEFECT-CORE-005",
+        "DEFECT-CORE-006",
+        "DEFECT-CORE-012",
+        "DEFECT-CORE-013"
+      ],
+      "resolution_note": "DEFECT-CORE-001, 002, 010, 011 e 014 foram resolvidos na F0.3; DEFECT-CORE-004, 005, 006, 012 e 013 foram resolvidos na F1/T2; os 4 defeitos remanescentes (DEFECT-CORE-003 em F2; DEFECT-CORE-007, 008, 009 em F3) permanecem em xfail estrito."
     }
   ],
   "globally_blocked_operations": [
@@ -376,5 +376,51 @@
     "f1_started": false,
     "f2_started": false,
     "r6_started": false
+  },
+  "t2_t4_consolidated_closure_status": {
+    "updated_utc": "2026-12-26",
+    "foundation_baseline": "d2945cdb73160541b06cacebb21281ed5b83359d",
+    "branch": "f1/gramatica-visual",
+    "t2_status": "IMPLEMENTED_AND_REVIEWED_IR_F001_TO_F004_RECONCILED",
+    "t3_status": "HOMOLOGATED_BY_EXPRESS_PO_RATIFICATION_PO_T3_09_TO_13",
+    "t3_verdict": "MOTIONLAB_T3_HUMAN_VISUAL_HOMOLOGATION_PASS",
+    "t3_evaluation_modality": "AI_ASSISTED_EVALUATION_NOT_HUMAN_WITH_EXPRESS_PO_RATIFICATION",
+    "t3_bounded_exception_below_8_00_count": 18,
+    "t4_r2_independent_session": "8dde00c0-8412-44d3-9ea6-fcba5c6dbb8e",
+    "t4_r2_independent_verdict": "MOTIONLAB_T4_R2_INDEPENDENT_TECHNICAL_GO_PROCESS_GRAMMAR_CLOSED",
+    "t4_process_grammar_closure_gate": "CLOSED",
+    "t4_closed_findings": [
+      "R4IA-FIND-002",
+      "R5IA-FIND-001",
+      "R5IA-FIND-002",
+      "T4-DIR-OBS-01",
+      "T4IA-FIND-001",
+      "T4R1IA-FIND-001"
+    ],
+    "preserved_non_blocking_observations": [
+      "T4IA-OBS-001",
+      "T4R2IA-OBS-001",
+      "T4R2IA-OBS-002",
+      "SA-FIND-004"
+    ],
+    "preserved_deferrals": [
+      "T4-DIR-OBS-02 (F2)",
+      "T4-DIR-OBS-03 (F2 / pos-T9)"
+    ],
+    "ir_findings_reconciliation": {
+      "IR-F001": "RECONCILED_DOCUMENTARILY",
+      "IR-F002": "RECONCILED_IN_MANIFEST_AND_PROVENANCE",
+      "IR-F003": "RECONCILED_IN_MANIFEST_AND_PROVENANCE",
+      "IR-F004": "RECONCILED_VIA_COMPLETE_BINARY_INTEGRATION_PATCH",
+      "IR-F005": "PRESERVED_AS_EXPLICIT_METHODOLOGICAL_LIMITATION"
+    },
+    "t7_typography_and_production_renderer_parity": "MANDATORY_IN_T7",
+    "chromium_isolation_status": "NOT_VERIFIED",
+    "scene_engine_legal_status": "UNLICENSED_PENDING_LEGAL_DECISION",
+    "remaining_strict_xfails": 4,
+    "commits_executed": 0,
+    "push_executed": false,
+    "merge_executed": false,
+    "t5_started": false
   }
 }

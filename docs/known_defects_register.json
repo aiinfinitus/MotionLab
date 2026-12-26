@@ -74,7 +74,16 @@
       "justification": "requer endurecimento do renderer/alinhamento com fail-closed",
       "responsible_phase": "F1",
       "xfail_test": "tests/test_known_defects.py::test_defect_core_004_unknown_object_must_fail_closed",
-      "status": "xfail-strict"
+      "status": "resolved-F1-T2",
+      "resolution": {
+        "phase": "F1-T2",
+        "status": "RESOLVED",
+        "summary": "render_object passa a levantar ValueError (fail-closed) quando kind esta fora de GENERATORS, removendo o placeholder circular silencioso.",
+        "validator": "src/motionlab/illustration/objects.py::render_object",
+        "regression_tests": [
+          "tests/test_known_defects.py::test_defect_core_004_unknown_object_must_fail_closed"
+        ]
+      }
     },
     {
       "id": "DEFECT-CORE-005",
@@ -85,7 +94,18 @@
       "justification": "requer gramatica visual de variantes",
       "responsible_phase": "F1",
       "xfail_test": "tests/test_known_defects.py::test_defect_core_005_unsupported_variant_must_not_be_accepted_and_ignored",
-      "status": "xfail-strict"
+      "status": "resolved-F1-T2",
+      "resolution": {
+        "phase": "F1-T2",
+        "status": "RESOLVED",
+        "summary": "OBJECT_VARIANTS = ('default',) adicionado em vocabulary.py; validate_brief e validate_scene_plan rejeitam explicitamente variantes nao suportadas preservando ausencia e 'default' sem alterar schemas v1.",
+        "validator": "src/motionlab/contracts/loaders.py::_validate_scene_elements",
+        "regression_tests": [
+          "tests/test_known_defects.py::test_defect_core_005_unsupported_variant_must_not_be_accepted_and_ignored",
+          "tests/test_visual_grammar.py::test_object_variant_vocabulary_preserves_absent_and_default",
+          "tests/test_visual_grammar.py::test_unsupported_variant_rejected_in_brief_and_scene_plan"
+        ]
+      }
     },
     {
       "id": "DEFECT-CORE-006",
@@ -96,7 +116,17 @@
       "justification": "requer revisao da gramatica visual e dos layouts",
       "responsible_phase": "F1",
       "xfail_test": "tests/test_known_defects.py::test_defect_core_006_every_revealable_target_must_emit_data_id",
-      "status": "xfail-strict"
+      "status": "resolved-F1-T2",
+      "resolution": {
+        "phase": "F1-T2",
+        "status": "RESOLVED",
+        "summary": "Todos os 7 layouts emitem data-id unico para blocks[], steps[], objects[] e 'stat'; elementos sem reveal nao sao mais ocultados permanentemente no preview HTML.",
+        "validator": "src/motionlab/illustration/layouts.py",
+        "regression_tests": [
+          "tests/test_known_defects.py::test_defect_core_006_every_revealable_target_must_emit_data_id",
+          "tests/test_visual_grammar.py::test_all_layouts_render_max_cardinalities_and_emit_all_data_ids"
+        ]
+      }
     },
     {
       "id": "DEFECT-CORE-007",
@@ -185,7 +215,16 @@
       "justification": "requer separar selecao deterministica de superficie da forma do id",
       "responsible_phase": "F1",
       "xfail_test": "tests/test_known_defects.py::test_defect_core_012_valid_alphanumeric_block_id_must_render",
-      "status": "xfail-strict"
+      "status": "resolved-F1-T2",
+      "resolution": {
+        "phase": "F1-T2",
+        "status": "RESOLVED",
+        "summary": "_card_item seleciona paleta de superficie pelo indice posicional slot_index em vez de int(block['id'][-1]).",
+        "validator": "src/motionlab/illustration/layouts.py::_card_item",
+        "regression_tests": [
+          "tests/test_known_defects.py::test_defect_core_012_valid_alphanumeric_block_id_must_render"
+        ]
+      }
     },
     {
       "id": "DEFECT-CORE-013",
@@ -196,7 +235,16 @@
       "justification": "requer endurecimento do renderer e revisao de limites internos",
       "responsible_phase": "F1",
       "xfail_test": "tests/test_known_defects.py::test_defect_core_013_unknown_layout_must_fail_closed",
-      "status": "xfail-strict"
+      "status": "resolved-F1-T2",
+      "resolution": {
+        "phase": "F1-T2",
+        "status": "RESOLVED",
+        "summary": "render_layout levanta ValueError (fail-closed) quando layout nao existe em LAYOUTS.",
+        "validator": "src/motionlab/illustration/layouts.py::render_layout",
+        "regression_tests": [
+          "tests/test_known_defects.py::test_defect_core_013_unknown_layout_must_fail_closed"
+        ]
+      }
     },
     {
       "id": "DEFECT-CORE-014",
@@ -222,7 +270,7 @@
       }
     }
   ],
-  "last_updated_phase": "F0.3-R5-doc-reconciliation",
+  "last_updated_phase": "F1-T2-T3-T4-R2-consolidated-documentary-closure",
   "resolution_summary": {
     "resolved_in_f0_3": [
       "DEFECT-CORE-001",
@@ -231,8 +279,21 @@
       "DEFECT-CORE-011",
       "DEFECT-CORE-014"
     ],
-    "remaining_open_count": 9,
-    "note": "Os cinco testes de caracterizacao da F0.3 foram convertidos em testes normais; os nove xfails remanescentes permanecem estritos e atribuidos as fases originais."
+    "resolved_in_f1_t2": [
+      "DEFECT-CORE-004",
+      "DEFECT-CORE-005",
+      "DEFECT-CORE-006",
+      "DEFECT-CORE-012",
+      "DEFECT-CORE-013"
+    ],
+    "remaining_open_count": 4,
+    "remaining_open_ids": [
+      "DEFECT-CORE-003",
+      "DEFECT-CORE-007",
+      "DEFECT-CORE-008",
+      "DEFECT-CORE-009"
+    ],
+    "note": "Os cinco defeitos F1 foram remediados e promovidos a testes normais na T2; os quatro xfails pertencentes a F2/F3 permanecem estritos."
   },
   "audit_findings": {
     "historical_independent_r4_verdict": "MOTIONLAB_F0_3_R4_INDEPENDENT_NO_GO",
@@ -287,8 +348,9 @@
       {
         "id": "SA-FIND-003",
         "title": "ScenePlan aceita reveal.target inexistente",
-        "status": "OPEN_NON_BLOCKING_PRESERVED",
-        "responsible_phase": "revisao F1; resolver antes de F3"
+        "status": "CLOSED_VERIFIED_IN_T2_AND_T4_R2",
+        "responsible_phase": "F1-T2 (resolvido localmente antes de F3)",
+        "evidence": "validate_scene_plan reutiliza _validate_scene_elements(), validando unicidade de IDs, alvo reservado 'stat', vocabulario de objetos/variantes e existencia referencial de reveals[].target. Verificado na revisao T2 e preservado na reauditoria independente T4-R2 (717 passed, 4 xfailed). Teste: tests/test_visual_grammar.py::test_sa_find_003_scene_plan_rejects_dangling_target_duplicates_and_reserved_stat"
       },
       {
         "id": "SA-FIND-004",
@@ -299,58 +361,120 @@
       {
         "id": "R4IA-FIND-002",
         "title": "decimais line-initial interpretados como marcadores ordinais de processo",
-        "status": "OPEN_NON_BLOCKING_DEFERRED_TO_F2_T4",
+        "status": "CLOSED_INDEPENDENTLY",
+        "closed_in": "T4 / T4-R2",
+        "independent_verification_session": "8dde00c0-8412-44d3-9ea6-fcba5c6dbb8e",
+        "independent_verdict": "MOTIONLAB_T4_R2_INDEPENDENT_TECHNICAL_GO_PROCESS_GRAMMAR_CLOSED",
         "po_decision_status": "RATIFIED_2026-12-26",
         "po_decision_ref": "PO-F0-04, PO-F0-05",
-        "deferral_approved": true,
-        "fixed": false,
-        "aggravated_by_r5": false,
+        "fixed": true,
         "responsible_phase": "F2/T4",
-        "blocks_t5": true,
-        "closure_gate": "T4_PROCESS_GRAMMAR_CLOSURE_GATE",
-        "evidence": "12/12 guardas R4 vs R5 identicos byte a byte"
+        "blocks_t5": false,
+        "closure_gate": "T4_PROCESS_GRAMMAR_CLOSURE_GATE (CLOSED)",
+        "evidence": "Unificado _STEP_TOKEN exigindo fronteira (?=\\s|$) apos \\d+[.)] e step\\s*\\d+\\b; verificado por 12/12 probes T4, 70/70 matriz sistematica e 34/34 bateria adversarial independente (inclusive decimais indentados)."
       },
       {
         "id": "R5IA-FIND-001",
         "title": "prefixo longo terminado em ponto + \\n simples + 1 unica linha numerada (cada qual <=900, soma >900) rejeitado com DirectorInputError",
         "auditor_classification": "LOW / NON_BLOCKING",
-        "status": "OPEN_NON_BLOCKING_DEFERRED_TO_F2_T4",
+        "status": "CLOSED_INDEPENDENTLY",
+        "closed_in": "T4 / T4-R2",
+        "independent_verification_session": "8dde00c0-8412-44d3-9ea6-fcba5c6dbb8e",
+        "independent_verdict": "MOTIONLAB_T4_R2_INDEPENDENT_TECHNICAL_GO_PROCESS_GRAMMAR_CLOSED",
         "po_decision_status": "RATIFIED_2026-12-26",
         "po_decision_ref": "PO-F0-02, PO-F0-04, PO-F0-05",
-        "deferral_approved": true,
-        "f0_scope_exception": "APPROVED_AND_BOUNDED",
-        "fixed": false,
-        "preexisting_in_baseline": true,
-        "introduced_by_r5": false,
-        "contractually_representable": true,
-        "sa_req_048_tension_recorded": true,
+        "f0_scope_exception": "APPROVED_AND_BOUNDED_HISTORICAL",
+        "fixed": true,
         "sa_req_048_permanently_weakened": false,
-        "silent_data_loss": false,
-        "semantic_degradation": false,
         "responsible_phase": "F2/T4",
-        "blocks_t5": true,
-        "closure_gate": "T4_PROCESS_GRAMMAR_CLOSURE_GATE",
-        "domain_note": "Excluido do denominador historico de REPRESENTABLE_PROCESS_REJECTIONS=0 (restrito a processos multietapa >=2 marcadores). Existe rejeicao indevida de entrada contratualmente representavel e tensao com SA-REQ-048, tratada por excecao formal e delimitada na F0 sem enfraquecimento permanente."
+        "blocks_t5": false,
+        "closure_gate": "T4_PROCESS_GRAMMAR_CLOSURE_GATE (CLOSED)",
+        "evidence": "_split_process_steps e _split_scenes operam sobre _find_step_spans, restaurando paridade entre prefixo + \\n/\\r\\n + etapa unica e separacao por linha em branco."
       },
       {
         "id": "R5IA-FIND-002",
         "title": "etapa unica >900 caracteres sem introducao aceita como ['title','cards_row','cards_row'] com scene[0].narration='1.'",
         "auditor_classification": "LOW / NON_BLOCKING",
-        "status": "OPEN_NON_BLOCKING_DEFERRED_TO_F2_T4",
+        "status": "CLOSED_INDEPENDENTLY",
+        "closed_in": "T4 / T4-R1 / T4-R2",
+        "independent_verification_session": "8dde00c0-8412-44d3-9ea6-fcba5c6dbb8e",
+        "independent_verdict": "MOTIONLAB_T4_R2_INDEPENDENT_TECHNICAL_GO_PROCESS_GRAMMAR_CLOSED",
         "po_decision_status": "RATIFIED_2026-12-26",
         "po_decision_ref": "PO-F0-03, PO-F0-04, PO-F0-05",
-        "deferral_approved": true,
-        "fixed": false,
-        "preexisting_in_baseline": true,
-        "introduced_by_r5": false,
-        "contractually_representable": null,
-        "contractually_representable_note": "Indeterminado; pendente de verificacao formal na T4 (DOC-FIND-003). O limite de 900 caracteres por cena nao e prova isolada de impossibilidade de representacao em multiplas cenas.",
-        "silent_data_loss": false,
-        "semantic_degradation": true,
+        "fixed": true,
         "responsible_phase": "F2/T4",
-        "blocks_t5": true,
-        "closure_gate": "T4_PROCESS_GRAMMAR_CLOSURE_GATE",
-        "domain_note": "Degradacao semantica da cena isolada contendo apenas o marcador numerico ('1.'), assimetrica frente a variante com introducao (fail-closed)."
+        "blocks_t5": false,
+        "closure_gate": "T4_PROCESS_GRAMMAR_CLOSURE_GATE (CLOSED)",
+        "evidence": "Fechado integralmente apos T4-R2 (_StepSpan/_find_step_spans/_has_empty_step_span/_is_isolated_step_marker); etapas vazias, marcadores isolados e limites >900c/>400w falham fechado simetricamente, inclusive antes de etapas indentadas."
+      },
+      {
+        "id": "T4-DIR-OBS-01",
+        "title": "rules.py selecionava layout comparison sem gerar blocks[]",
+        "status": "CLOSED_INDEPENDENTLY",
+        "closed_in": "T4",
+        "independent_verification_session": "8dde00c0-8412-44d3-9ea6-fcba5c6dbb8e",
+        "evidence": "_comparison_blocks_from popula deterministicamente blocks[] nao vazios em cenas comparison."
+      },
+      {
+        "id": "T4IA-FIND-001",
+        "title": "fusao silenciosa de tokens e destruicao de semantica processual em _split_sentences_preserving_step_markers",
+        "severity": "HIGH",
+        "status": "CLOSED_INDEPENDENTLY",
+        "closed_in": "T4-R1 (preservado em T4-R2)",
+        "independent_verification_session": "8dde00c0-8412-44d3-9ea6-fcba5c6dbb8e",
+        "evidence": "14/14 probes R1 em GREEN com preservacao literal de separadores e 0 corrupcoes lexicais."
+      },
+      {
+        "id": "T4R1IA-FIND-001",
+        "title": "captura indevida de fronteiras de etapas indentadas por \\s* e emissao de cena com marcadores isolados",
+        "severity": "HIGH",
+        "status": "CLOSED_INDEPENDENTLY",
+        "closed_in": "T4-R2",
+        "independent_verification_session": "8dde00c0-8412-44d3-9ea6-fcba5c6dbb8e",
+        "evidence": "Arquitetura em 4 camadas (_StepSpan/_find_step_spans/_step_span_content/_has_empty_step_span); 10/10 vetores bloqueantes, 14/14 invariantes estruturais, 70/70 matriz sistematica e 34/34 probes adversariais independentes aprovados."
+      },
+      {
+        "id": "T4IA-OBS-001",
+        "title": "assimetria residual de prefixo + etapa unica em paragrafos secundarios <= 900 chars",
+        "severity": "LOW",
+        "status": "OPEN_NON_BLOCKING",
+        "blocking": false,
+        "responsible_phase": "F2 (observacao nao bloqueante)",
+        "note": "Preservada da auditoria T4 original: paragrafo secundario <=900 chars com prefixo + \\n + etapa unica nao e dividido em process, mantendo preservacao lexical e validade contratual."
+      },
+      {
+        "id": "T4R2IA-OBS-001",
+        "title": "CR solitario legado ('\\r' sem '\\n') nao tratado como terminador em _LINE_SPAN e espacos Unicode raros ('\\u2003', '\\u3000') fora de _HORIZONTAL_WS",
+        "severity": "LOW",
+        "status": "OPEN_NON_BLOCKING",
+        "blocking": false,
+        "location": "src/motionlab/director/rules.py:20-21",
+        "responsible_phase": "F2 (observacao nao bloqueante)",
+        "note": "Fora da familia causal padrao LF/CRLF + espaco/tab/NBSP."
+      },
+      {
+        "id": "T4R2IA-OBS-002",
+        "title": "_step_span_content aplica .strip(' .;:-\r\n') sem remover '\\t' ou '\\u00a0' apos conteudo composto apenas por pontuacao",
+        "severity": "LOW",
+        "status": "OPEN_NON_BLOCKING",
+        "blocking": false,
+        "location": "src/motionlab/director/rules.py:91-92",
+        "responsible_phase": "F2 (observacao nao bloqueante)",
+        "note": "Comportamento pre-existente: em entradas como '1. ...\\t\\n2. Etapa.', o tab residual apos pontuacao nao e removido pelo strip."
+      },
+      {
+        "id": "T4-DIR-OBS-02",
+        "title": "rules.py nunca seleciona summary nem popula blocks[].object/quote.subhead; truncamento [:90]",
+        "status": "DEFERRED_TO_F2_PRESERVED",
+        "blocking": false,
+        "responsible_phase": "F2"
+      },
+      {
+        "id": "T4-DIR-OBS-03",
+        "title": "score_brief() calibra piso de escalonamento para o diretor hibrido",
+        "status": "DEFERRED_TO_F2_POST_T9_PRESERVED",
+        "blocking": false,
+        "responsible_phase": "F2 / pos-T9"
       }
     ],
     "representable_process_rejections_reconciliation": {
