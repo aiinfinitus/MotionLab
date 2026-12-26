@@ -44,10 +44,32 @@ Regras do contrato:
 - `narration` e o texto que sera falado: **nao pode conter numero que nao
   esteja no proprio texto** (garantia factual minima).
 - `reveals[].target` aponta para `blocks[].id`, `steps[].id`, `objects[].id` ou
-  `"stat"`.
+  `"stat"` somente quando a cena contem `stat`.
+- IDs de `blocks`, `steps` e `objects` sao unicos conjuntamente no escopo de
+  cada cena. IDs podem se repetir em cenas diferentes. `stat` e alvo reservado:
+  nenhum bloco, etapa ou objeto pode usar `id: "stat"`.
+- `blocks[].object`, quando presente, usa o mesmo vocabulario fechado de
+  `objects[].kind`.
 - `reveals[].keyword` deve aparecer literalmente em `narration` (o score de
   qualidade mede isso).
 - `additionalProperties: false` em tudo: campo novo exige schema novo.
+
+Politica normativa de correspondencia de `keyword`:
+
+- antes da comparacao, keyword e narracao sao normalizadas para NFC; formas
+  canonicamente equivalentes NFC/NFD representam o mesmo texto;
+- depois aplica-se `casefold` Unicode e uma nova normalizacao NFC, de modo que
+  a comparacao use uma forma canonica estavel sem depender da caixa original;
+- acentos nao sao transliterados nem removidos: `acao` e `ação` permanecem
+  distintos;
+- a ocorrencia e literal e contigua: espacos e pontuacao presentes dentro da
+  keyword devem ser exatamente os mesmos na narracao;
+- a ocorrencia deve comecar e terminar em fronteira de palavra Unicode. Letras,
+  digitos, `_` e marcas combinantes Unicode contam como constituintes de palavra;
+  pontuacao adjacente nao impede uma palavra completa, mas prefixo/sufixo dentro
+  de uma palavra maior nao conta;
+- nao se usa similaridade semantica, LLM, transcricao ou correcao automatica;
+  o texto-fonte de `narration` nunca e alterado pelo validador.
 
 ## ScenePlan v1 — o plano por cena
 
@@ -68,7 +90,9 @@ Invariantes verificadas pelo validador:
 
 - palavras ordenadas e sem sobreposicao;
 - `end_ms >= start_ms`;
-- `at_ms` dentro da duracao da cena.
+- `at_ms` dentro da duracao da cena: `0 <= at_ms <= duration_ms`, com o
+  instante final incluso. Timestamp negativo ou maior que a duracao e invalido;
+  nao existe fallback nem estimativa para `at_ms` ausente.
 
 Fontes legitimas de tempo:
 

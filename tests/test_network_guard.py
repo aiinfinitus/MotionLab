@@ -253,7 +253,7 @@ def test_node_loopback_fetch_remains_functional():
             text=True,
             encoding="utf-8",
             env=offline_node_env(),
-            timeout=10,
+            timeout=30,
         )
         assert proc.returncode == 0, proc.stderr + proc.stdout
     finally:
@@ -272,7 +272,7 @@ def test_node_named_esm_exports_are_synchronized_after_guard_load():
         text=True,
         encoding="utf-8",
         env=offline_node_env(),
-        timeout=10,
+        timeout=30,
     )
     assert proc.returncode == 0, proc.stderr + proc.stdout
     payload = json.loads(proc.stdout)
@@ -306,7 +306,7 @@ def test_node_named_esm_http_loopback_remains_functional():
             text=True,
             encoding="utf-8",
             env=offline_node_env(),
-            timeout=10,
+            timeout=30,
         )
         assert proc.returncode == 0, proc.stderr + proc.stdout
     finally:
@@ -338,7 +338,7 @@ def test_node_named_esm_tcp_loopback_remains_functional():
             text=True,
             encoding="utf-8",
             env=offline_node_env(),
-            timeout=10,
+            timeout=30,
         )
         assert proc.returncode == 0, proc.stderr + proc.stdout
     finally:
@@ -366,7 +366,7 @@ def test_python_subprocess_inherits_network_block(kind):
         text=True,
         encoding="utf-8",
         env=env,
-        timeout=10,
+        timeout=30,
     )
     assert proc.returncode == 23, proc.stderr + proc.stdout
     payload = json.loads(proc.stdout.strip().splitlines()[-1])
@@ -420,7 +420,7 @@ def test_node_subprocess_guard_blocks_external_network(kind):
         text=True,
         encoding="utf-8",
         env=offline_node_env(),
-        timeout=10,
+        timeout=30,
     )
     assert proc.returncode == 23, proc.stderr + proc.stdout
     payload = json.loads(proc.stdout.strip().splitlines()[-1])

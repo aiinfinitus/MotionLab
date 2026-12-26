@@ -8,31 +8,49 @@ por video.
 > pacote nao depende do nome: a identidade esta isolada em `src/motionlab/__init__.py`
 > e na configuracao do shell.
 
+> Foco de produto (2026-12-25; reconciliado em 2026-12-26): o MotionLab e o produto unico; `AnimatedSlidesMaker` e `Kinetostory` sao doadores congelados — ver [ADR-12 em docs/DECISIONS.md](docs/DECISIONS.md#adr-12--foco-no-produto-unico-e-congelamento-dos-doadores-2026-12-25-reconciliado-em-2026-12-26).
+
 ## O proposito (em uma frase)
 
 Você escreve (ou cola) um texto; o app decide o que mostrar em cada cena,
 narra em voz alta com TTS local, desenha as cenas com uma biblioteca
-procedural propia, sincroniza cada imagem com a palavra falada e exporta MP4
+procedural propria, sincroniza cada imagem com a palavra falada e exporta MP4
 (16:9, 9:16, 1:1) com legenda karaoke.
 
-## Estado atual (F1 — fundacao da gramatica visual)
+## Estado atual (F0.3 — commit documental local autorizado; publicacao, CI remota, merge e encerramento da F0 NAO executados)
+
+**F1, F2 e R6 ainda nao foram iniciadas.** Estados historicos de auditoria
+(`R4`: `NO_GO`; `R5`: `INDEPENDENT_TECHNICAL_GO_FOR_DOCUMENTATION_RECONCILIATION`)
+nao significam encerramento da F0 nem publicacao concluida. A sequencia
+prioritaria ate o beta fechado e a fatia vertical `texto -> MP4` (`T0..T13` em
+`docs/ROADMAP.md`), com `T5` bloqueada ate o fechamento do
+`T4_PROCESS_GRAMMAR_CLOSURE_GATE` (`R4IA-FIND-002`, `R5IA-FIND-001` e
+`R5IA-FIND-002`). Decisoes formais do Product Owner em
+[docs/PRODUCT_OWNER_DECISIONS.md](docs/PRODUCT_OWNER_DECISIONS.md). O beta
+fechado inicia em portugues (`pt-BR`); `en-US` e `es-ES` sao obrigatorios
+antes do lancamento comercial internacional.
 
 Ja existe e roda neste repositorio:
 
 | Peca | Onde | Estado |
 |---|---|---|
-| Contrato `VisualBrief v1` + validador proprio (sem dependencias) | `schemas/`, `src/motionlab/contracts/` | pronto |
-| Diretor em 3 niveis (regras / modelo local / nuvem) + roteador + score | `src/motionlab/director/` | pronto (local e nuvem precisam de provedor configurado) |
-| Compilador brief → plano de cena | `src/motionlab/contracts/compile.py` | pronto |
-| Biblioteca de ilustracao procedural (3 temas, 7 layouts, 14 objetos) | `src/motionlab/illustration/` | pronto (precisa de revisão visual humana) |
-| Motor de sincronia (alinhamento + reveals por palavra) | `src/motionlab/sync/` | pronto (falta ligar ao TTS real) |
-| Shell do app (Flask + fila + FFmpeg + Kokoro + empacotamento) | `vendor/asm_shell/` | vendorizado, ainda com identidade "AnimatedSlidesMaker" |
-| Scene Engine (TypeScript + Chromium headless) | `vendor/scene_engine/` | vendorizado |
-| Bridges de Kokoro e faster-whisper | `vendor/kinetostory/` | vendorizado |
-| Pack editorial de referencia (6 cenas + MP4 final) | `reference/editorial_pack/` | benchmark visual |
+| Contrato `VisualBrief v1` + validador proprio (sem dependencias) | `schemas/`, `src/motionlab/contracts/` | implementado e testado |
+| Diretor em 3 niveis (regras / modelo local / nuvem) + roteador + score | `src/motionlab/director/` | `rules` implementado e testado (suficiente para `T0..T9`); integracao completa do diretor hibrido (`local`/`cloud`) planejada apos `T9` como requisito arquitetural |
+| Compilador brief → plano de cena | `src/motionlab/contracts/compile.py` | implementado e testado |
+| Biblioteca de ilustracao procedural (3 temas, 7 layouts, 14 objetos) | `src/motionlab/illustration/` | implementado (revisao e homologacao visual humana pendentes em `T2/T3`) |
+| Motor de sincronia (alinhamento + reveals por palavra) | `src/motionlab/sync/` | implementado e testado (integracao ao TTS real pendente em `T5/T6`) |
+| Shell do app (Flask + fila + FFmpeg + Kokoro + empacotamento) | `vendor/asm_shell/` | vendorizado como referencia; doador congelado; ainda com identidade "AnimatedSlidesMaker" |
+| Scene Engine (TypeScript + Chromium headless) | `vendor/scene_engine/` | vendorizado como referencia (`UNLICENSED` — decisao juridica pendente) |
+| Bridges de Kokoro e faster-whisper | `vendor/kinetostory/` | vendorizado como referencia; doador congelado |
+| Pack editorial de referencia (6 cenas + MP4 final) | `reference/editorial_pack/` | benchmark visual (`45/45` arquivos preservados) |
 
-**Nao** existe ainda: TTS integrado ao fluxo, captura de frames, montagem final
-do MP4, interface do usuario, licenca/ativacao, instalador.
+**Nao** existe ainda (pendente): TTS integrado ao fluxo (`T5`), captura
+deterministica de frames (`T7`), montagem final do MP4 (`T8`), fluxo
+texto → MP4 em um comando (`T9`), interface minima (`T10`), instalador/licenca
+e gates legais (`T11`), beta fechado (`T12`) e correcoes do beta (`T13`).
+`Edge TTS` esta adiado; alinhamento forcado de audio importado esta adiado
+condicionalmente (`faster-whisper` retorna ao caminho critico se Kokoro nao
+fornecer timestamps confiaveis).
 
 ## Como rodar o PoC (sem IA, sem rede)
 

@@ -17,7 +17,18 @@
       "justification": "exige endurecimento semantico do validador/contrato, nao correcao local trivial",
       "responsible_phase": "F0.3",
       "xfail_test": "tests/test_known_defects.py::test_defect_core_001_reveal_target_must_exist",
-      "status": "xfail-strict"
+      "status": "resolved-F0.3",
+      "resolution": {
+        "phase": "F0.3",
+        "status": "RESOLVED",
+        "summary": "validate_brief passa a rejeitar reveal.target ausente do escopo revelavel da mesma cena; stat so e aceito quando a cena contem stat.",
+        "validator": "src/motionlab/contracts/loaders.py::validate_brief",
+        "regression_tests": [
+          "tests/test_known_defects.py::test_defect_core_001_reveal_target_must_exist",
+          "tests/test_contract_integrity.py::test_reveal_targets_accept_every_revealable_category_and_stat_without_mutation",
+          "tests/test_contract_integrity.py::test_reveal_target_existing_only_in_another_scene_is_rejected"
+        ]
+      }
     },
     {
       "id": "DEFECT-CORE-002",
@@ -28,7 +39,20 @@
       "justification": "depende de validacao semantica cruzada dentro do contrato",
       "responsible_phase": "F0.3",
       "xfail_test": "tests/test_known_defects.py::test_defect_core_002_reveal_keyword_must_occur_in_narration",
-      "status": "xfail-strict"
+      "status": "resolved-F0.3",
+      "resolution": {
+        "phase": "F0.3",
+        "status": "RESOLVED",
+        "summary": "validate_brief passa a exigir ocorrencia literal da keyword em narration, com casefold Unicode, pontuacao/espacamento exatos e fronteiras de palavra.",
+        "validator": "src/motionlab/contracts/loaders.py::validate_brief",
+        "regression_tests": [
+          "tests/test_known_defects.py::test_defect_core_002_reveal_keyword_must_occur_in_narration",
+          "tests/test_contract_integrity.py::test_keyword_matching_is_unicode_case_insensitive_but_literal",
+          "tests/test_contract_integrity.py::test_keyword_matching_requires_whole_word_boundaries",
+          "tests/test_contract_integrity.py::test_keyword_matching_requires_exact_punctuation_when_included",
+          "tests/test_director.py::test_rules_choose_reveal_keywords_from_the_actual_scene_narration_after_truncation"
+        ]
+      }
     },
     {
       "id": "DEFECT-CORE-003",
@@ -116,7 +140,18 @@
       "justification": "exige endurecimento de schema/validador; schemas v1 permanecem congelados",
       "responsible_phase": "F0.3",
       "xfail_test": "tests/test_known_defects.py::test_defect_core_010_block_object_must_use_closed_vocabulary",
-      "status": "xfail-strict"
+      "status": "resolved-F0.3",
+      "resolution": {
+        "phase": "F0.3",
+        "status": "RESOLVED",
+        "summary": "blocks[].object passa a usar a mesma autoridade de vocabulario fechado OBJECT_KINDS aplicada a objects[].kind.",
+        "validator": "src/motionlab/contracts/loaders.py::validate_brief",
+        "regression_tests": [
+          "tests/test_known_defects.py::test_defect_core_010_block_object_must_use_closed_vocabulary",
+          "tests/test_contract_integrity.py::test_block_object_accepts_every_closed_vocabulary_kind",
+          "tests/test_contract_integrity.py::test_block_object_rejects_values_outside_closed_vocabulary"
+        ]
+      }
     },
     {
       "id": "DEFECT-CORE-011",
@@ -127,7 +162,19 @@
       "justification": "correcao semantica simples, mas pertence ao endurecimento contratual da F0.3",
       "responsible_phase": "F0.3",
       "xfail_test": "tests/test_known_defects.py::test_defect_core_011_duplicate_block_ids_must_be_rejected",
-      "status": "xfail-strict"
+      "status": "resolved-F0.3",
+      "resolution": {
+        "phase": "F0.3",
+        "status": "RESOLVED",
+        "summary": "IDs de blocos, etapas e objetos passam a ser unicos conjuntamente por cena; stat e tratado como alvo reservado.",
+        "validator": "src/motionlab/contracts/loaders.py::validate_brief",
+        "regression_tests": [
+          "tests/test_known_defects.py::test_defect_core_011_duplicate_block_ids_must_be_rejected",
+          "tests/test_contract_integrity.py::test_duplicate_ids_across_revealable_categories_are_rejected",
+          "tests/test_contract_integrity.py::test_element_id_stat_is_rejected_as_reserved_target_even_without_stat_object",
+          "tests/test_contract_integrity.py::test_revealable_ids_may_repeat_in_different_scenes"
+        ]
+      }
     },
     {
       "id": "DEFECT-CORE-012",
@@ -160,7 +207,161 @@
       "justification": "exige endurecimento semantico do SyncPlan; schema v1 permanece congelado",
       "responsible_phase": "F0.3",
       "xfail_test": "tests/test_known_defects.py::test_defect_core_014_sync_reveal_must_be_within_scene_duration",
-      "status": "xfail-strict"
+      "status": "resolved-F0.3",
+      "resolution": {
+        "phase": "F0.3",
+        "status": "RESOLVED",
+        "summary": "validate_sync_plan passa a rejeitar reveal.at_ms maior que duration_ms; zero e o instante final incluso permanecem validos.",
+        "validator": "src/motionlab/contracts/loaders.py::validate_sync_plan",
+        "regression_tests": [
+          "tests/test_known_defects.py::test_defect_core_014_sync_reveal_must_be_within_scene_duration",
+          "tests/test_contract_integrity.py::test_sync_reveal_accepts_zero_and_inclusive_scene_end_boundary",
+          "tests/test_contract_integrity.py::test_sync_reveal_beyond_scene_duration_is_rejected",
+          "tests/test_contract_integrity.py::test_sync_reveal_negative_timestamp_is_rejected_by_schema"
+        ]
+      }
     }
-  ]
+  ],
+  "last_updated_phase": "F0.3-R5-doc-reconciliation",
+  "resolution_summary": {
+    "resolved_in_f0_3": [
+      "DEFECT-CORE-001",
+      "DEFECT-CORE-002",
+      "DEFECT-CORE-010",
+      "DEFECT-CORE-011",
+      "DEFECT-CORE-014"
+    ],
+    "remaining_open_count": 9,
+    "note": "Os cinco testes de caracterizacao da F0.3 foram convertidos em testes normais; os nove xfails remanescentes permanecem estritos e atribuidos as fases originais."
+  },
+  "audit_findings": {
+    "historical_independent_r4_verdict": "MOTIONLAB_F0_3_R4_INDEPENDENT_NO_GO",
+    "latest_independent_r5_verdict": "MOTIONLAB_F0_3_R5_INDEPENDENT_TECHNICAL_GO_FOR_DOCUMENTATION_RECONCILIATION",
+    "source_packages": {
+      "P04_r5_implementation_zip_sha256": "854429cdb89496040d35b9b919b514c8a1edd36188849b8f140556e570aeafcb",
+      "P05_r5_independent_reaudit_zip_sha256": "ac4dafed332f64d7844cb8f84bba84d94b804daee643e83391ea067644381634"
+    },
+    "findings": [
+      {
+        "id": "R3IA-FIND-001",
+        "title": "perda de fronteira processual line-initial durante compactacao de overflow",
+        "status": "CLOSED_INDEPENDENTLY",
+        "closed_in": "F0.3-R4",
+        "preserved_in_r5": true,
+        "evidence": "44/44 correcoes preservadas; 0 diffs nos 195 process_rows reexecutados na R5"
+      },
+      {
+        "id": "R4IA-FIND-001",
+        "title": "processo numerado legitimo multietapa em linhas simples rejeitado quando o chunk excede 900 caracteres",
+        "status": "CLOSED_INDEPENDENTLY",
+        "closed_in": "F0.3-R5",
+        "commit": "e8e759f70453a22072ae9785de754c907708fb03",
+        "evidence": "6/6 casos autoritativos RED->GREEN; 4/4 no suplemento R4 (63/69->67/69); 12/12 metamorficos; 45/45 probes independentes"
+      },
+      {
+        "id": "SA-FIND-001",
+        "title": "pendencia formal de piso offline e cobertura suficiente",
+        "status": "CLOSED_INDEPENDENTLY",
+        "closed_in": "F0.3-R5",
+        "evidence": "bloqueador R4IA-FIND-001 encerrado; Unicode/keywords preservados e 18 novos testes permanentes adicionados"
+      },
+      {
+        "id": "R2IA-FIND-001",
+        "title": "pendencia formal sobre conformidade processual / steps[].index",
+        "status": "CLOSED_INDEPENDENTLY",
+        "closed_in": "F0.3-R5",
+        "evidence": "steps[].index ausente em todas as saidas; bloqueador R4IA-FIND-001 encerrado"
+      },
+      {
+        "id": "SA-FIND-002",
+        "title": "correspondencia canonica downstream de keywords no SyncPlan",
+        "status": "CLOSED_PRESERVED",
+        "evidence": "probes 4/4 preservados; codigo de sync inalterado desde R4"
+      },
+      {
+        "id": "R3PRE-FIND-001..004",
+        "title": "achados pre-R3 consolidados (detector/extrator, tokens, cues, tensao 900x400)",
+        "status": "CLOSED_PRESERVED",
+        "evidence": "componentes correspondentes inalterados entre R4 e R5"
+      },
+      {
+        "id": "SA-FIND-003",
+        "title": "ScenePlan aceita reveal.target inexistente",
+        "status": "OPEN_NON_BLOCKING_PRESERVED",
+        "responsible_phase": "revisao F1; resolver antes de F3"
+      },
+      {
+        "id": "SA-FIND-004",
+        "title": "duplicidades de vocabulario (data/time)",
+        "status": "OPEN_NON_BLOCKING_PRESERVED",
+        "responsible_phase": "F1/F2"
+      },
+      {
+        "id": "R4IA-FIND-002",
+        "title": "decimais line-initial interpretados como marcadores ordinais de processo",
+        "status": "OPEN_NON_BLOCKING_DEFERRED_TO_F2_T4",
+        "po_decision_status": "RATIFIED_2026-12-26",
+        "po_decision_ref": "PO-F0-04, PO-F0-05",
+        "deferral_approved": true,
+        "fixed": false,
+        "aggravated_by_r5": false,
+        "responsible_phase": "F2/T4",
+        "blocks_t5": true,
+        "closure_gate": "T4_PROCESS_GRAMMAR_CLOSURE_GATE",
+        "evidence": "12/12 guardas R4 vs R5 identicos byte a byte"
+      },
+      {
+        "id": "R5IA-FIND-001",
+        "title": "prefixo longo terminado em ponto + \\n simples + 1 unica linha numerada (cada qual <=900, soma >900) rejeitado com DirectorInputError",
+        "auditor_classification": "LOW / NON_BLOCKING",
+        "status": "OPEN_NON_BLOCKING_DEFERRED_TO_F2_T4",
+        "po_decision_status": "RATIFIED_2026-12-26",
+        "po_decision_ref": "PO-F0-02, PO-F0-04, PO-F0-05",
+        "deferral_approved": true,
+        "f0_scope_exception": "APPROVED_AND_BOUNDED",
+        "fixed": false,
+        "preexisting_in_baseline": true,
+        "introduced_by_r5": false,
+        "contractually_representable": true,
+        "sa_req_048_tension_recorded": true,
+        "sa_req_048_permanently_weakened": false,
+        "silent_data_loss": false,
+        "semantic_degradation": false,
+        "responsible_phase": "F2/T4",
+        "blocks_t5": true,
+        "closure_gate": "T4_PROCESS_GRAMMAR_CLOSURE_GATE",
+        "domain_note": "Excluido do denominador historico de REPRESENTABLE_PROCESS_REJECTIONS=0 (restrito a processos multietapa >=2 marcadores). Existe rejeicao indevida de entrada contratualmente representavel e tensao com SA-REQ-048, tratada por excecao formal e delimitada na F0 sem enfraquecimento permanente."
+      },
+      {
+        "id": "R5IA-FIND-002",
+        "title": "etapa unica >900 caracteres sem introducao aceita como ['title','cards_row','cards_row'] com scene[0].narration='1.'",
+        "auditor_classification": "LOW / NON_BLOCKING",
+        "status": "OPEN_NON_BLOCKING_DEFERRED_TO_F2_T4",
+        "po_decision_status": "RATIFIED_2026-12-26",
+        "po_decision_ref": "PO-F0-03, PO-F0-04, PO-F0-05",
+        "deferral_approved": true,
+        "fixed": false,
+        "preexisting_in_baseline": true,
+        "introduced_by_r5": false,
+        "contractually_representable": null,
+        "contractually_representable_note": "Indeterminado; pendente de verificacao formal na T4 (DOC-FIND-003). O limite de 900 caracteres por cena nao e prova isolada de impossibilidade de representacao em multiplas cenas.",
+        "silent_data_loss": false,
+        "semantic_degradation": true,
+        "responsible_phase": "F2/T4",
+        "blocks_t5": true,
+        "closure_gate": "T4_PROCESS_GRAMMAR_CLOSURE_GATE",
+        "domain_note": "Degradacao semantica da cena isolada contendo apenas o marcador numerico ('1.'), assimetrica frente a variante com introducao (fail-closed)."
+      }
+    ],
+    "representable_process_rejections_reconciliation": {
+      "metric": "REPRESENTABLE_PROCESS_REJECTIONS = 0",
+      "po_decision_ref": "PO-F0-06",
+      "historical_denominator": "exclusivamente processos numerados multietapa (>=2 marcadores _STEP_LINE) abrangidos pelo corpus autoritativo R4IA-FIND-001 (6 casos) e oracle='process_exact' em P05",
+      "excluded_from_denominator": [
+        "prefix_plus_single_step_singleline_over_900 (oracle='explore' em P05; R5IA-FIND-001)"
+      ],
+      "universal_absence_claim": false,
+      "p04_or_p05_modified_retroactively": false
+    }
+  }
 }

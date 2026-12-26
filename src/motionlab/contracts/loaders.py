@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import json
+import unicodedata
 from functools import lru_cache
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 
 from .jsonschema_mini import validate
 
@@ -38,6 +39,64 @@ def _validate_or_raise(instance: Any, schema_name: str) -> None:
         )
 
 
+def _is_word_char(char: str) -> bool:
+    return char == "_" or char.isalnum() or unicodedata.category(char).startswith("M")
+
+
+def canonical_casefold(text: str) -> str:
+    """Normaliza para comparação canônica NFC/casefold/NFC."""
+    return unicodedata.normalize("NFC", unicodedata.normalize("NFC", text).casefold())
+
+
+def keyword_literal_spans(keyword: str, narration: str) -> Iterator[tuple[int, int]]:
+    """Produz intervalos literais canônicos com fronteiras de palavra."""
+    needle = canonical_casefold(keyword)
+    haystack = canonical_casefold(narration)
+    if not needle:
+        return
+    position = 0
+    while True:
+        start = haystack.find(needle, position)
+        if start < 0:
+            return
+        end = start + len(needle)
+        before_ok = start == 0 or not _is_word_char(haystack[start - 1])
+        after_ok = end == len(haystack) or not _is_word_char(haystack[end])
+        if before_ok and after_ok:
+            yield start, end
+        position = start + 1
+
+
+def keyword_literal_span(keyword: str, narration: str) -> tuple[int, int] | None:
+    """Devolve o primeiro intervalo, na forma canônica, com fronteiras de palavra."""
+    return next(keyword_literal_spans(keyword, narration), None)
+
+
+def keyword_occurs_literally(keyword: str, narration: str) -> bool:
+    """Verifica ocorrencia literal canonica com casefold Unicode e fronteiras."""
+    return keyword_literal_span(keyword, narration) is not None
+
+
+_canonical_casefold = canonical_casefold
+_keyword_occurs_literally = keyword_occurs_literally
+
+
+def _revealable_ids(scene: dict) -> dict[str, str]:
+    owners: dict[str, str] = {}
+    for category in ("blocks", "steps", "objects"):
+        for item in scene.get(category, []):
+            item_id = item["id"]
+            if item_id in owners:
+                raise ContractError(
+                    f"id revelavel duplicado em {scene['id']}: {item_id} "
+                    f"({owners[item_id]} e {category})"
+                )
+            owners[item_id] = category
+    if "stat" in owners:
+        raise ContractError(f"id revelavel reservado em {scene['id']}: stat")
+    return owners
+
+
 def validate_brief(brief: dict) -> dict:
     """Valida o VisualBrief e o vocabulario fechado. Devolve o brief."""
     _validate_or_raise(brief, "visual_brief_v1")
@@ -58,8 +117,18 @@ def validate_brief(brief: dict) -> dict:
             if obj["kind"] not in OBJECT_KINDS:
                 raise ContractError(f"objeto fora do vocabulario: {obj['kind']}")
         for block in scene.get("blocks", []):
-            if block["id"] in {b["id"] for b in scene.get("blocks", [])}:
-                continue
+            if "object" in block and block["object"] not in OBJECT_KINDS:
+                raise ContractError(f"objeto de bloco fora do vocabulario: {block['object']}")
+        revealable = _revealable_ids(scene)
+        valid_targets = set(revealable)
+        if "stat" in scene:
+            valid_targets.add("stat")
+        for reveal in scene.get("reveals", []):
+            target = reveal["target"]
+            if target not in valid_targets:
+                raise ContractError(f"reveal target inexistente em {scene['id']}: {target}")
+            if not _keyword_occurs_literally(reveal["keyword"], scene["narration"]):
+                raise ContractError(f"keyword fora da narracao em {scene['id']}: {reveal['keyword']}")
     return brief
 
 
@@ -80,4 +149,11 @@ def validate_sync_plan(sync_plan: dict) -> dict:
                     f"palavras sobrepostas em {scene['scene_id']}: {word['text']!r}"
                 )
             prev_end = word["end_ms"]
+        duration_ms = scene["duration_ms"]
+        for reveal in scene.get("reveals", []):
+            if reveal["at_ms"] > duration_ms:
+                raise ContractError(
+                    f"reveal fora da duracao em {scene['scene_id']}: "
+                    f"{reveal['target']} at_ms={reveal['at_ms']} duration_ms={duration_ms}"
+                )
     return sync_plan

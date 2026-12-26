@@ -108,7 +108,8 @@ diferencial visual esta na gramatica procedural, nao em imagens geradas.
 ASM ja produz 1080p30 unico formato.
 
 **Decisao.** `ScenePlan` carrega `format`; layouts tem composicao propria por
-formato (nao escala); 1:1 entra no F6.
+formato (nao escala). Os tres formatos (`16:9`, `9:16` e `1:1`) permanecem
+preservados nos contratos e no escopo do produto (reconciliado com ADR-12).
 
 **Consequencias.** Evita o classico "video 16:9 cortado para 9:16"; cada
 formato tem respiro proprio.
@@ -134,3 +135,65 @@ codigo; a animacao e CSS/GSAP com tempos medidos.
 
 **Consequencias.** Determinismo, marca visual estavel e possibilidade de
 auditoria: o video inteiro pode ser reproduzido a partir de um `.proj`.
+
+## ADR-12 — Foco no produto unico e congelamento dos doadores (2026-12-25; reconciliado em 2026-12-26)
+
+**Contexto.** Com os contratos, o diretor offline, a biblioteca procedural e o
+motor de sincronia ja presentes no MotionLab, manter evolucao paralela nos
+repositorios doadores (`AnimatedSlidesMaker` e `Kinetostory`) dispersa o
+esforco e atrasa o primeiro video narrado ponta a ponta.
+
+**Decisao.** O MotionLab passa a ser o produto unico (juncao das pecas do
+shell do ASM e das bridges do Kinetostory). `AnimatedSlidesMaker` e
+`Kinetostory` ficam **congelados** como doadores: nenhuma feature nova neles;
+se o MotionLab precisar corrigir alguma peca vinda deles, a correcao vai para
+`src/` do MotionLab, nao para o repositorio doador nem para `vendor/`.
+`vendor/` permanece como referencia congelada.
+
+**Priorizacao e escopo reconciliado (diretrizes PO-AG-01 a PO-AG-10):**
+
+- **Fatia vertical prioritaria:** `texto -> MP4` ponta a ponta (`T0..T13` em
+  `docs/ROADMAP.md`). O diretor por regras (`rules`) e suficiente para provar
+  o primeiro fluxo vertical.
+- **Diretor hibrido (local + nuvem BYOK):** permanece **requisito
+  arquitetural obrigatorio** (ADR-03/ADR-04) — nao e condicionado
+  exclusivamente a demanda paga. Sua integracao completa fica escalonada para
+  **apos T9**, sem atrasar a primeira fatia vertical.
+- **Edge TTS:** adiado (pos-beta).
+- **Alinhamento forcado de audio importado:** adiado condicionalmente; o
+  `faster-whisper` **retorna ao caminho critico** caso o Kokoro nao forneca
+  timestamps por palavra confiaveis.
+- **Idiomas:** beta fechado inicialmente em **portugues (`pt-BR`)**; suporte a
+  **`en-US` e `es-ES` e obrigatorio antes do lancamento comercial
+  internacional**.
+- **Formatos:** `16:9`, `9:16` e `1:1` permanecem preservados (alinhado ao
+  ADR-09).
+- **Requisitos de lancamento comercial (F5, pos-beta fechado):** site proprio
+  de vendas e cobranca publica pertencem a **F5** (nao sao expansao opcional da
+  F6) e podem ser adiados ate depois do beta fechado. Nome definitivo, preco,
+  canal de vendas e solucao de pagamento nao estao decididos aqui.
+- **Expansao comercial opcional (pos-beta / F6):** data-story e mapas, packs de
+  tema vendaveis, dublagem multi-idioma, batch, brand kit, 4K/60 fps, timeline
+  visual e mixer avancado — nao se confundem com o requisito arquitetural do
+  diretor hibrido nem com os requisitos de lancamento comercial da F5.
+
+**Registro formal de decisoes.** Adjudicacoes `PO-F0-01..10` (ratificadas em
+2026-12-26 por `RAFAEL_BAZILIO`) e ratificacao consolidada atual de
+`PO-AG-01..10` e `PO-R5-01..06` (com lacunas historicas originais preservadas
+sem reconstrucao literal) estao em `docs/PRODUCT_OWNER_DECISIONS.md`.
+
+**Excecao delimitada de escopo da F0 (`PO-F0-02/03/04/05`).** A F0 recebe
+excecao formal e delimitada (`F0_SCOPE_EXCEPTION = APPROVED_AND_BOUNDED`)
+para encerramento documental com `R4IA-FIND-002`, `R5IA-FIND-001` e
+`R5IA-FIND-002` abertos e consolidados em `OPEN_NON_BLOCKING_DEFERRED_TO_F2_T4`.
+Esta excecao **nao enfraquece permanentemente `SA-REQ-048`**: os tres achados
+devem ser corrigidos e verificados no `T4_PROCESS_GRAMMAR_CLOSURE_GATE` antes
+de qualquer autorizacao da `T5`.
+
+**Consequencias.** Todos os principios inviolaveis permanecem vigentes (visual
+100% procedural, nenhuma geracao de imagem por IA, nenhum asset externo
+obrigatorio, offline-first, JSON validado e vocabulario fechado, texto-fonte
+soberano, timestamps medidos e fail-closed). O caminho critico ate o beta
+fechado segue `T0..T13` em `docs/ROADMAP.md`, com `T5` bloqueada ate o
+fechamento de `T4_PROCESS_GRAMMAR_CLOSURE_GATE`, e integracao completa do
+diretor hibrido apos `T9`.

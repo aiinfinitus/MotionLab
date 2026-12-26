@@ -3,17 +3,73 @@
 Cada fase tem **criterio de saida** objetivo. Sem ele, a fase nao fecha.
 O estado real do codigo esta no README; aqui esta o plano.
 
-## F0 — Fundacao do repo  [em andamento]
+## F0 — Fundacao do repo  [tecnicamente aprovada; pendente de publicacao, CI e merge]
 
 - Fork do shell vendorizado com identidade propria (nome provisorio: MotionLab).
 - `.gitignore` cobrindo `out/`, `venv/`, `node_modules/`, `dist/`, `build/`,
   `*.onnx`, `*.gguf`.
 - Branch de trabalho por fase.
+- Endurecimento de contratos e diretor offline (`F0.3`, incluindo R1–R5):
+  `453` testes (`444 passed`, `9 xfailed` estritos, `0 failures/errors/XPASS`).
+- Reauditoria independente R5: `MOTIONLAB_F0_3_R5_INDEPENDENT_TECHNICAL_GO_FOR_DOCUMENTATION_RECONCILIATION`.
 
-**Saida:** `git status` limpo, nenhum artefato pesado versionado, README e
-ARCHITECTUREBatman consistentes com o codigo.
+**Saida:** `git status` limpo, nenhum artefato pesado versionado, `README.md` e
+`ARCHITECTURE.md` consistentes com o codigo, reconciliacao documental aprovada,
+publicacao controlada, CI verde no SHA publicado e merge autorizado. **F0 ainda
+nao esta encerrada.**
 
-## F1 — Gramatica visual (a fase que decide o produto)
+## Sequencia vertical ratificada (`T0..T13`, ADR-12)
+
+Legenda de estado: **Implementado**, **Integrado**, **Testado**, **Homologado**,
+**Pendente**, **Adiado**.
+
+| Etapa | Escopo | Estado atual | Nota |
+|---|---|---|---|
+| **T0** | Consolidacao dos doadores (`ASM` e `Kinetostory` congelados; foco no MotionLab) | **Implementado** | Commit documental `4c392f3e`; `vendor/` intacto |
+| **T1** | Benchmark visual reproduzivel | **Pendente** | `reference/editorial_pack/` preservado (`45/45`); reprodutibilidade formal ainda nao executada |
+| **T2** | Gramatica visual profissional | **Pendente** | Biblioteca base em `src/motionlab/illustration/` implementada; revisao visual (F1) nao iniciada |
+| **T3** | Homologacao visual humana `>= 8/10` | **Pendente** | Gate de saida visual da F1 |
+| **T4** | Diretor deterministico com cobertura real + workstream obrigatorio de gramatica processual e representabilidade (`PO-F0-04`) | **Implementado / Testado** (nucleo F0.3); fechamento obrigatorio **Pendente** | Suficiente para iniciar a sequencia vertical; `R4IA-FIND-002`, `R5IA-FIND-001` e `R5IA-FIND-002` consolidados em `T4_PROCESS_GRAMMAR_CLOSURE_GATE` (nao adiar para pos-`T9`, beta ou F6) |
+| **T5** | Kokoro com timestamps medidos | **Pendente / Bloqueado ate `T4_PROCESS_GRAMMAR_CLOSURE_GATE`** | `T5_AUTHORIZATION = BLOCKED_UNTIL_T4_PROCESS_GRAMMAR_CLOSURE`; se Kokoro nao entregar timestamps confiaveis, `faster-whisper` retorna ao caminho critico |
+| **T6** | Sincronia e legendas | **Implementado / Testado** (nucleo sem TTS); integracao real **Pendente** | Depende de T5; sem timestamp estimado |
+| **T7** | Captura deterministica de frames | **Pendente** | Sujeita a `RESIDUAL-GATE-001` (isolamento Chromium) e `RESIDUAL-GATE-003` (12 falhas Scene Engine) |
+| **T8** | Montagem MP4 | **Pendente** | FFmpeg (transicoes, legendas, ducking, loudnorm) para `16:9`, `9:16` e `1:1` |
+| **T9** | Texto para MP4 em um comando | **Pendente** | Fecha a fatia vertical ponta a ponta |
+| **Pos-T9** | Integracao completa do diretor hibrido (`local` + `cloud` BYOK) | **Pendente** (requisito arquitetural) | **Nao** e expansao comercial opcional; mantido conforme ADR-03/ADR-04/ADR-12 |
+| **T10** | Interface minima | **Pendente** | Inicialmente em portugues (`pt-BR`); `en-US` e `es-ES` obrigatorios antes do lancamento comercial internacional |
+| **T11** | Instalador, licenca e gates legais | **Pendente** | Inclui decisao juridica sobre `vendor/scene_engine/` (`UNLICENSED`), FFmpeg, espeak/Kokoro e `RESIDUAL-GATE-002/004/005` |
+| **T12** | Beta fechado | **Pendente** | Inicialmente em portugues (`pt-BR`) |
+| **T13** | Correcoes do beta | **Pendente** | Pos-beta fechado |
+
+### `T4_PROCESS_GRAMMAR_CLOSURE_GATE` (obrigatorio — `PO-F0-04` / `PO-F0-05`)
+
+```ini
+F0_SCOPE_EXCEPTION = APPROVED_AND_BOUNDED
+T4_PROCESS_GRAMMAR_CLOSURE_GATE = MANDATORY
+T5_AUTHORIZATION = BLOCKED_UNTIL_T4_PROCESS_GRAMMAR_CLOSURE
+```
+
+Criterios minimos obrigatorios antes de autorizar `T5` (sem enfraquecer
+permanentemente `SA-REQ-048` e sem adiar para integracao hibrida pos-`T9`,
+beta ou F6):
+
+- [ ] `R4IA-FIND-002` encerrado.
+- [ ] `R5IA-FIND-001` encerrado.
+- [ ] `R5IA-FIND-002` encerrado.
+- [ ] Nenhuma rejeicao indevida nos casos representaveis adjudicados.
+- [ ] Nenhuma cena contendo marcador processual isolado sem justificativa semantica.
+- [ ] Nenhuma perda silenciosa de conteudo.
+- [ ] Nenhuma regressao nos casos anteriormente aprovados.
+- [ ] Preservacao de contratos e fail-closed.
+- [ ] Verificacao tecnica em sessao separada.
+
+**Itens explicitamente adiados (sem alterar requisitos arquiteturais):**
+- `Edge TTS` (pos-beta).
+- Alinhamento forcado de audio importado (**adiado condicionalmente** — retorna ao caminho critico se Kokoro nao fornecer timestamps confiaveis).
+- **Requisitos de lancamento comercial da F5 (pos-beta fechado, nao expansao opcional da F6):** site proprio de vendas e cobranca publica podem ser adiados ate depois do beta fechado. Nome definitivo, preco, canal de vendas e solucao de pagamento permanecem nao decididos.
+- Expansao comercial opcional (F6): data-story/mapas, packs vendaveis, dublagem multi-idioma, batch, brand kit, 4K/60 fps, timeline visual e mixer avancado.
+
+## F1 — Gramatica visual (a fase que decide o produto)  [nao iniciada]
 
 Objetivo: o visual do app tem que ser digno de venda.
 
@@ -30,10 +86,11 @@ Objetivo: o visual do app tem que ser digno de venda.
 **Saida:** 1 cena de 60 s gerada sem IA, com nota visual >= 8/10 contra o
 benchmark, e os tres formatos compondo bem.
 
-## F2 — Diretor hibrido
+## F2 — Diretor hibrido  [requisito arquitetural preservado; integracao completa apos T9]
 
 - `rules`: melhorar cobertura (numero → big_stat; pergunta → quote;
-  enumeracao → cards_row).
+  enumeracao → cards_row); **workstream obrigatorio pre-`T5` (`T4_PROCESS_GRAMMAR_CLOSURE_GATE`)**
+  cobrindo `R4IA-FIND-002`, `R5IA-FIND-001` e `R5IA-FIND-002` (`PO-F0-04/05`).
 - `local`: gerenciador de modelo (download do GGUF com hash, versao pinada,
   Apache-2.0), sidecar llama.cpp, decodificacao presa ao JSON Schema.
 - `cloud`: BYOK em DPAPI, aviso de custo antes da chamada faturavel, log local
@@ -45,13 +102,15 @@ benchmark, e os tres formatos compondo bem.
 **Saida:** o mesmo texto produz o mesmo VisualBrief em qualquer nivel; a
 cascata de queda funciona; o app funciona sem rede e sem chave.
 
-## F3 — Voz e sincronia
+## F3 — Voz e sincronia  [pendente]
 
 - Kokoro: porta do `vendor/asm_shell/engine/kokoro_tts.py` para a API do
   diretor, com vozes por idioma e velocidade por cena.
 - Timestamps por palavra vindos do Kokoro; verificacao contra ffprobe.
-- Alinhamento forcado local (faster-whisper, portado do Kinetostory) para
-  audio importado e Edge TTS.
+- Alinhamento forcado local (faster-whisper, portado do Kinetostory): adiado
+  condicionalmente para audio importado; **retorna ao caminho critico se
+  Kokoro nao fornecer timestamps confiaveis**.
+- `Edge TTS`: adiado (pos-beta).
 - Legenda karaoke (ASS/libass) no estilo "pill" do pack editorial + SRT.
 - Revel por palavra: `SyncPlan` aplicado ao `ScenePlan`, drift <= 1 frame.
 

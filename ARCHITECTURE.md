@@ -50,8 +50,13 @@ legais de FFmpeg/Kokoro/edge-tts abertos. Ver `docs/MIGRATION.md`.
 ### 3.2 Diretor (novo, `src/motionlab/director/`)
 Porta unica `plan(request) -> VisualBrief`. Adaptadores: `rules` (zero IA),
 `local` (llama.cpp/OpenAI-compatible em localhost), `cloud` (BYOK).
-Roteador com politica `offline | hibrido | nuvem`, escamento por validacao e
+Roteador com politica `offline | hibrido | nuvem`, escalonamento por validacao e
 por score de qualidade. Detalhes em `docs/DIRECTOR.md`.
+
+Priorizacao (ADR-12): o diretor por regras (`rules`) e suficiente para a fatia
+vertical inicial `texto -> MP4` (`T0..T9`). A integracao completa do diretor
+hibrido (`local` + `cloud`) permanece **requisito arquitetural** — nao
+condicionada exclusivamente a demanda paga — e e concluida **apos T9**.
 
 ### 3.3 Contratos (novo, `schemas/` + `src/motionlab/contracts/`)
 - `VisualBrief v1` — unico artefato que a IA pode produzir.
@@ -65,10 +70,12 @@ Tokens (tema), primitivas SVG, 14 objetos parametricos, 7 layouts, render de
 SVG e preview HTML. Detalhes em `docs/ILLUSTRATION.md`.
 
 ### 3.5 Voz e sincronia (novo + vendor)
-Kokoro ONNX local (voz + timestamps por palavra); Edge TTS como fallback
-online rotulado; alinhamento forcado local (faster-whisper, portado do
-Kinetostory) para audio importado. `src/motionlab/sync/` amarra palavra →
-elemento visual.
+Kokoro ONNX local (voz + timestamps por palavra). `Edge TTS` fica **adiado**
+(pos-beta). O alinhamento forcado local de audio importado (`faster-whisper`,
+portado do Kinetostory) fica **adiado condicionalmente**, retornando ao
+caminho critico caso o Kokoro nao forneca timestamps por palavra confiaveis.
+`src/motionlab/sync/` amarra palavra → elemento visual com o texto-fonte
+soberano.
 
 ### 3.6 Render
 Scene Engine (Node + Chromium headless headless) como processo filho isolado;
@@ -80,7 +87,10 @@ Perfis: 16:9 (1920x1080), 9:16 (1080x1920), 1:1 (1080x1080).
 `.proj` com assets *project-owned* e hash; instalador Inno Setup com runtimes
 estagiados (Node, Chromium, FFmpeg/FFprobe, Kokoro, llama.cpp) e manifesto de
 hash; cliente de licenca/ativacao e update (reativar no ASM so na fase
-comercial); UI em EN/PT/ES.
+comercial). O **beta fechado** inicia em portugues (`pt-BR`); os idiomas
+**`en-US` e `es-ES` sao obrigatorios antes do lancamento comercial
+internacional**. Formatos `16:9`, `9:16` e `1:1` permanecem preservados
+(ADR-09/ADR-12).
 
 ## 4. Politica de IA
 
@@ -146,7 +156,15 @@ concretos:
 - loudness -14 LUFS, sem black stretch nem flicker;
 - determinismo: mesma entrada → mesmo hash de frame.
 
-## 9. Fases
+## 9. Fases e sequencia vertical
 
-Ver `docs/ROADMAP.md` (F0 a F6). A proxima acao util e a F1: transformar os
-7 layouts em algo visualmente aprovado e ligar o TTS real.
+Ver `docs/ROADMAP.md` (fases F0 a F6 e sequencia vertical ratificada `T0..T13`,
+reconciliadas com o ADR-12) e `docs/PRODUCT_OWNER_DECISIONS.md` (`PO-F0-01..10`,
+ratificadas em 2026-12-26, e ratificacao consolidada atual de `PO-AG-01..10` e
+`PO-R5-01..06`). Estado historico de auditoria: a F0.3-R5 obteve
+`MOTIONLAB_F0_3_R5_INDEPENDENT_TECHNICAL_GO_FOR_DOCUMENTATION_RECONCILIATION`
+com excecao formal e delimitada de escopo (`F0_SCOPE_EXCEPTION = APPROVED_AND_BOUNDED`)
+sem enfraquecer permanentemente `SA-REQ-048`. Estado operacional atual:
+publicacao controlada, CI remota, merge e encerramento da F0 **ainda nao foram
+executados**. **`T5_AUTHORIZATION = BLOCKED_UNTIL_T4_PROCESS_GRAMMAR_CLOSURE`.**
+**F1 ainda nao foi iniciada.**
