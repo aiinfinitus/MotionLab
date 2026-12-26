@@ -293,5 +293,88 @@
     "release/installer",
     "homologacao visual final contra benchmark"
   ],
-  "foundation_merge_note": "A integracao da fundacao de testes pode ser avaliada porque estes gates estao explicitos, classificados e nao representam regressao nova; eles continuam bloqueando as capacidades acima."
+  "foundation_merge_note": "A integracao da fundacao de testes pode ser avaliada porque estes gates estao explicitos, classificados e nao representam regressao nova; eles continuam bloqueando as capacidades acima.",
+  "f0_3_reconciliation_status": {
+    "updated_utc": "2026-12-26",
+    "r5_local_head": "e8e759f70453a22072ae9785de754c907708fb03",
+    "t0_parent": "4c392f3e498dc61c11b1c8fad8353147b5c7345d",
+    "r4_baseline": "1d3d09c2a79d6298d35d740da6748ee4b51c4913",
+    "remote_head": "a2fac802f3cd989fcaea871953ca736e8569d604",
+    "main_sha": "ff8a978d3c3308fcd25d903d1b58048ee1dbf507",
+    "historical_r4_independent_verdict": "MOTIONLAB_F0_3_R4_INDEPENDENT_NO_GO",
+    "latest_r5_independent_verdict": "MOTIONLAB_F0_3_R5_INDEPENDENT_TECHNICAL_GO_FOR_DOCUMENTATION_RECONCILIATION",
+    "documentation_reconciliation_status": "LOCAL_COMMIT_AUTHORIZED_NOT_YET_PUBLISHED",
+    "historical_audit_states": {
+      "r4_independent_verdict": "MOTIONLAB_F0_3_R4_INDEPENDENT_NO_GO",
+      "r5_independent_verdict": "MOTIONLAB_F0_3_R5_INDEPENDENT_TECHNICAL_GO_FOR_DOCUMENTATION_RECONCILIATION",
+      "doc_reconciliation_initial_verdict": "MOTIONLAB_F0_3_DOCUMENTATION_HOLD_FOR_PRODUCT_OWNER_ADJUDICATION",
+      "po_adjudication_closure_verdict": "MOTIONLAB_F0_3_DOCUMENTATION_READY_FOR_FINAL_PO_DIFF_APPROVAL"
+    },
+    "current_operational_states": {
+      "local_documentary_commit": "AUTHORIZED_IN_PROGRESS",
+      "publication_executed": false,
+      "remote_ci_executed_for_r5_or_doc_commit": false,
+      "merge_executed": false,
+      "f0_closed": false
+    },
+    "f0_scope_exception": "APPROVED_AND_BOUNDED",
+    "po_adjudication_date": "2026-12-26",
+    "po_adjudication_token": "MOTIONLAB_F0_3_FINAL_PO_ADJUDICATION_AUTHORIZED",
+    "local_doc_commit_token": "MOTIONLAB_F0_3_FINAL_DOCUMENTARY_LOCAL_COMMIT_AUTHORIZED",
+    "product_owner": "RAFAEL_BAZILIO",
+    "product_owner_decisions_register": "docs/PRODUCT_OWNER_DECISIONS.md",
+    "r5_remote_ci_status": "PENDING_AUTHORIZED_PUBLICATION",
+    "t4_process_grammar_closure_gate": "MANDATORY",
+    "t5_authorization": "BLOCKED_UNTIL_T4_PROCESS_GRAMMAR_CLOSURE",
+    "workstreams": {
+      "W1": "PASS_PRESERVED",
+      "W2": "PASS",
+      "W3": "PASS_PRESERVED",
+      "W4": "PASS_PRESERVED",
+      "W5": "PASS_PRESERVED",
+      "W6": "PASS_PRESERVED",
+      "W7": "PASS_PRESERVED",
+      "W8": "PASS"
+    },
+    "authoritative_gates": {
+      "SA-G01": "PASS_PRESERVED",
+      "SA-G02": "PASS_PRESERVED",
+      "SA-G03": "PASS_PRESERVED",
+      "SA-G04": "PASS_PRESERVED",
+      "SA-G05": "PASS_PRESERVED",
+      "SA-G06": "PASS",
+      "SA-G07": "PASS_PRESERVED",
+      "SA-G08": "PASS",
+      "SA-G09": "PASS_LOCAL_REMOTE_CI_PENDING",
+      "SA-G10": "PASS_PRESERVED"
+    },
+    "closed_findings": [
+      "R3IA-FIND-001",
+      "R4IA-FIND-001",
+      "SA-FIND-001",
+      "R2IA-FIND-001",
+      "SA-FIND-002",
+      "R3PRE-FIND-001",
+      "R3PRE-FIND-002",
+      "R3PRE-FIND-003",
+      "R3PRE-FIND-004"
+    ],
+    "pending_po_adjudication_findings": [],
+    "deferred_to_f2_t4_findings": [
+      "R4IA-FIND-002",
+      "R5IA-FIND-001",
+      "R5IA-FIND-002"
+    ],
+    "preserved_deferred_findings": [
+      "SA-FIND-003",
+      "SA-FIND-004"
+    ],
+    "scene_engine_legal_status": "UNLICENSED_PENDING_LEGAL_DECISION",
+    "chromium_isolation_status": "NOT_VERIFIED",
+    "f0_closed": false,
+    "publication_authorized": false,
+    "f1_started": false,
+    "f2_started": false,
+    "r6_started": false
+  }
 }
