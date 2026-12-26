@@ -9,7 +9,8 @@ import urllib.error
 
 import pytest
 
-from motionlab.contracts.loaders import validate_brief
+from motionlab.contracts.compile import compile_scene
+from motionlab.contracts.loaders import validate_brief, validate_scene_plan
 from motionlab.director import cloud as cloud_adapter
 from motionlab.director import local as local_adapter
 from motionlab.director.quality import score_brief
@@ -413,6 +414,221 @@ def test_rules_process_compaction_keywords_remain_source_literal_at_step_boundar
         assert all(keyword in scene["narration"].lower() for keyword in keywords)
     boundary_keywords = [reveal["keyword"] for reveal in boundary_scenes[0].get("reveals", [])]
     assert {"fronteira8", "fronteira9"}.issubset(set(boundary_keywords))
+
+
+def _assert_process_brief_integrity(text: str, brief: dict, expected_ordinals: list[int]) -> list[str]:
+    validate_brief(brief)
+    for scene in brief["scenes"]:
+        validate_scene_plan(compile_scene(brief, scene))
+    narrations = [scene["narration"] for scene in brief["scenes"]]
+    assert all(len(narration) <= 900 for narration in narrations)
+    assert all(len(narration.split()) <= 400 for narration in narrations)
+    assert " ".join(narrations).split() == text.split()
+    process_scenes = [scene for scene in brief["scenes"] if scene["layout"] == "process"]
+    assert process_scenes
+    assert all(len(scene["steps"]) <= 6 for scene in process_scenes)
+    assert all("index" not in step for scene in process_scenes for step in scene["steps"])
+    titles = [step["title"] for scene in process_scenes for step in scene["steps"]]
+    assert not any(re.search(r"(?:^|\s)\d{1,4}[.)](?:\s|$)", title) for title in titles)
+    observed_ordinals = []
+    for scene in process_scenes:
+        for step in scene["steps"]:
+            combined = f"{step.get('title', '')} {step.get('meta', '')}"
+            match = re.search(r"\bEtapa\s+(\d+)\b", combined)
+            observed_ordinals.append(int(match.group(1)) if match else None)
+    assert observed_ordinals == expected_ordinals
+    return titles
+
+
+def test_rules_long_singleline_minimal_903_is_accepted_with_exact_steps():
+    filler = " ".join(["medicao"] * 25)
+    text = "\n".join(f"{index}. Etapa {index} executada com {filler}." for index in range(1, 5))
+    assert len(text) == 903
+    assert len(text.split()) == 120
+    routed = DirectorRouter(mode="offline").plan(DirectorRequest(text=text))
+    assert routed.source == "rules"
+    brief = plan_with_rules(text)
+    assert routed.brief == brief
+    titles = _assert_process_brief_integrity(text, brief, [1, 2, 3, 4])
+    assert len(brief["scenes"]) == 4
+    assert len(titles) == 4
+    assert all(scene["layout"] == "process" for scene in brief["scenes"])
+
+
+def test_rules_long_singleline_naturalistic_5_steps_matches_blankline_semantics():
+    steps = [
+        "1. Prepare o ambiente de gravacao, verifique o roteiro fonte, confirme cada medicao editorial, organize os materiais de apoio e registre o estado inicial antes de executar a primeira etapa do procedimento.",
+        "2. Revise cada parametro operacional com atencao, compare as medicoes disponiveis, documente as divergencias encontradas e compartilhe o resultado com a equipe responsavel antes de avancar para a proxima etapa.",
+        "3. Execute a sequencia principal de validacao, acompanhe os indicadores de qualidade, preserve os registros intermediarios e interrompa o procedimento apenas quando todos os criterios objetivos estiverem satisfeitos.",
+        "4. Consolide as evidencias finais, verifique se nenhuma medicao ficou pendente, arquive os artefatos produzidos e comunique o encerramento formal do processo para todas as partes interessadas.",
+        "5. Encerre a revisao documental, registre as licoes aprendidas, confirme a integridade dos anexos e valide o relatorio final antes da publicacao controlada do procedimento.",
+    ]
+    single = "\n".join(steps)
+    blank = "\n\n".join(steps)
+    assert len(single) == 999
+    brief_single = plan_with_rules(single)
+    brief_blank = plan_with_rules(blank)
+    validate_brief(brief_single)
+    validate_brief(brief_blank)
+    routed = DirectorRouter(mode="offline").plan(DirectorRequest(text=single))
+    assert routed.brief == brief_single
+    assert len(brief_single["scenes"]) == len(brief_blank["scenes"]) == 5
+    assert [s["layout"] for s in brief_single["scenes"]] == [s["layout"] for s in brief_blank["scenes"]]
+    assert [st["title"] for s in brief_single["scenes"] for st in s.get("steps", [])] == [
+        st["title"] for s in brief_blank["scenes"] for st in s.get("steps", [])
+    ]
+    assert " ".join(s["narration"] for s in brief_single["scenes"]).split() == single.split()
+
+
+@pytest.mark.parametrize(
+    "count,filler_words",
+    [(3, 35), (4, 30), (7, 25), (8, 20), (12, 20)],
+)
+def test_rules_long_singleline_process_joint_limits_and_blankline_equivalence(count, filler_words):
+    filler = " ".join(["medicao"] * filler_words)
+    steps = [f"{index}. Etapa {index} executada com {filler}." for index in range(1, count + 1)]
+    single = "Introducao.\n\n" + "\n".join(steps)
+    blank = "Introducao.\n\n" + "\n\n".join(steps)
+    brief_single = plan_with_rules(single)
+    brief_blank = plan_with_rules(blank)
+    expected = list(range(1, count + 1))
+    titles_single = _assert_process_brief_integrity(single, brief_single, expected)
+    titles_blank = _assert_process_brief_integrity(blank, brief_blank, expected)
+    assert titles_single == titles_blank
+    assert DirectorRouter(mode="offline").plan(DirectorRequest(text=single)).brief == brief_single
+
+
+@pytest.mark.parametrize("target_len", [899, 900, 901])
+def test_rules_singleline_process_length_boundaries_899_900_901(target_len):
+    base_steps = [
+        "1. Etapa 1 executada com validacao editorial.",
+        "2. Etapa 2 executada com validacao editorial.",
+        "3. Etapa 3 executada com validacao editorial.",
+    ]
+    prefix_4 = "4. Etapa 4 executada com "
+    fixed_len = len("\n".join(base_steps)) + 1 + len(prefix_4) + 1
+    pad = "a" * (target_len - fixed_len)
+    text = "\n".join(base_steps + [f"{prefix_4}{pad}."])
+    assert len(text) == target_len
+    brief = plan_with_rules(text)
+    _assert_process_brief_integrity(text, brief, [1, 2, 3, 4])
+    if target_len <= 900:
+        assert len(brief["scenes"]) == 1
+        assert len(brief["scenes"][0]["steps"]) == 4
+    else:
+        assert len(brief["scenes"]) == 4
+
+
+def test_rules_long_singleline_process_crlf_matches_lf_semantics():
+    filler = " ".join(["medicao"] * 25)
+    steps = [f"{index}. Etapa {index} executada com {filler}." for index in range(1, 5)]
+    lf_text = "Introducao.\n\n" + "\n".join(steps)
+    crlf_text = "Introducao.\r\n\r\n" + "\r\n".join(steps)
+    brief_lf = plan_with_rules(lf_text)
+    brief_crlf = plan_with_rules(crlf_text)
+    titles_lf = _assert_process_brief_integrity(lf_text, brief_lf, [1, 2, 3, 4])
+    titles_crlf = _assert_process_brief_integrity(crlf_text, brief_crlf, [1, 2, 3, 4])
+    assert titles_lf == titles_crlf
+    assert [s["layout"] for s in brief_lf["scenes"]] == [s["layout"] for s in brief_crlf["scenes"]]
+
+
+def test_rules_long_singleline_process_with_prefix_preserves_first_step():
+    filler = " ".join(["medicao"] * 30)
+    text = "Cabecalho do processo.\n" + "\n".join(
+        f"{index}. Etapa {index} executada com {filler}." for index in range(1, 5)
+    )
+    assert len(text) > 900
+    brief = plan_with_rules(text)
+    _assert_process_brief_integrity(text, brief, [1, 2, 3, 4])
+    assert brief["scenes"][0]["layout"] == "title"
+    assert "Cabecalho do processo." in brief["scenes"][0]["narration"]
+
+
+def test_rules_long_singleline_process_unicode_nfd_preserves_steps_and_keywords():
+    word = unicodedata.normalize("NFD", "Configuração")
+    filler = " ".join([word] * 14)
+    text = "Introducao.\n\n" + "\n".join(
+        f"{index}. Etapa {index} com {filler}." for index in range(1, 6)
+    )
+    assert len(text) > 900
+    brief = plan_with_rules(text)
+    _assert_process_brief_integrity(text, brief, [1, 2, 3, 4, 5])
+    assert all(word in scene["narration"] for scene in brief["scenes"][1:])
+
+
+def test_rules_overlong_single_process_step_remains_fail_closed():
+    text = "Introducao.\n\n1. Etapa unica com " + " ".join(["medicao"] * 120) + "."
+    assert len(text.split("\n\n")[1]) > 900
+    with pytest.raises(DirectorInputError, match="etapa numerada sem conteudo representavel"):
+        plan_with_rules(text)
+
+
+def test_rules_guard_r4ia_find_002_incidental_decimals_not_aggravated():
+    single = "3.14 foi o valor medido."
+    pair = "3.14 foi o valor medido.\n\n4.2 foi a medida restante."
+    brief_single = plan_with_rules(single)
+    brief_pair = plan_with_rules(pair)
+    validate_brief(brief_single)
+    validate_brief(brief_pair)
+    assert [s["layout"] for s in brief_single["scenes"]] == ["process"]
+    assert [st["title"] for s in brief_single["scenes"] for st in s.get("steps", [])] == [
+        "14 foi o valor medido"
+    ]
+    assert [s["layout"] for s in brief_pair["scenes"]] == ["process", "process"]
+    assert [st["title"] for s in brief_pair["scenes"] for st in s.get("steps", [])] == [
+        "14 foi o valor medido",
+        "2 foi a medida restante",
+    ]
+
+
+@pytest.mark.parametrize(
+    "paragraphs",
+    [
+        [
+            "3,14 foi o valor medido no ensaio.",
+            "1,5 mg foi a dose administrada.",
+            "12,50 foi o preco observado.",
+            "2,5x foi a repeticao medida.",
+            "9,99 foi o total auditado.",
+            "8,8 encerrou a serie final.",
+            "4,2 foi a medida restante.",
+            "7,1 concluiu a amostra.",
+            "5,6 permaneceu visivel.",
+            "6,7 fechou a serie.",
+        ],
+        [
+            "2024-03-11 foi a data registrada.",
+            "10:30 foi o horario observado.",
+            "11:45 encerrou o ciclo.",
+            "2023-12-31 marcou o encerramento.",
+            "08:15 iniciou a medicao.",
+            "2022-01-01 abriu a serie.",
+            "09:40 foi registrado.",
+            "2021-06-30 permaneceu visivel.",
+            "12:05 concluiu a etapa.",
+            "2020-02-29 fechou o periodo.",
+        ],
+        [
+            "R$ 12,50 foi o preco observado.",
+            "A medida 3,14 foi usada.",
+            "O peso 2,5 kg permaneceu estavel.",
+            "A distancia 10,5 km foi registrada.",
+            "O volume 1,5 litro foi medido.",
+            "A taxa 9,99% foi auditada.",
+            "O total 8,8 encerrou a serie.",
+            "A repeticao 2,5x permaneceu visivel.",
+            "A altura 1,7 m foi observada.",
+            "O saldo 4,2 fechou a amostra.",
+        ],
+    ],
+)
+def test_rules_guard_non_process_dates_times_doses_measures_currency_remain_non_process(paragraphs):
+    text = "Introducao.\n\n" + "\n\n".join(paragraphs)
+    brief = plan_with_rules(text)
+    validate_brief(brief)
+    assert all(scene["layout"] != "process" for scene in brief["scenes"])
+    assert not [step for scene in brief["scenes"] for step in scene.get("steps", [])]
+    assert " ".join(scene["narration"] for scene in brief["scenes"]).split() == text.split()
 
 
 def test_rules_authoritative_independent_fuzz_0009_is_contract_valid_without_step_index():

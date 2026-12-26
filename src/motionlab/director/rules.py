@@ -95,6 +95,23 @@ def _split_process_cardinality(chunk: str) -> list[str]:
     return pieces
 
 
+def _split_process_steps(chunk: str) -> list[str]:
+    """Divide um chunk processual extenso nas fronteiras legitimas de etapa."""
+    matches = list(_STEP_LINE.finditer(chunk))
+    if len(matches) < 2:
+        return [chunk]
+    pieces: list[str] = []
+    prefix = chunk[: matches[0].start()].strip()
+    if prefix:
+        pieces.append(prefix)
+    for index, match in enumerate(matches):
+        end = matches[index + 1].start() if index + 1 < len(matches) else len(chunk)
+        piece = chunk[match.start():end].strip()
+        if piece:
+            pieces.append(piece)
+    return pieces or [chunk]
+
+
 def _split_chunk_to_fit(chunk: str) -> list[str]:
     if _fits_scene_constraints(chunk) and len(list(_STEP_LINE.finditer(chunk))) <= _MAX_PROCESS_STEPS:
         return [chunk]
@@ -103,6 +120,9 @@ def _split_chunk_to_fit(chunk: str) -> list[str]:
         return [piece for part in process_parts for piece in _split_chunk_to_fit(part)]
     if _fits_scene_constraints(chunk):
         return [chunk]
+    step_parts = _split_process_steps(chunk)
+    if len(step_parts) > 1:
+        return [piece for part in step_parts for piece in _split_chunk_to_fit(part)]
     sentences = [s.strip() for s in _SENTENCE_BOUNDARY.split(chunk.strip()) if s.strip()]
     if len(sentences) > 1:
         return [piece for sentence in sentences for piece in _split_chunk_to_fit(sentence)]
