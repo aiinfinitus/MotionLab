@@ -81,27 +81,53 @@ _canonical_casefold = canonical_casefold
 _keyword_occurs_literally = keyword_occurs_literally
 
 
-def _revealable_ids(scene: dict) -> dict[str, str]:
+def _revealable_ids(scene: dict, scene_id: str) -> dict[str, str]:
     owners: dict[str, str] = {}
     for category in ("blocks", "steps", "objects"):
         for item in scene.get(category, []):
             item_id = item["id"]
             if item_id in owners:
                 raise ContractError(
-                    f"id revelavel duplicado em {scene['id']}: {item_id} "
+                    f"id revelavel duplicado em {scene_id}: {item_id} "
                     f"({owners[item_id]} e {category})"
                 )
             owners[item_id] = category
     if "stat" in owners:
-        raise ContractError(f"id revelavel reservado em {scene['id']}: stat")
+        raise ContractError(f"id revelavel reservado em {scene_id}: stat")
     return owners
+
+
+def _validate_scene_elements(scene: dict, scene_id: str) -> set[str]:
+    """Valida vocabulario de objetos/variantes e integridade referencial dos IDs."""
+    from .vocabulary import OBJECT_KINDS, OBJECT_VARIANTS
+
+    for obj in scene.get("objects", []):
+        if obj["kind"] not in OBJECT_KINDS:
+            raise ContractError(f"objeto fora do vocabulario: {obj['kind']}")
+        if "variant" in obj and obj["variant"] not in OBJECT_VARIANTS:
+            raise ContractError(
+                f"variante de objeto nao suportada em {scene_id}: {obj['variant']!r}"
+            )
+    for block in scene.get("blocks", []):
+        if "object" in block and block["object"] not in OBJECT_KINDS:
+            raise ContractError(f"objeto de bloco fora do vocabulario: {block['object']}")
+
+    revealable = _revealable_ids(scene, scene_id)
+    valid_targets = set(revealable)
+    if "stat" in scene:
+        valid_targets.add("stat")
+    for reveal in scene.get("reveals", []):
+        target = reveal["target"]
+        if target not in valid_targets:
+            raise ContractError(f"reveal target inexistente em {scene_id}: {target}")
+    return valid_targets
 
 
 def validate_brief(brief: dict) -> dict:
     """Valida o VisualBrief e o vocabulario fechado. Devolve o brief."""
     _validate_or_raise(brief, "visual_brief_v1")
 
-    from .vocabulary import LANGUAGES, OBJECT_KINDS, THEMES
+    from .vocabulary import LANGUAGES, THEMES
 
     if brief["theme"] not in THEMES:
         raise ContractError(f"tema desconhecido: {brief['theme']}")
@@ -110,30 +136,20 @@ def validate_brief(brief: dict) -> dict:
 
     seen: set[str] = set()
     for scene in brief["scenes"]:
-        if scene["id"] in seen:
-            raise ContractError(f"scene_id duplicado: {scene['id']}")
-        seen.add(scene["id"])
-        for obj in scene.get("objects", []):
-            if obj["kind"] not in OBJECT_KINDS:
-                raise ContractError(f"objeto fora do vocabulario: {obj['kind']}")
-        for block in scene.get("blocks", []):
-            if "object" in block and block["object"] not in OBJECT_KINDS:
-                raise ContractError(f"objeto de bloco fora do vocabulario: {block['object']}")
-        revealable = _revealable_ids(scene)
-        valid_targets = set(revealable)
-        if "stat" in scene:
-            valid_targets.add("stat")
+        scene_id = scene["id"]
+        if scene_id in seen:
+            raise ContractError(f"scene_id duplicado: {scene_id}")
+        seen.add(scene_id)
+        _validate_scene_elements(scene, scene_id)
         for reveal in scene.get("reveals", []):
-            target = reveal["target"]
-            if target not in valid_targets:
-                raise ContractError(f"reveal target inexistente em {scene['id']}: {target}")
             if not _keyword_occurs_literally(reveal["keyword"], scene["narration"]):
-                raise ContractError(f"keyword fora da narracao em {scene['id']}: {reveal['keyword']}")
+                raise ContractError(f"keyword fora da narracao em {scene_id}: {reveal['keyword']}")
     return brief
 
 
 def validate_scene_plan(scene_plan: dict) -> dict:
     _validate_or_raise(scene_plan, "scene_plan_v1")
+    _validate_scene_elements(scene_plan, scene_plan["scene_id"])
     return scene_plan
 
 
