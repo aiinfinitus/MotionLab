@@ -422,5 +422,51 @@
     "push_executed": false,
     "merge_executed": false,
     "t5_started": false
+  },
+  "t5_local_narration_closure_status": {
+    "updated_utc": "2026-12-27",
+    "baseline_main_sha": "f03def68a90cbf533fbabbd2957d37160c6c6629",
+    "branch": "feat/t5-local-narration",
+    "implementation_session": "8dde00c0-8412-44d3-9ea6-fcba5c6dbb8e",
+    "independent_review_session": "3edab565-6c06-42e6-aa24-84787c3655f0",
+    "independent_review_verdict": "MOTIONLAB_T5_INDEPENDENT_TECHNICAL_GO_READY_FOR_AUDIO_HOMOLOGATION",
+    "independent_gates_passed": "7/7",
+    "po_audio_homologation_decision": "PO-T5-15",
+    "po_audio_homologation_date": "2026-12-27",
+    "po_audio_homologation_voices_approved": "6/6",
+    "approved_voices": [
+      "pt-BR:pf_dora",
+      "pt-BR:pm_alex",
+      "en-US:af_heart",
+      "en-US:am_michael",
+      "es-ES:ef_dora",
+      "es-ES:em_alex"
+    ],
+    "po_basis": "familiaridade previa com as vozes no WhiteboardMaker (sem notas numericas inventadas)",
+    "regression_suite": "747 passed, 4 xfailed, 0 failed, 0 errors, 0 XPASS",
+    "network_guard_limitation": "processual-python only (os_isolation_complete=false)",
+    "word_timestamps_native_available": false,
+    "t6_local_forced_alignment_required": "MANDATORY_IN_T6_FASTER_WHISPER",
+    "open_non_blocking_observations": [
+      "T5-OBS-001 (LOW) — PO-T5-16: remediacao obrigatoria antes de F5/T11",
+      "T5-OBS-002 (LOW) — PO-T5-17: melhoria diagnostica na preparacao F5/T11",
+      "T5-OBS-003 (INFO) — PO-T5-18: validar narracoes longas/multi-segmento em T6-T9"
+    ],
+    "po_final_adjudication_decisions": [
+      "PO-T5-15",
+      "PO-T5-16",
+      "PO-T5-17",
+      "PO-T5-18",
+      "PO-T5-19",
+      "PO-T5-20"
+    ],
+    "po_final_adjudication_token": "MOTIONLAB_T5_FINAL_PO_ADJUDICATION_AND_CONTROLLED_LOCAL_COMMITS_AUTHORIZED",
+    "future_evolution_proposal_not_authorized": "evaluate Supertonic as additional offline TTS engine leveraging WhiteboardMaker LC-03 benchmark (do not replace Kokoro; not started)",
+    "commercial_licensing_review": "PENDING_F5_T11 (phonemizer-fork GPLv3, espeak-ng, Kokoro, onnxruntime, scene_engine UNLICENSED)",
+    "remaining_strict_xfails": 4,
+    "controlled_local_commits_authorized": 2,
+    "push_executed": false,
+    "merge_executed": false,
+    "t6_started": false
   }
 }
