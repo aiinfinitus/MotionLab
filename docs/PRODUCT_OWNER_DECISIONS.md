@@ -108,3 +108,33 @@ a IDs individuais nao arquivados, exceto `PO-AG-05` explicitamente citado):**
 - **Resultado quantitativo ratificado:** media ponderada **`8,23/10`** (`8,2290` em `69` itens; `8,2333` nos `63` primarios; `8,1833` nos `6` adversariais), `0` defeitos visuais criticos em evidencia estatica (`NONE_OBSERVED_IN_STATIC_EVIDENCE`).
 - **Excecao delimitada autorizada:** **`18/69`** composicoes abaixo de `8,00` (`16` `PRIMARY` + `2` `ADVERSARIAL`, faixa `7,225` a `7,975`) formalmente aceitas por excecao delimitada e preservadas no backlog visual (legibilidade `9:16` em `summary`/`process` a 360 px, escala de icones/objetos, equilibrio vertical em `9:16`/`1:1`, compressao assimetrica em `comparison` 4 blocos `9:16` e contraste secundario no tema `noir`).
 - **Obrigacoes preservadas:** fechamento documental de `IR-F001..IR-F004`, preservacao de `IR-F005`, paridade tipografica (`SourceSerif4` `wght=600` `HVAR`) e de renderer de producao (Chromium / Scene Engine) obrigatoria na **T7**, `RESIDUAL-GATE-001..006`, isolamento Chromium (`NOT_VERIFIED`), Scene Engine (`UNLICENSED`), e `T4_PROCESS_GRAMMAR_CLOSURE_GATE` (posteriormente encerrado de forma independente em `T4-R2`, sessao `8dde00c0-8412-44d3-9ea6-fcba5c6dbb8e`).
+
+---
+
+## 5. Decisao `PO-T5-15` (homologacao auditiva da T5 — narracao local Kokoro)
+
+**Autoridade:** `RAFAEL_BAZILIO` (`PRODUCT_OWNER`) | **Data da ratificacao:** `2026-12-27` | **Baseline:** `f03def68a90cbf533fbabbd2957d37160c6c6629` | **Branch:** `feat/t5-local-narration` | **Revisao tecnica independente:** sessao `3edab565-6c06-42e6-aa24-84787c3655f0` (`MOTIONLAB_T5_INDEPENDENT_TECHNICAL_GO_READY_FOR_AUDIO_HOMOLOGATION`, `7/7` gates).
+
+- **Vozes aprovadas expressamente (`6/6`):**
+  - `pt-BR` — `pf_dora`: **APROVADA**
+  - `pt-BR` — `pm_alex`: **APROVADA**
+  - `en-US` — `af_heart`: **APROVADA**
+  - `en-US` — `am_michael`: **APROVADA**
+  - `es-ES` — `ef_dora`: **APROVADA**
+  - `es-ES` — `em_alex`: **APROVADA**
+- **Base declarada pelo PO:** familiaridade previa com essas vozes por sua utilizacao no `WhiteboardMaker`. Nenhuma nota numerica ou avaliacao perceptiva adicional foi atribuida ou inventada.
+- **Limites preservados:** a aprovacao auditiva **nao** substitui a revisao juridica comercial (`F5/T11`: `phonemizer-fork` GPLv3, `espeak-ng`, Kokoro, `onnxruntime`, `vendor/scene_engine/` `UNLICENSED`). `kokoro-onnx 0.4.7` nao fornece timestamps nativos por palavra (`timing_precision = "segment_global_only"`); o alinhamento forcado local (`faster-whisper`) permanece obrigatorio na **T6**. `NetworkGuard` e controle processual Python (`os_isolation_complete = false`), nao isolamento de SO/firewall.
+- **Observacoes independentes preservadas (nao encerradas unilateralmente):** `T5-OBS-001` (`LOW`), `T5-OBS-002` (`LOW`) e `T5-OBS-003` (`INFO`).
+- **Proposta futura registrada (nao autorizada para implementacao):** avaliar `Supertonic` como motor TTS offline adicional aproveitando os resultados do benchmark `LC-03` do `WhiteboardMaker`, **sem substituir Kokoro** e **sem iniciar integracao nesta etapa**.
+
+### Adjudicacao final `PO-T5-16` a `PO-T5-20` (`2026-12-27`)
+
+**Token de autorizacao:** `MOTIONLAB_T5_FINAL_PO_ADJUDICATION_AND_CONTROLLED_LOCAL_COMMITS_AUTHORIZED`
+
+| ID | Decisao ratificada | Status |
+|---|---|---|
+| `PO-T5-16` | `T5-OBS-001` (`LOW`) aceito temporariamente como nao bloqueante para integracao da T5 e inicio futuro da T6. Preservado aberto com remediacao obrigatoria antes da distribuicao comercial **F5/T11**, impedindo omissao silenciosa da verificacao de integridade de modelos personalizados. | `RATIFIED` |
+| `PO-T5-17` | `T5-OBS-002` (`LOW`) aceito temporariamente como nao bloqueante. Preservado aberto para melhoria de diagnostico e classificacao de erros na preparacao comercial **F5/T11**, mantendo fail-closed e sanitizacao. | `RATIFIED` |
+| `PO-T5-18` | `T5-OBS-003` (`INFO`) aceito como limitacao operacional documentada. Preservar segmentacao por cenas e incluir validacao de narracoes longas e multiplos segmentos durante **T6–T9**. Nenhuma alteracao funcional autorizada agora. | `RATIFIED` |
+| `PO-T5-19` | Homologacao consolidada ratificada: GO tecnico independente (`7/7` gates), homologacao auditiva PO (`6/6` vozes), regressao (`747 passed, 4 xfailed`), zero achados bloqueantes, Kokoro como motor TTS inicial, `Supertonic` exclusivamente como proposta futura e alinhamento forcado local obrigatorio na **T6**. | `RATIFIED` |
+| `PO-T5-20` | Autorizados exclusivamente dois commits locais controlados na branch `feat/t5-local-narration` (implementacao/testes e documentacao/governanca). Nenhum push, PR, merge, CI remota ou inicio da T6 autorizado. | `RATIFIED` |
